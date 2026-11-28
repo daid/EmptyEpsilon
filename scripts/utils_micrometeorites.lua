@@ -115,24 +115,22 @@ function MicroMeteorites:fired(button_direction,player_ship)
 			end
 		end
 		xx, yy = vectorFromAngle(beam_angle, 200*player_ship.micrometeorite_impact_time+100)
-		debris=Artifact():setPosition(x+xx, y+yy):setRadarTraceColor(255,200,100);
-        debris.components.lifetime = {lifetime=.01}
 		if player_ship.micrometeorite_direction==button_direction then
 			player_ship.micrometeorite_impact_time=5
 			player_ship.micrometeorite_impact_countdown=5
 			player_ship.micrometeorite_time=math.random(player_ship.micrometeorite_delay_min,player_ship.micrometeorite_delay_max)
-			
+
 			--reset info and buttons
 			player_ship:addCustomInfo("Weapons","point_defense_info",_("MicroMeteorite Defense"),10)
             player_ship:addCustomButton("Weapons","point_defense_btn_left","« ".._("Left"),function () MicroMeteorites:fired(1,player_ship) end,11)
             player_ship:addCustomButton("Weapons","point_defense_btn_right","» ".._("Right"),function () MicroMeteorites:fired(2,player_ship) end,12)
         
 			player_ship.micrometeorite_phase=1
-			BeamEffect():setSource(player_ship, 0, 0, 0):setTarget(debris, 0, 0):setDuration(0.5):setRing(false):setTexture("texture/beam_blue.png"):setBeamFireSoundPower(0.1)
+			BeamEffect():setSource(player_ship, 0, 0, 0):setTarget(player_ship, x+xx, y+yy):setDuration(0.5):setRing(false):setTexture("texture/beam_blue.png"):setBeamFireSoundPower(0.1)
 			ExplosionEffect():setPosition(x+xx,y+yy):setSize(5)
 			player_ship.micrometeorite_direction=0
 		else
-			BeamEffect():setSource(player_ship, 0, 0, 0):setTarget(debris, 0, 0):setDuration(0.5):setRing(false):setTexture("texture/beam_blue.png"):setBeamFireSoundPower(0.1)
+			BeamEffect():setSource(player_ship, 0, 0, 0):setTarget(player_ship, x+xx, y+yy):setDuration(0.5):setRing(false):setTexture("texture/beam_blue.png"):setBeamFireSoundPower(0.1)
 			player_ship:setSystemHeat("beamweapons", player_ship:getSystemHeat("beamweapons")+0.1) -- some heat to prevent button spamming
 		end
 	end
