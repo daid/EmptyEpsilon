@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Empty Epsilon\n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-11-26 19:26+0100\n"
+"PO-Revision-Date: 2026-11-28 21:09+0100\n"
 "Last-Translator: muerteFR\n"
 "Language-Team: muerteFR\n"
 "Language: fr_FR\n"
@@ -124,7 +124,7 @@ msgstr "Suivant"
 #: src/tutorialGame.cpp:104
 #, fuzzy
 msgid "Reset"
-msgstr "Réinitialiser ???Ou ca ?"
+msgstr "Réinitialiser ??? Tuto Ou ca ?"
 
 #: src/menus/joinServerMenu.cpp:19
 msgctxt "connectserver"
@@ -176,7 +176,7 @@ msgstr "Délai écoulé"
 #, fuzzy
 msgctxt "game_client_disconnect_reason"
 msgid "unknown"
-msgstr "Inconnue"
+msgstr "Inconnue ??????"
 
 #: src/menus/serverBrowseMenu.cpp:36
 msgctxt "game_client_disconnect_reason"
@@ -431,9 +431,10 @@ msgstr ""
 "Pilotage-armement"
 
 #: src/menus/optionsMenu.cpp:265
+#, fuzzy
 msgctxt "radar_locks"
 msgid "Lock to 0"
-msgstr ""
+msgstr "Verrouiller à 0 ??????????????"
 
 #: src/menus/optionsMenu.cpp:272 src/menus/optionsMenu.cpp:276
 #: src/menus/optionsMenu.cpp:296 src/menus/optionsMenu.cpp:300
@@ -974,7 +975,7 @@ msgstr "gm_info"
 #: src/screens/crew6/relayScreen.cpp:149
 #: src/screenComponents/openCommsButton.cpp:31
 msgid "Open comms"
-msgstr "Ouvrir Comm."
+msgstr "Ouvrir comm."
 
 #: src/screens/crew4/operationsScreen.cpp:93
 #: src/screens/crew6/relayScreen.cpp:174
@@ -1193,6 +1194,7 @@ msgstr "Annuler"
 
 #: src/screens/crew6/relayScreen.cpp:149
 #: src/screenComponents/openCommsButton.cpp:31
+#, fuzzy
 msgid "Link to comms"
 msgstr "Lier a Communications ????"
 
@@ -1367,7 +1369,7 @@ msgstr "Envoyer"
 
 #: src/screens/gm/chatDialog.cpp:44
 msgid "Use comms script"
-msgstr ""
+msgstr "Annuler interception"
 
 #: src/screens/gm/chatDialog.cpp:56
 msgctxt "chatGM"
@@ -1487,12 +1489,12 @@ msgstr "Rotation (°) : "
 #: src/screens/gm/tweak.cpp:377
 msgctxt "tweak-tab"
 msgid "Physics"
-msgstr ""
+msgstr "<- Matérialisé ->"
 
 #: src/screens/gm/tweak.cpp:380
 msgctxt "tweak-tab"
 msgid "Callsign"
-msgstr ">Nom"
+msgstr "Nom"
 
 #: src/screens/gm/tweak.cpp:381
 msgctxt "tweak-text"
@@ -1502,7 +1504,7 @@ msgstr "Nom : "
 #: src/screens/gm/tweak.cpp:383
 msgctxt "tweak-tab"
 msgid "Type name"
-msgstr ">Modèle"
+msgstr "Modèle"
 
 #: src/screens/gm/tweak.cpp:384
 msgctxt "tweak-text"
@@ -1517,7 +1519,7 @@ msgstr "Alias : "
 #: src/screens/gm/tweak.cpp:387
 msgctxt "tweak-tab"
 msgid "Coolant"
-msgstr ">Liq. de refroidissement"
+msgstr "Liq. de refroidissement"
 
 #: src/screens/gm/tweak.cpp:388 src/screens/gm/tweak.cpp:394
 #: src/screens/gm/tweak.cpp:466
@@ -1531,15 +1533,14 @@ msgid "Max per system:"
 msgstr "Max par système : "
 
 #: src/screens/gm/tweak.cpp:390
-#, fuzzy
 msgctxt "tweak-text"
 msgid "Auto levels:"
-msgstr "Niveaux automatiques : "
+msgstr "Activation de la gestion automatique : "
 
 #: src/screens/gm/tweak.cpp:392
 msgctxt "tweak-tab"
 msgid "Hull"
-msgstr ">Coque"
+msgstr "Coque"
 
 #: src/screens/gm/tweak.cpp:393
 msgctxt "tweak-text"
@@ -1554,7 +1555,7 @@ msgstr "Peut être détruit : "
 #: src/screens/gm/tweak.cpp:397
 msgctxt "tweak-tab"
 msgid "Impulse engine"
-msgstr "> Moteurs à impulsion"
+msgstr "Moteurs à impulsion"
 
 #: src/screens/gm/tweak.cpp:398
 msgctxt "tweak-text"
@@ -1584,7 +1585,7 @@ msgstr "Système des moteurs à impulsion         "
 #: src/screens/gm/tweak.cpp:405
 msgctxt "tweak-tab"
 msgid "Maneuvering thrusters"
-msgstr ">Manœuvre"
+msgstr "Manœuvre"
 
 #: src/screens/gm/tweak.cpp:406
 msgctxt "tweak-text"
@@ -1599,12 +1600,12 @@ msgstr "Système de manœuvre                 "
 #: src/screens/gm/tweak.cpp:410
 msgctxt "tweak-tab"
 msgid "Combat thrusters"
-msgstr ">Manœuvre de combat"
+msgstr "Manœuvre de combat"
 
 #: src/screens/gm/tweak.cpp:411
 msgctxt "tweak-text"
 msgid "Charge available:"
-msgstr "Charge actuelle : "
+msgstr "Charge actuelle (c%) : "
 
 #: src/screens/gm/tweak.cpp:412
 msgctxt "tweak-text"
@@ -1614,7 +1615,7 @@ msgstr "Délai de recharge complète (s) : "
 #: src/screens/gm/tweak.cpp:414
 msgctxt "tweak-tab"
 msgid "Beam system"
-msgstr "Faisceaux laser"
+msgstr "Faisceaux : système"
 
 #: src/screens/gm/tweak.cpp:415 src/screens/gm/tweak.cpp:462
 msgctxt "tweak-text"
@@ -1629,7 +1630,7 @@ msgstr "Système de faisceaux laser              "
 #: src/screens/gm/tweak.cpp:419
 msgctxt "tweak-tab"
 msgid "Beam mounts"
-msgstr "Faisceaux laser (suite)"
+msgstr "Faisceaux : réglages"
 
 #: src/screens/gm/tweak.cpp:420 src/screens/gm/tweak.cpp:445
 msgctxt "tweak-vector"
@@ -1637,56 +1638,49 @@ msgid "Mounts"
 msgstr "Tube/faisceau monté n° "
 
 #: src/screens/gm/tweak.cpp:421
-#, fuzzy
 msgctxt "tweak-text"
 msgid "Arc:"
-msgstr "Amplitude de l'arc :"
+msgstr "Amplitude de l'arc du faisceau (°) : "
 
 #: src/screens/gm/tweak.cpp:422 src/screens/gm/tweak.cpp:446
 msgctxt "tweak-text"
 msgid "Direction:"
-msgstr "Orientation (°) : "
+msgstr "Orientation du faisceau (°) : "
 
 #: src/screens/gm/tweak.cpp:423
-#, fuzzy
 msgctxt "tweak-text"
 msgid "Range:"
-msgstr "Portée :"
+msgstr "Portée du faisceau (mU) : "
 
 #: src/screens/gm/tweak.cpp:424
-#, fuzzy
 msgctxt "tweak-text"
 msgid "Cycle time:"
-msgstr "Intervalle entre 2 tirs :"
+msgstr "Intervalle entre 2 tirs (s) : "
 
 #: src/screens/gm/tweak.cpp:425
-#, fuzzy
 msgctxt "tweak-text"
 msgid "Damage:"
-msgstr "Dégâts :"
+msgstr "Dégâts produits par tir : "
 
 #: src/screens/gm/tweak.cpp:426
-#, fuzzy
 msgctxt "tweak-text"
 msgid "Turret arc:"
-msgstr "Tourelle : Amplitude de l'arc :"
+msgstr "Tourelle : amplitude du champ d'action (°) : "
 
 #: src/screens/gm/tweak.cpp:427
-#, fuzzy
 msgctxt "tweak-text"
 msgid "Turret direction:"
-msgstr "Tourelle : orientation"
+msgstr "Tourelle : orientation du champ d'action (°) : "
 
 #: src/screens/gm/tweak.cpp:428
-#, fuzzy
 msgctxt "tweak-text"
 msgid "Turret rotation rate:"
-msgstr "Tourelle : vitesse de rotation"
+msgstr "Tourelle : vit. de rot. du faisceau (0,5=30°/s) : "
 
 #: src/screens/gm/tweak.cpp:430
 msgctxt "tweak-tab"
 msgid "Missile system"
-msgstr ">Missiles"
+msgstr "Missiles"
 
 #: src/screens/gm/tweak.cpp:431
 msgctxt "tweak-text"
@@ -1746,7 +1740,7 @@ msgstr "Système de missiles                  "
 #: src/screens/gm/tweak.cpp:444
 msgctxt "tweak-tab"
 msgid "Missile mounts"
-msgstr ">Tubes"
+msgstr "Tubes"
 
 #: src/screens/gm/tweak.cpp:447
 msgctxt "tweak-text"
@@ -1786,7 +1780,7 @@ msgstr "HVLI autorisés : "
 #: src/screens/gm/tweak.cpp:455
 msgctxt "tweak-tab"
 msgid "Shields"
-msgstr ">Boucliers"
+msgstr "Boucliers"
 
 #: src/screens/gm/tweak.cpp:460 src/screens/gm/tweak.cpp:515
 msgctxt "tweak-text"
@@ -1796,7 +1790,7 @@ msgstr "Activation : "
 #: src/screens/gm/tweak.cpp:461
 msgctxt "tweak-text"
 msgid "Seconds to recalibrate:"
-msgstr "Délai de recalibration : "
+msgstr "Délai de recalibration (s) : "
 
 #: src/screens/gm/tweak.cpp:463
 msgctxt "tweak-text"
@@ -1816,7 +1810,7 @@ msgstr "État actuel : "
 #: src/screens/gm/tweak.cpp:468
 msgctxt "tweak-tab"
 msgid "Warp drive"
-msgstr "> Vitesse lumière"
+msgstr "Vitesse lumière"
 
 #: src/screens/gm/tweak.cpp:469
 msgctxt "tweak-text"
@@ -1843,17 +1837,17 @@ msgstr "Système de vitesse lumière              "
 #: src/screens/gm/tweak.cpp:475
 msgctxt "tweak-tab"
 msgid "Jump drive"
-msgstr ">Téléportation"
+msgstr "Téléportation"
 
 #: src/screens/gm/tweak.cpp:476
 msgctxt "tweak-text"
 msgid "Min distance:"
-msgstr "Portée de saut min (u) : "
+msgstr "Portée de saut min (mU) : "
 
 #: src/screens/gm/tweak.cpp:477
 msgctxt "tweak-text"
 msgid "Max distance:"
-msgstr "Portée de saut max (u) : "
+msgstr "Portée de saut max (mU) : "
 
 #: src/screens/gm/tweak.cpp:478
 msgctxt "tweak-text"
@@ -1863,7 +1857,7 @@ msgstr "Système de téléportation               "
 #: src/screens/gm/tweak.cpp:485
 msgctxt "tweak-tab"
 msgid "Player ship"
-msgstr ">Vaisseau joueur"
+msgstr "Vaisseau joueur"
 
 #: src/screens/gm/tweak.cpp:486
 msgctxt "tweak-text"
@@ -1873,7 +1867,7 @@ msgstr "Code de contrôle MJ du vaisseau : "
 #: src/screens/gm/tweak.cpp:488
 msgctxt "tweak-tab"
 msgid "Reactor"
-msgstr ">Réacteur"
+msgstr "Réacteur"
 
 #: src/screens/gm/tweak.cpp:489
 msgctxt "tweak-text"
@@ -1898,7 +1892,7 @@ msgstr "Système du réacteur                   "
 #: src/screens/gm/tweak.cpp:495
 msgctxt "tweak-tab"
 msgid "Radar"
-msgstr ">Écrans radar"
+msgstr "Écrans radar"
 
 #: src/screens/gm/tweak.cpp:496
 msgctxt "tweak-text"
@@ -1913,34 +1907,32 @@ msgstr "Rayon du radar longue portée (mU) : "
 #: src/screens/gm/tweak.cpp:499
 msgctxt "tweak-tab"
 msgid "Scanner"
-msgstr ""
+msgstr "Analyse (scan)"
 
 #: src/screens/gm/tweak.cpp:500
-#, fuzzy
 msgctxt "tweak-text"
 msgid "Countdown delay:"
-msgstr "Délai avant compte à rebours : "
+msgstr "Décompte du scan en cours en mode auto (s) : "
 
 #: src/screens/gm/tweak.cpp:501
-#, fuzzy
 msgctxt "tweak-text"
 msgid "Max delay:"
-msgstr "Délai maximum : "
+msgstr "Durée d'un scan en mode auto (s) : "
 
 #: src/screens/gm/tweak.cpp:503
 msgctxt "tweak-tab"
 msgid "Comms receiver"
-msgstr ""
+msgstr "*Récepteur comm."
 
 #: src/screens/gm/tweak.cpp:504
 msgctxt "tweak-tab"
 msgid "Comms transmitter"
-msgstr ""
+msgstr "*Émetteur comm."
 
 #: src/screens/gm/tweak.cpp:506
 msgctxt "tweak-tab"
 msgid "Scan probe launcher"
-msgstr ">Sondes"
+msgstr "Sondes"
 
 #: src/screens/gm/tweak.cpp:507
 msgctxt "tweak-text"
@@ -1955,7 +1947,7 @@ msgstr "Capacité max de stockage : "
 #: src/screens/gm/tweak.cpp:509
 msgctxt "tweak-text"
 msgid "Probe restocking delay:"
-msgstr "Délai de réapprovisionnement toutes les (s) "
+msgstr "Délai de réapprovisionnement toutes les (s) : "
 
 #: src/screens/gm/tweak.cpp:511
 msgctxt "tweak-tab"
@@ -1965,12 +1957,12 @@ msgstr "Piratage"
 #: src/screens/gm/tweak.cpp:512
 msgctxt "tweak-text"
 msgid "Effectiveness:"
-msgstr "Efficacité : "
+msgstr "Efficacité par tentative réussie (c%) : "
 
 #: src/screens/gm/tweak.cpp:514
 msgctxt "tweak-tab"
 msgid "Self-destruct"
-msgstr ">Autodestruction"
+msgstr "Autodestruction"
 
 #: src/screens/gm/tweak.cpp:516
 msgctxt "tweak-text"
@@ -1985,37 +1977,37 @@ msgstr "Dommages causés : "
 #: src/screens/gm/tweak.cpp:518
 msgctxt "tweak-text"
 msgid "Blast radius:"
-msgstr "Rayon d'action (mU) : "
+msgstr "Portée de l'explosion (mU) : "
 
 #: src/screens/gm/tweak.cpp:520
 msgctxt "tweak-tab"
 msgid "Radar obstruction"
-msgstr ""
+msgstr "Obstruction radar"
 
 #: src/screens/gm/tweak.cpp:521 src/screens/gm/tweak.cpp:525
 msgctxt "tweak-text"
 msgid "Radius:"
-msgstr ""
+msgstr "Rayon d'action (mU) : "
 
 #: src/screens/gm/tweak.cpp:522
 msgctxt "tweak-text"
 msgid "Obstructs radar behind:"
-msgstr ""
+msgstr "Obstrue la vue radar à l'arrière : "
 
 #: src/screens/gm/tweak.cpp:524
 msgctxt "tweak-tab"
 msgid "Gravity"
-msgstr ""
+msgstr "Attraction magnétique"
 
 #: src/screens/gm/tweak.cpp:526
 msgctxt "tweak-text"
 msgid "Force:"
-msgstr ""
+msgstr "Force d'attraction : "
 
 #: src/screens/gm/tweak.cpp:527
 msgctxt "tweak-text"
 msgid "Black hole damage:"
-msgstr ""
+msgstr "Anéantissement (effet Trou noir) : "
 
 #: src/screens/gm/tweak.cpp:574
 msgctxt "tweak-button"
@@ -2552,8 +2544,8 @@ msgid ""
 "period of time. Continue hacking systems on hostile targets to give your "
 "crew and allies a tactical advantage against it."
 msgstr ""
-"Sélectionnez un système du vaisseau ciblé pour lancer une tentative "
-"d'intrusion à distance ou piratage.\n"
+"Sélectionnez un système du vaisseau ciblé pour lancer une tentative de "
+"piratage ou d'intrusion à distance.\n"
 "En cas de succès, l'efficacité de ce système sera temporairement diminuée.\n"
 "Continuez à pirater les systèmes ennemis afin de donner à votre équipage et "
 "à vos alliés un avantage tactique certain.\n"
@@ -2601,6 +2593,22 @@ msgid ""
 "Click the Reset button to reset the field, or select a system to attempt a "
 "different intrusion method."
 msgstr ""
+"Pour réussir à pirater ce système, vous devez activer tous les nœuds de "
+"contre-mesure binaire.\n"
+"\n"
+"Sélectionner un nœud dans la grille l'allume (blanc) ou l'éteint (noir) "
+"ainsi que les 4 nœuds qui lui sont adjacents orthogonalement. Vous pouvez "
+"effectuer un nombre illimité de mouvements et continuer ainsi jusqu'à ce que "
+"tous les nœuds soient allumés.\n"
+"Vous pouvez également réinitialiser la tentative de piratage ou sélectionner "
+"un autre système.\n"
+"\n"
+"De votre efficacité pourrait dépendre la survie de votre équipage.\n"
+"Les hackers inexpérimentés seraient tentés d'allumer dans l'ordre les nœuds "
+"éteints de la 1ère à la dernière rangée. Des spécialistes en intrusion plus "
+"expérimentés sauraient identifier des solutions plus efficaces.\n"
+"\n"
+"Vous trouverez plus d'informations disponibles dans la base de données."
 
 #: src/screenComponents/hackingDialog.cpp:170
 msgid ""
@@ -2625,6 +2633,31 @@ msgid ""
 "Click the Reset button to reset the field, or select a system to attempt a "
 "different intrusion method."
 msgstr ""
+"Pour réussir à pirater ce système, vous devez identifier des nœuds de "
+"données sensibles (X) au sein d'une grille, sans les perturber et sans "
+"pouvoir en connaître le nombre.\n"
+"\n"
+"Sélectionner un nœud dans la grille le révèle :\n"
+"- Si c'est un nœud vide, il s'allume (blanc). S'il n'est adjacent à aucun "
+"nœud sensible, lui et tous les autres adjacents dans le même cas, s'allument "
+"automatiquement, formant ainsi parfois des grappes.\n"
+"\n"
+"- Si des nœuds révélés sont adjacents à un nœud sensible, ils sont marqués "
+"d'1 chiffre (1,2,3) indiquant combien leur sont adjacents.\n"
+"\n"
+"- Si vous révélez un nœud sensible, l'interface de piratage le signale d'une "
+"croix (X). Un 1er nœud sensible révélé est sans risque, mais en révéler un "
+"second alerte le système ciblé et interrompt votre tentative d'intrusion.\n"
+"\n"
+"- Afin de vous souvenir d'un endroit suspect, vous pouvez y placer un "
+"écusson à activer au préalable en cliquant dessus.\n"
+"\n"
+"Vous pouvez également réinitialiser la tentative de piratage ou sélectionner "
+"un autre système.\n"
+"A vous de rechercher des schémas grâce aux chiffres indiqués adjacents aux "
+"nœuds non révélés pour déterminer lesquels sont sensibles.\n"
+"\n"
+"Vous trouverez plus d'informations disponibles dans la base de données."
 
 #: src/screenComponents/mineSweeper.cpp:223
 msgctxt "minesweeper"
