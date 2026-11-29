@@ -101,6 +101,15 @@ sp::Texture* getDebugMipChartTexture()
     return texture.get();
 }
 
+namespace {
+DebugBaseTexture debug_base_texture = DebugBaseTexture::Model;
+}
+
+void setDebugBaseTexture(DebugBaseTexture texture)
+{
+    debug_base_texture = texture;
+}
+
 sp::Texture* debugBaseTexture(sp::Texture* base, DebugBaseTexture mode)
 {
     switch(mode)
@@ -110,5 +119,10 @@ sp::Texture* debugBaseTexture(sp::Texture* base, DebugBaseTexture mode)
     case DebugBaseTexture::Model: break;
     }
     return base;
+}
+
+sp::Texture* debugBaseTexture(sp::Texture* base)
+{
+    return debugBaseTexture(base, debug_base_texture);
 }
 #endif

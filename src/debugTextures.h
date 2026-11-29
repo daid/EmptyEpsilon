@@ -24,6 +24,8 @@ enum class DebugBaseTexture
     MipChart,
 };
 
-// Base map for the given override mode; returns the model's own texture for Model.
+// The override world rendering binds, set by the cinematic view's debug control.
+void setDebugBaseTexture(DebugBaseTexture texture);
 sp::Texture* debugBaseTexture(sp::Texture* base, DebugBaseTexture mode);
+sp::Texture* debugBaseTexture(sp::Texture* base);
 #endif
