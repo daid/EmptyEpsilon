@@ -3,6 +3,10 @@
 #include "gui/gui2_element.h"
 #include "components/rendering.h"
 
+#ifdef DEBUG
+#include "debugTextures.h"
+#endif
+
 class GuiRotatingModelView : public GuiElement
 {
 private:
@@ -28,14 +32,6 @@ private:
     float manual_rotation_z = 0.0f;
 
 #ifdef DEBUG
-public:
-    enum class DebugBaseTexture
-    {
-        Model = 0,
-        Checker,
-        MipChart,
-    };
-
 private:
     bool debug_show_normal_map = true;
     // Swaps the base map for a procedural pattern, so mip behaviour can be read

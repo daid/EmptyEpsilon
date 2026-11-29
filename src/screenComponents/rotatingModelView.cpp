@@ -124,13 +124,7 @@ void GuiRotatingModelView::onDraw(sp::RenderTarget& renderer)
         mrc->getIlluminationTexture();
         mrc->getTexture();
 
-        sp::Texture* base_texture = mrc->texture.ptr;
-        switch(debug_base_texture)
-        {
-        case DebugBaseTexture::Checker: base_texture = getDebugCheckerTexture(); break;
-        case DebugBaseTexture::MipChart: base_texture = getDebugMipChartTexture(); break;
-        case DebugBaseTexture::Model: break;
-        }
+        sp::Texture* base_texture = debugBaseTexture(mrc->texture.ptr, debug_base_texture);
 
         const bool use_normal       = debug_show_normal_map && (mrc->normal_texture.ptr != nullptr);
         const bool use_specular     = (mrc->specular_texture.ptr != nullptr);

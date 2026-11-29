@@ -15,4 +15,15 @@ sp::Texture* getDebugCheckerTexture();
 // colour on screen tells you which mip level the GPU picked, so an unmipped
 // texture stays a checkerboard no matter how far away it is.
 sp::Texture* getDebugMipChartTexture();
+
+// Base map override for world rendering; Model binds the model's own texture.
+enum class DebugBaseTexture
+{
+    Model = 0,
+    Checker,
+    MipChart,
+};
+
+// Base map for the given override mode; returns the model's own texture for Model.
+sp::Texture* debugBaseTexture(sp::Texture* base, DebugBaseTexture mode);
 #endif

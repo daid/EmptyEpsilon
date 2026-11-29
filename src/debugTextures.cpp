@@ -100,4 +100,15 @@ sp::Texture* getDebugMipChartTexture()
     }
     return texture.get();
 }
+
+sp::Texture* debugBaseTexture(sp::Texture* base, DebugBaseTexture mode)
+{
+    switch(mode)
+    {
+    case DebugBaseTexture::Checker: return getDebugCheckerTexture();
+    case DebugBaseTexture::MipChart: return getDebugMipChartTexture();
+    case DebugBaseTexture::Model: break;
+    }
+    return base;
+}
 #endif
