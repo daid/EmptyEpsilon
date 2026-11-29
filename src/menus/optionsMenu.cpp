@@ -375,14 +375,7 @@ void OptionsMenu::setupGraphicsOptions()
     {
         if (mode.anisotropy > sp::gl::maxTextureAnisotropy)
             break;
-        if (mode.anisotropy > 1.0f)
-            filtering_labels.push_back(tr("Textures: {amount}x anisotropic").format({{"amount", string(int(mode.anisotropy))}}));
-        else if (mode.mipmaps == sp::MipmapFilter::Linear)
-            filtering_labels.push_back(tr("Textures: trilinear"));
-        else if (mode.mipmaps == sp::MipmapFilter::Nearest)
-            filtering_labels.push_back(tr("Textures: bilinear"));
-        else
-            filtering_labels.push_back(tr("Textures: no mipmaps"));
+        filtering_labels.push_back(tr("Textures: {filtering}").format({{"filtering", textureFilteringModeLabel(mode)}}));
         filtering_values.push_back(mode.key);
     }
     // A saved level above the driver maximum is clamped at load, which is the
@@ -397,6 +390,12 @@ void OptionsMenu::setupGraphicsOptions()
 
     (new GuiLabel(graphics_page, "TEXTURE_FILTERING_APPLICATION_LABEL", tr("Restart EmptyEpsilon to apply texture filtering change"), 20.0f))
         ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+    // A saved mode above the driver maximum is applied at the highest
+    // supported level; say so instead of silently downgrading.
+    if (textureFilteringReduced())
+        (new GuiLabel(graphics_page, "TEXTURE_FILTERING_REDUCED_LABEL", tr("Texture filtering reduced to {filtering} by your graphics driver").format({{"filtering", textureFilteringModeLabel(textureFilteringAppliedMode())}}), 20.0f))
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
 
     // FoV slider.
     auto initial_fov = PreferencesManager::get("main_screen_camera_fov", "60").toFloat();

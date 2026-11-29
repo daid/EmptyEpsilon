@@ -1,5 +1,10 @@
 #include "textureFiltering.h"
 
+#include <algorithm>
+
+#include <graphics/opengl.h>
+
+#include "i18n.h"
 #include "logging.h"
 #include "preferenceManager.h"
 #include "textureManager.h"
@@ -7,6 +12,18 @@
 namespace {
 
 constexpr size_t bilinear_index = 1;
+
+size_t textureFilteringModeCount()
+{
+    size_t count = 0;
+    for (const auto& mode : textureFilteringModes())
+    {
+        if (mode.anisotropy > sp::gl::maxTextureAnisotropy)
+            break;
+        count++;
+    }
+    return count;
+}
 
 }
 
@@ -34,9 +51,33 @@ size_t savedTextureFilteringIndex()
     return bilinear_index;
 }
 
+const TextureFilteringMode& textureFilteringAppliedMode()
+{
+    const auto& modes = textureFilteringModes();
+    return modes[std::min(savedTextureFilteringIndex(), textureFilteringModeCount() - 1)];
+}
+
+string textureFilteringModeLabel(const TextureFilteringMode& mode)
+{
+    if (mode.anisotropy > 1.0f)
+        return tr("{amount}x anisotropic").format({{"amount", string(int(mode.anisotropy))}});
+    switch (mode.mipmaps)
+    {
+    case sp::MipmapFilter::None: return tr("no mipmaps");
+    case sp::MipmapFilter::Nearest: return tr("bilinear");
+    case sp::MipmapFilter::Linear: break;
+    }
+    return tr("trilinear");
+}
+
+bool textureFilteringReduced()
+{
+    return savedTextureFilteringIndex() >= textureFilteringModeCount();
+}
+
 void applyTextureFilteringPreference()
 {
-    const auto& mode = textureFilteringModes()[savedTextureFilteringIndex()];
+    const auto& mode = textureFilteringAppliedMode();
     textureManager.setDefaultMipmapFilter(mode.mipmaps);
     textureManager.setDefaultAnisotropy(mode.anisotropy);
     LOG(INFO) << "Texture filtering: " << mode.key;

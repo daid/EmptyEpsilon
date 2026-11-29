@@ -21,3 +21,13 @@ size_t savedTextureFilteringIndex();
 
 // Applies to textures loaded afterwards, so call before any are loaded.
 void applyTextureFilteringPreference();
+
+// The mode actually applied: the saved one, or the highest supported when the
+// saved one exceeds the driver maximum.
+const TextureFilteringMode& textureFilteringAppliedMode();
+
+// Display label for a mode, without the options-menu prefix.
+string textureFilteringModeLabel(const TextureFilteringMode& mode);
+
+// True when the saved mode exceeds what the driver supports.
+bool textureFilteringReduced();
