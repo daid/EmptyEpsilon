@@ -6755,7 +6755,7 @@ function afterPatrol(delta)
 			if closestUtopiaPlayer ~= nil then
 				closestUtopiaPlayer_timer = play_button_expire_time
 				stationUtopiaPlanitia:sendCommsMessage(closestUtopiaPlayer, _("UPlanitia1Audio-incCall", "Audio message received, auto-transcribed to log, stored for playback: UTPLNT441"))
-				closestUtopiaPlayer:addToShipLog(_("UPlanitia1Audio-shipLog", "[UTPLNT441](Utopia Planitia) Our long range sensors show a number of enemy ships approaching. Cease patrolling other stations and defend station Utopia Planitia","Yellow"))
+				closestUtopiaPlayer:addToShipLog(_("UPlanitia1Audio-shipLog", "[UTPLNT441](Utopia Planitia) Our long range sensors show a number of enemy ships approaching. Cease patrolling other stations and defend station Utopia Planitia"),"Yellow")
 				if defendUtopiaMsgButton == nil then
 					defendUtopiaMsgButton = "defendUtopiaMsgButton"
 					closestUtopiaPlayer:addCustomButton("Relay",defendUtopiaMsgButton,_("UPlanitia1Audio-buttonRelay", "|> UTPLNT441"),playDefendUtopiaMsg)
@@ -6841,7 +6841,7 @@ function defendUtopia(delta)
 				for pidx=1,8 do
 					p = getPlayerShip(pidx)
 					if p ~= nil and p:isValid() then
-						p:addToShipLog(_("UPlanitia2Audio-shipLog", "Nearest ships cleared. More to come shortly","Magenta"))
+						p:addToShipLog(_("UPlanitia2Audio-shipLog", "Nearest ships cleared. More to come shortly"),"Magenta")
 					end
 				end
 				longWave = 3
@@ -6927,22 +6927,22 @@ function destroyEnemyStronghold(delta)
 		stationScarletCitadel:setPosition(scarletx,scarlety):setCallSign("Scarlet Citadel")
 		wpRadius = 3000
 		x, y = vectorFromAngle(0,wpRadius)
-		wp13 = CpuShip():setFaction("Kraylor"):setposition(scarletx+x,scarlety+y):setTemplate("Defense platform"):setCallSign("WP-13")
+		wp13 = CpuShip():setFaction("Kraylor"):setPosition(scarletx+x,scarlety+y):setTemplate("Defense platform"):setCallSign("WP-13")
 		x, y = vectorFromAngle(90,wpRadius)
-		wp45 = CpuShip():setFaction("Kraylor"):setposition(scarletx+x,scarlety+y):setTemplate("Defense platform"):setCallSign("WP-45")
+		wp45 = CpuShip():setFaction("Kraylor"):setPosition(scarletx+x,scarlety+y):setTemplate("Defense platform"):setCallSign("WP-45")
 		x, y = vectorFromAngle(180,wpRadius)
-		wp33 = CpuShip():setFaction("Kraylor"):setposition(scarletx+x,scarlety+y):setTemplate("Defense platform"):setCallSign("WP-33")
+		wp33 = CpuShip():setFaction("Kraylor"):setPosition(scarletx+x,scarlety+y):setTemplate("Defense platform"):setCallSign("WP-33")
 		x, y = vectorFromAngle(270,wpRadius)
-		wp57 = CpuShip():setFaction("Kraylor"):setposition(scarletx+x,scarlety+y):setTemplate("Defense platform"):setCallSign("WP-57")
+		wp57 = CpuShip():setFaction("Kraylor"):setPosition(scarletx+x,scarlety+y):setTemplate("Defense platform"):setCallSign("WP-57")
 		if difficulty > 2 then
 			x, y = vectorFromAngle(45,wpRadius)
-			wp62 = CpuShip():setFaction("Kraylor"):setposition(scarletx+x,scarlety+y):setTemplate("Defense platform"):setCallSign("WP-62")			
+			wp62 = CpuShip():setFaction("Kraylor"):setPosition(scarletx+x,scarlety+y):setTemplate("Defense platform"):setCallSign("WP-62")			
 			x, y = vectorFromAngle(135,wpRadius)
-			wp78 = CpuShip():setFaction("Kraylor"):setposition(scarletx+x,scarlety+y):setTemplate("Defense platform"):setCallSign("WP-78")			
+			wp78 = CpuShip():setFaction("Kraylor"):setPosition(scarletx+x,scarlety+y):setTemplate("Defense platform"):setCallSign("WP-78")			
 			x, y = vectorFromAngle(225,wpRadius)
-			wp25 = CpuShip():setFaction("Kraylor"):setposition(scarletx+x,scarlety+y):setTemplate("Defense platform"):setCallSign("WP-25")			
+			wp25 = CpuShip():setFaction("Kraylor"):setPosition(scarletx+x,scarlety+y):setTemplate("Defense platform"):setCallSign("WP-25")			
 			x, y = vectorFromAngle(315,wpRadius)
-			wp27 = CpuShip():setFaction("Kraylor"):setposition(scarletx+x,scarlety+y):setTemplate("Defense platform"):setCallSign("WP-27")			
+			wp27 = CpuShip():setFaction("Kraylor"):setPosition(scarletx+x,scarlety+y):setTemplate("Defense platform"):setCallSign("WP-27")			
 		end
 		strongholdDefense = spawnEnemies(scarletx-5000,scarlety-5000,1,"Kraylor")
 		for i, enemy in ipairs(strongholdDefense) do
@@ -7284,7 +7284,7 @@ function minerWeaponsDecide(delta)
 	if sickMinerState == "base processed" then
 		if closestBethesdaPlayer:isValid() and closestBethesdaPlayer.receivedMinerResearch then
 			stationUtopiaPlanitia:sendCommsMessage(closestBethesdaPlayer,_("Koja8kUP-incCall", "Thanks for the information. We can upgrade you next time you dock."))
-			closestBethesdaPlayer:addToShipLog(_("Kojak8UP-shipLog", "[Utopia Planitia] Thanks for the information. We can upgrade you next time you dock","Magenta"))
+			closestBethesdaPlayer:addToShipLog(_("Kojak8UP-shipLog", "[Utopia Planitia] Thanks for the information. We can upgrade you next time you dock"),"Magenta")
 		end
 		plot2 = nil
 		minerUpgrade = true
@@ -7412,7 +7412,7 @@ function dropNabbit(delta)
 	if nabbitShip:isValid() and nabbitShip.nabbitAboard and stationArmstrong:isValid() then
 		if nabbitShip:isDocked(stationArmstrong) then
 			stationArmstrong:sendCommsMessage(nabbitShip,_("Nabbit3Audio-incCall", "Audio message received, auto-transcribed into log, stored for playback: ASTGDN038"))
-			nabbitShip:addToShipLog(_("Nabbit3Audio-shipLog", "[ASTGDN038](Dan McNabbit) Thanks for the ride. I've tuned your impulse engines en route. I transmitted my engine tuning parameters to Utopia Planitia. Expect faster impulse speeds","Yellow"))
+			nabbitShip:addToShipLog(_("Nabbit3Audio-shipLog", "[ASTGDN038](Dan McNabbit) Thanks for the ride. I've tuned your impulse engines en route. I transmitted my engine tuning parameters to Utopia Planitia. Expect faster impulse speeds"),"Yellow")
 			nabbitShip:setImpulseMaxSpeed(nabbitShip:getImpulseMaxSpeed()*1.2)
 			nabbitShip.nabbitUpgrade = true
 			nabbitUpgrade = true

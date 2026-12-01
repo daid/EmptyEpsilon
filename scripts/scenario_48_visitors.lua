@@ -6427,7 +6427,7 @@ function checkOrbitingArtifactEvents(delta)
 					p:addCustomButton("Relay",sensor_data_timer_button,_("Polly-buttonRelay","Polly Scan Time"),function()
 						string.format("")
 						if getScenarioTime() > artifactSensorReadingTimer then
-							p:addToShipLog(_("Polly-shipLog","Scan complete","Yellow"))
+							p:addToShipLog(_("Polly-shipLog","Scan complete"),"Yellow")
 						else
 							p:addToShipLog(string.format(_("Polly-shipLog","%.1f seconds remain to be scanned"),remaining_scan_time),"Yellow")
 						end
@@ -7591,7 +7591,7 @@ function checkSurviveEvents(delta)
 					enemy:orderAttack(p)
 				end
 				if random(1,100) < 50 then
-					WarpJammer():setRange(8000):setLocation(plx+3000,ply-3000):setFaction("Exuari")
+					WarpJammer():setRange(8000):setPosition(plx+3000,ply-3000):setFaction("Exuari")
 				end
 			end
 			survive_timer = getScenarioTime() + survive_interval

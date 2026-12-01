@@ -27,6 +27,7 @@ public:
 #ifdef DEBUG
     sp::io::Keybinding debug_show_colliders;
 #endif
+    std::array<sp::io::Keybinding, 15> trigger_custom_button;
 
     // Crew screen binds
     sp::io::Keybinding next_station;
@@ -99,7 +100,9 @@ public:
     std::array<sp::io::Keybinding, 16> weapons_unload_tube;
     std::array<sp::io::Keybinding, 16> weapons_fire_tube;
     sp::io::Keybinding weapons_enemy_next_target;
+    sp::io::Keybinding weapons_enemy_prev_target;
     sp::io::Keybinding weapons_next_target;
+    sp::io::Keybinding weapons_prev_target;
     sp::io::Keybinding weapons_toggle_shields;
     sp::io::Keybinding weapons_enable_shields;
     sp::io::Keybinding weapons_disable_shields;
@@ -120,6 +123,18 @@ public:
     sp::io::Keybinding science_scan_object;
     sp::io::Keybinding science_scan_abort;
     sp::io::Keybinding science_select_next_scannable;
+    sp::io::Keybinding science_select_prev_scannable;
+    sp::io::Keybinding science_next_target;
+    sp::io::Keybinding science_prev_target;
+    sp::io::Keybinding science_enemy_next_target;
+    sp::io::Keybinding science_enemy_prev_target;
+    sp::io::Keybinding science_open_radar;
+    sp::io::Keybinding science_open_database;
+    sp::io::Keybinding science_open_database_target;
+    sp::io::Keybinding science_sidebar_prev;
+    sp::io::Keybinding science_sidebar_next;
+    sp::io::Keybinding science_sidebar_pager_prev;
+    sp::io::Keybinding science_sidebar_pager_next;
     std::array<sp::io::Keybinding, 4> science_scan_param_increase;
     std::array<sp::io::Keybinding, 4> science_scan_param_decrease;
     std::array<sp::io::Keybinding, 4> science_scan_param_set;
@@ -166,6 +181,14 @@ public:
     sp::io::Keybinding relay_launch_probe;
     sp::io::Keybinding relay_center_on_ship;
     sp::io::Keybinding relay_toggle_ships_log;
+    sp::io::Keybinding relay_next_target;
+    sp::io::Keybinding relay_prev_target;
+    sp::io::Keybinding relay_enemy_next_target;
+    sp::io::Keybinding relay_enemy_prev_target;
+    sp::io::Keybinding relay_next_hackable;
+    sp::io::Keybinding relay_prev_hackable;
+    sp::io::Keybinding relay_next_probe;
+    sp::io::Keybinding relay_prev_probe;
 
     // Cinematic view binds
     struct CinematicKeys {
@@ -208,6 +231,7 @@ public:
     sp::io::Keybinding gm_delete;
     sp::io::Keybinding gm_clipboardcopy;
     sp::io::Keybinding gm_show_callsigns;
+    sp::io::Keybinding gm_show_health_bars;
 
     // Spectator screen binds
     sp::io::Keybinding spectator_show_callsigns;

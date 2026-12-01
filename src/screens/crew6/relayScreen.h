@@ -46,7 +46,6 @@ private:
     GuiToggleButton* center_button;
 
     GuiRadarZoomSlider* zoom_slider;
-    GuiLabel* zoom_label;
 
     GuiHackingDialog* hacking_dialog;
     GuiCommsOverlay* comms_overlay = nullptr;
