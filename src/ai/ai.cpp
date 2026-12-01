@@ -487,6 +487,11 @@ void ShipAI::runOrders()
             if (auto ot = owner.getComponent<sp::Transform>()) {
                 auto target_position = tt->getPosition();
                 float circle_distance = 3000.0f;
+                auto target_physics = ai->order_target.getComponent<sp::Physics>();
+                if (target_physics){
+                    auto size = target_physics->getSize();
+                    circle_distance += glm::max(size.x, size.y);
+                }
                 target_position += vec2FromAngle(vec2ToAngle(target_position - ot->getPosition()) + 170.0f) * circle_distance;
                 flyTowards(target_position);
             }
