@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Empty Epsilon\n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-11-28 21:09+0100\n"
+"PO-Revision-Date: 2026-12-03 08:27+0100\n"
 "Last-Translator: muerteFR\n"
 "Language-Team: muerteFR\n"
 "Language: fr_FR\n"
@@ -427,8 +427,8 @@ msgid ""
 "Helms, Tactical,\n"
 "Single Pilot"
 msgstr ""
-"Navigation, Tactique,\n"
-"Pilotage-armement"
+"Navig., Pilot.-arm.,\n"
+"Vaisseau autonome"
 
 #: src/menus/optionsMenu.cpp:265
 #, fuzzy
@@ -1620,7 +1620,7 @@ msgstr "Faisceaux : système"
 #: src/screens/gm/tweak.cpp:415 src/screens/gm/tweak.cpp:462
 msgctxt "tweak-text"
 msgid "Frequency:"
-msgstr "Fréquence sélectionnée (THz) : "
+msgstr "Fréquence sélectionnée (Thz) : "
 
 #: src/screens/gm/tweak.cpp:416
 msgctxt "tweak-text"
