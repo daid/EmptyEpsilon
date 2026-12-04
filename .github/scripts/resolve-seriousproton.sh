@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Find the SeriousProton repo and branch to build against.
-# Prints repo=<owner>/SeriousProton and ref=<branch> on stdout, in $GITHUB_OUTPUT format; logs go to stderr.
+# Prints repo=<owner>/SeriousProton and ref=<branch> on stdout, in the format of the Actions runner-provided $GITHUB_OUTPUT file; logs go to stderr.
 #
 # Inputs: GITHUB_HEAD_REF, GITHUB_BASE_REF, GITHUB_REF (set by Actions),
 # GITHUB_HEAD_OWNER (PR head repo owner; passed in by the workflow).
