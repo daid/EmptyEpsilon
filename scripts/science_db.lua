@@ -424,7 +424,7 @@ function __fillDefaultDatabaseData()
 					local t_max = ship_template.missile_tubes[t_max_key] or 0
 
 					if t_max > 0 then
-						entry:addKeyValue(string.format(_("database", "Stock %s"), t_name), t_max)
+						entry:addKeyValue(string.format(_("database", "%s capacity"), t_name), t_max)
 					end
 				end
 			end
