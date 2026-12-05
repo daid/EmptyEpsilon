@@ -10,6 +10,7 @@
 #include "clipboard.h"
 #include "chatDialog.h"
 #include "ecs/query.h"
+
 #include "components/ai.h"
 #include "components/radar.h"
 #include "components/faction.h"
@@ -21,6 +22,8 @@
 #include "components/player.h"
 #include "components/name.h"
 #include "components/docking.h"
+#include "components/target.h"
+
 #include "systems/collision.h"
 
 #include "screenComponents/radarView.h"
@@ -50,6 +53,26 @@ static std::vector<std::pair<string, string>> getGMInfo(sp::ecs::Entity entity)
             result.emplace_back(tr("gm_info", "Shield {n}").format({{"n", string(static_cast<int>(n) + 1)}}), string(shields->entries[n].level) + "/" + string(shields->entries[n].max));
     if (auto hull = entity.getComponent<Hull>())
         result.emplace_back(trMark("gm_info", "Hull"), string(hull->current) + "/" + string(hull->max));
+    if (auto ai = entity.getComponent<AIController>())
+    {
+        result.emplace_back(trMark("gm_info", "Orders"), AIController::getAIOrderString(ai->orders));
+        if (ai->orders == AIOrder::Attack || ai->orders == AIOrder::DefendTarget)
+        {
+            if (auto ot = ai->order_target)
+            {
+                if (auto ot_cs = ai->order_target.getComponent<CallSign>())
+                    result.emplace_back(trMark("gm_info", "Order target"), ot_cs->callsign);
+            }
+        }
+    }
+    if (auto tgt = entity.getComponent<Target>())
+    {
+        if (auto tgt_e = tgt->entity)
+        {
+            if (auto tgt_cs = tgt_e.getComponent<CallSign>())
+                result.emplace_back(trMark("gm_info", "Weapons target"), tgt_cs->callsign);
+        }
+    }
     /* from missile weapons
     if (owner)
     {
@@ -296,7 +319,7 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
     order_layout->setPosition(-20.0f, -110.0f, sp::Alignment::BottomRight)->setSize(300.0f, GuiElement::GuiSizeMax)->setAttribute("layout", "verticalbottom");
 
     (new GuiLabel(order_layout, "ORDERS_HELP", tr("Right click to issue movement/target orders"), 20.0f))->setSize(GuiElement::GuiSizeMax, 30.0f);
-    (new GuiButton(order_layout, "ORDER_DEFEND_LOCATION", tr("Defend location"), [this]() {
+    (new GuiButton(order_layout, "ORDER_DEFEND_LOCATION", tr("ai_order", "Defend location"), [this]() {
         for(auto target : targets.getTargets()) {
             if (auto ai = target.getComponent<AIController>()) {
                 if (auto transform = target.getComponent<sp::Transform>()) {
@@ -306,13 +329,13 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
             }
         }
     }))->setTextSize(20)->setSize(GuiElement::GuiSizeMax, 30);
-    (new GuiButton(order_layout, "ORDER_STAND_GROUND", tr("Stand ground"), [this]() {
+    (new GuiButton(order_layout, "ORDER_STAND_GROUND", tr("ai_order", "Stand ground"), [this]() {
         for(auto obj : targets.getTargets()) {
             if (auto ai = obj.getComponent<AIController>())
                 ai->orders = AIOrder::StandGround;
         }
     }))->setTextSize(20)->setSize(GuiElement::GuiSizeMax, 30);
-    (new GuiButton(order_layout, "ORDER_ROAMING", tr("Roaming"), [this]() {
+    (new GuiButton(order_layout, "ORDER_ROAMING", tr("ai_order", "Roaming"), [this]() {
         for(auto obj : targets.getTargets()) {
             if (auto ai = obj.getComponent<AIController>()) {
                 ai->orders = AIOrder::Roaming;
@@ -320,7 +343,7 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
             }
         }
     }))->setTextSize(20)->setSize(GuiElement::GuiSizeMax, 30);
-    (new GuiButton(order_layout, "ORDER_IDLE", tr("Idle"), [this]() {
+    (new GuiButton(order_layout, "ORDER_IDLE", tr("ai_order", "Idle"), [this]() {
         for(auto obj : targets.getTargets()) {
             if (auto ai = obj.getComponent<AIController>())
                 ai->orders = AIOrder::Idle;
