@@ -305,8 +305,28 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
     if (probe_view_button->getValue() && rl && rl->linked_entity)
     {
         auto probe_transform = rl->linked_entity.getComponent<sp::Transform>();
-        auto target_transform = targets.get().getComponent<sp::Transform>();
-        if (!probe_transform || !target_transform || glm::length2(probe_transform->getPosition() - target_transform->getPosition()) > 5000.0f * 5000.0f)
+        glm::vec2 target_position;
+        bool has_target_position = false;
+
+        if (auto target_transform = targets.get().getComponent<sp::Transform>())
+        {
+            target_position = target_transform->getPosition();
+            has_target_position = true;
+        }
+        // Waypoints don't have transforms but can be the science target.
+        else if (targets.getWaypointIndex() >= 0)
+        {
+            if (auto waypoints = my_spaceship.getComponent<Waypoints>())
+            {
+                if (auto waypoint_position = waypoints->get(targets.getWaypointIndex()))
+                {
+                    target_position = waypoint_position.value();
+                    has_target_position = true;
+                }
+            }
+        }
+
+        if (!probe_transform || !has_target_position || glm::length2(probe_transform->getPosition() - target_position) > 5000.0f * 5000.0f)
             targets.clear();
     }
     // Otherwise, clear target if target is radar blocked/out of range or if we
