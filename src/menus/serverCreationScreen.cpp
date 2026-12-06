@@ -136,7 +136,7 @@ ServerSetupScreen::ServerSetupScreen()
         }
         game_server->setServerName(server_name->getText());
         game_server->setPassword(server_password->getText().upper());
-        gameGlobalInfo->gm_control_code = gm_password->getText().upper();
+        gameGlobalInfo->gm_control_code = gm_password->getText();
         if (server_visibility->getSelectionIndex() == 1)
         {
             game_server->registerOnMasterServer(PreferencesManager::get("registry_registration_url", "http://daid.eu/ee/register.php"));

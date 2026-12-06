@@ -106,7 +106,7 @@ private:
     std::function<void()> on_cancel;
 
     void checkPassword() {
-        string password = entry->getText().upper();
+        string password = entry->getText();
         if (this->on_password_check(password))
         {
             // Notify the player.
