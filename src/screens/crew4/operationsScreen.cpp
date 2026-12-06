@@ -149,6 +149,15 @@ void OperationScreen::onDraw(sp::RenderTarget& target)
 
 void OperationScreen::onUpdate()
 {
+    // Hide waypoint deletion button if no waypoint is selected.
+    delete_waypoint_button->setVisible(science->targets.getWaypointIndex() >= 0);
+
+    // Sync waypoint placement button state with the active mode.
+    const bool placing_waypoint = mode == WaypointPlacement;
+    place_waypoint_button
+        ->setValue(placing_waypoint)
+        ->setText(placing_waypoint ? tr("Cancel waypoint") : tr("Place waypoint"));
+
     // Relay keybinds, copied from Relay screen.
     // Don't process hotkeys while the chat text entry has keyboard focus.
     if (comms_overlay && comms_overlay->isChatEntryFocused()) return;
