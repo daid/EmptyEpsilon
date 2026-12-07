@@ -3447,10 +3447,35 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_TOGGLE_MASK_TWEAK(tr("tweak-text", "EMP damage"), Hull, damaged_by_flags, (1 << static_cast<int>(DamageType::EMP)));
 
     ADD_PAGE(tr("tweak-tab", "Impulse engine"), ImpulseEngine);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Sound:"), ImpulseEngine, sound);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Speed forward:"), ImpulseEngine, max_speed_forward);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Speed reverse:"), ImpulseEngine, max_speed_reverse);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Acceleration forward:"), ImpulseEngine, acceleration_forward);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Acceleration reverse:"), ImpulseEngine, acceleration_reverse);
+    ADD_NUM_BAR_TWEAK(tr("tweak-text", "Actual speed:"), ImpulseEngine, -1.0f, 1.0f, actual);
+    ADD_LABEL(tr("tweak-text", "Impulse commands"));
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Impulse speed:"), 20);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto ui = new GuiSliderTweak(row, "", -1.0f, 1.0f, 0.0f, [this](float value) {
+            auto v = entity.getComponent<ImpulseEngine>();
+            if (v) v->request = value;
+        });
+        ui->addSnapValue(-1.0f, 0.1f);
+        ui->addSnapValue(0.0f, 0.1f);
+        ui->addSnapValue(1.0f, 0.1f);
+        ui->update_func = [this, ui]() -> float {
+            auto v = entity.getComponent<ImpulseEngine>();
+            if (v) return v->request;
+            return ui->value_entry->getText().toFloat();
+        };
+    }
     ADD_LABEL(tr("tweak-text", "Impulse engine system"));
     ADD_SHIP_SYSTEM_TWEAK(ImpulseEngine);
 
