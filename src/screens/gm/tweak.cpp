@@ -3835,6 +3835,9 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_TEXT_TWEAK(tr("tweak-text", "Explosion SFX:"), ExplodeOnTouch, explosion_sfx);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Full damage after:"), ExplodeOnTouch, full_damage_after);
 
+    // ExplodeOnTimeout component, marker only, no properties
+    ADD_PAGE(tr("tweak-tab", "Explode on timeout"), ExplodeOnTimeout);
+
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
     ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
