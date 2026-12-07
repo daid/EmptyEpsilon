@@ -4043,6 +4043,20 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_TOGGLE_MASK_TWEAK(tr("tweak-text", "Kinetic damage"), DestroyedByAreaDamage, damaged_by_flags, (1 << static_cast<int>(DamageType::Kinetic)));
     ADD_TOGGLE_MASK_TWEAK(tr("tweak-text", "EMP damage"), DestroyedByAreaDamage, damaged_by_flags, (1 << static_cast<int>(DamageType::EMP)));
 
+    // BeamEffect component, visual beam effect
+    ADD_PAGE(tr("tweak-tab", "Beam effect"), BeamEffect);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Lifetime:"), BeamEffect, lifetime);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Fade speed:"), BeamEffect, fade_speed);
+    ADD_ENTITY_TWEAK(tr("tweak-text", "Source:"), BeamEffect, source);
+    ADD_ENTITY_TWEAK(tr("tweak-text", "Target:"), BeamEffect, target);
+    ADD_VEC3_TWEAK(tr("tweak-text", "Source offset:"), BeamEffect, source_offset);
+    ADD_VEC3_TWEAK(tr("tweak-text", "Target offset:"), BeamEffect, target_offset);
+    ADD_VECTOR2_TWEAK(tr("tweak-text", "Target location:"), BeamEffect, target_location);
+    ADD_VEC3_TWEAK(tr("tweak-text", "Hit normal:"), BeamEffect, hit_normal);
+    ADD_BOOL_TWEAK(tr("tweak-text", "Fire ring:"), BeamEffect, fire_ring);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Beam texture:"), BeamEffect, beam_texture);
+    ADD_COLOR_TWEAK(tr("tweak-text", "Beam color:"), BeamEffect, beam_color);
+
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
     ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
