@@ -417,7 +417,6 @@ private:
     }
 };
 
-
 // GM tweak for selecting a Database entity as anoter Database entity's parent.
 // (Entity selector filtered to Database entities)
 // TODO: Redundant if GuiEntityPicker gets better filtering options
@@ -507,7 +506,6 @@ private:
     }
 };
 
-
 // GM tweak for editing 2D X/Y vector values
 class GuiVec2Tweak : public GuiElement
 {
@@ -576,7 +574,6 @@ public:
     GuiTextEntry* x_input;
     GuiTextEntry* y_input;
 };
-
 
 // GM tweak to edit a value and its maximum on one row (i.e. ship energy)
 class GuiValueMaxTweak : public GuiElement
@@ -648,7 +645,6 @@ private:
     // Default to 1 decimal point
     int display_precision = 1;
 };
-
 
 // GM tweak for editing 3D X/Y/Z vector values
 class GuiVec3Tweak : public GuiElement
@@ -740,7 +736,6 @@ public:
     GuiTextEntry* z_input;
 };
 
-
 // Read-only progress bar for runtime values
 class GuiProgressbarTweak : public GuiProgressbar
 {
@@ -779,7 +774,6 @@ private:
     int display_precision = 2;
 };
 
-
 // Read-only text value
 class GuiReadOnlyLabel : public GuiLabel
 {
@@ -797,7 +791,6 @@ public:
 
     std::function<string()> update_func;
 };
-
 
 // GM tweak for editing glm::vec4 R/G/B/A u8 (0-255) color values, with preview
 // Use GuiVec3ColorPicker for R/G/B float (0-1) values
@@ -933,7 +926,6 @@ public:
     GuiSliderTweak* a_slider;
 };
 
-
 // GM tweak for editing R/G/B float (0-1) color values
 // Use GuiColorPicker for R/G/B/A u8 (0-255) values
 class GuiVec3ColorPicker : public GuiElement
@@ -1049,7 +1041,6 @@ public:
     GuiSliderTweak* b_slider;
 };
 
-
 // GM tweak for editing multiline text
 class GuiMultilineTextTweak : public GuiScrollText
 {
@@ -1069,7 +1060,6 @@ public:
 
     std::function<string()> update_func;
 };
-
 
 // GM tweak for selecting from faction list.
 // (Entity selector filtered to Database entities)
@@ -1148,7 +1138,6 @@ private:
         setSelectionIndex(0);
     }
 };
-
 
 // GM tweak for editing faction relationships
 class GuiFactionRelationListTweak : public GuiElement
@@ -1275,7 +1264,6 @@ private:
     std::vector<RelationRow> rows;
 };
 
-
 // GM tweak for editing a CrewPositions bitmask
 class GuiCrewPositionsTweak : public GuiElement
 {
@@ -1315,7 +1303,6 @@ public:
     std::function<void(CrewPositions)> setter;
 };
 
-
 // GM tweak for displaying jump drive countdown
 class GuiJumpCountdownDisplay : public GuiLabel
 {
@@ -1339,7 +1326,6 @@ public:
 private:
     sp::ecs::Entity& entity;
 };
-
 
 // GM tweak for editing a set of strings (unordered_set<string>)
 class GuiStringSetTweak : public GuiElement
@@ -1431,7 +1417,6 @@ private:
     GuiTextEntry* new_item_entry;
     int selected_index = -1;
 };
-
 
 // GM tweak for editing a string map (unordered_map<string, string>)
 class GuiStringMapTweak : public GuiElement
@@ -1532,7 +1517,6 @@ private:
     GuiTextEntry* value_entry;
     int selected_index = -1;
 };
-
 
 // GM tweak for editing lists of 2D points (std::vector<glm::vec2>), i.e. zones
 class GuiVec2VectorTweak : public GuiElement
@@ -1647,7 +1631,6 @@ private:
     int selected_index = -1;
 };
 
-
 // GM tweak for editing lists of science DB key/values (std::vector<Database::KeyValue>)
 class GuiDatabaseKeyValueTweak : public GuiElement
 {
@@ -1751,7 +1734,6 @@ private:
     GuiTextEntry* value_entry;
     int selected_index = -1;
 };
-
 
 // GM tweak for editing ship rooms (std::vector<InternalRooms::Room>)
 // Includes X/Y/W/H editing fields for rects
@@ -1899,7 +1881,6 @@ private:
     GuiSelector* system_selector;
     int selected_index = -1;
 };
-
 
 // GM tweak for editing internal room door positions and facings (std::vector<InternalRooms::Door>)
 // TODO: Any more visual way of doing this would be way, way better
@@ -3439,6 +3420,13 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max distance:"), JumpDrive, max_distance);
     ADD_LABEL(tr("tweak-text", "Jump drive system"));
     ADD_SHIP_SYSTEM_TWEAK(JumpDrive);
+
+    // Orbit component, allows entities to orbit around a target or fixed point
+    ADD_PAGE(tr("tweak-tab", "Orbit"), Orbit);
+    ADD_ENTITY_TWEAK(tr("tweak-text", "Orbit center target:"), Orbit, target);
+    ADD_VECTOR2_TWEAK(tr("tweak-text", "Orbit center coordinates:"), Orbit, center);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Orbit distance:"), Orbit, distance);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Orbit period (seconds):"), Orbit, time);
 
     // This fails, so there's no way to remove the AI component from a CPU ship,
     // which makes it difficult to convert a CPU ship to a player ship.
