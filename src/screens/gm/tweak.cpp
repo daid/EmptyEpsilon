@@ -3483,6 +3483,13 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_PAGE(tr("tweak-tab", "Target"), Target);
     ADD_ENTITY_TWEAK(tr("tweak-text", "Target entity:"), Target, entity);
 
+    // Sfx component, plays a sound effect once
+    ADD_PAGE(tr("tweak-tab", "Sound effect"), Sfx);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Sound file:"), Sfx, sound);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Volume:"), Sfx, volume);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Pitch:"), Sfx, pitch);
+    ADD_BOOL_TWEAK(tr("tweak-text", "Played"), Sfx, played);
+
     // This fails, so there's no way to remove the AI component from a CPU ship,
     // which makes it difficult to convert a CPU ship to a player ship.
     // ADD_PAGE(tr("tweak-tab", "AI ship"), AIController);
