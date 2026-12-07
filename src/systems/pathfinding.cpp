@@ -9,7 +9,6 @@ const float small_object_grid_size = 5000.0f;
 const float small_object_max_size = 1000.0f;
 static PathFindingSystem* path_finding_system;
 
-
 static uint32_t hashPosition(glm::vec2 position)
 {
     uint32_t x = std::floor(position.x / small_object_grid_size);
@@ -24,10 +23,15 @@ PathFindingSystem::PathFindingSystem()
 
 void PathFindingSystem::update(float delta)
 {
-    // Remove any entities that where destroyed.
-    big_entities.erase(std::remove_if(big_entities.begin(), big_entities.end(), [](sp::ecs::Entity e) { return !bool(e); } ), big_entities.end());
-    for(auto it : small_entities)
-        it.second.erase(std::remove_if(it.second.begin(), it.second.end(), [](sp::ecs::Entity e) { return !bool(e); } ), it.second.end());
+    // Remove any entities that were destroyed or no longer have the required
+    // components.
+    auto is_stale = [](sp::ecs::Entity e)
+    {
+        return !bool(e) || !e.getComponent<AvoidObject>() || !e.getComponent<sp::Transform>();
+    };
+    big_entities.erase(std::remove_if(big_entities.begin(), big_entities.end(), is_stale), big_entities.end());
+    for (auto& it : small_entities)
+        it.second.erase(std::remove_if(it.second.begin(), it.second.end(), is_stale), it.second.end());
 
     for(auto [entity, dao] : sp::ecs::Query<DelayedAvoidObject>()) {
         dao.delay -= delta;
@@ -51,9 +55,24 @@ void PathFindingSystem::update(float delta)
             }
             break;
         case AvoidObject::InternalState::BigEntity:
+            // The avoidance range might've changed since this entity was
+            // classified.
+            if (ao.range <= small_object_max_size) {
+                big_entities.erase(std::remove_if(big_entities.begin(), big_entities.end(), [oe=entity](sp::ecs::Entity e) { return e == oe; } ), big_entities.end());
+                ao.position_hash = hashPosition(transform.getPosition());
+                small_entities[ao.position_hash].push_back(entity);
+                ao.state = AvoidObject::InternalState::SmallEntity;
+            }
             break;
         case AvoidObject::InternalState::SmallEntity:
-            if (ao.position_hash != hashPosition(transform.getPosition())) {
+            // The avoidance range might've changed since this entity was
+            // classified.
+            if (ao.range > small_object_max_size) {
+                auto& so = small_entities[ao.position_hash];
+                so.erase(std::remove_if(so.begin(), so.end(), [oe=entity](sp::ecs::Entity e) { return e == oe; } ), so.end());
+                big_entities.push_back(entity);
+                ao.state = AvoidObject::InternalState::BigEntity;
+            } else if (ao.position_hash != hashPosition(transform.getPosition())) {
                 auto& so = small_entities[ao.position_hash];
                 so.erase(std::remove_if(so.begin(), so.end(), [oe=entity](sp::ecs::Entity e) { return e == oe; } ), so.end());
                 ao.position_hash = hashPosition(transform.getPosition());
