@@ -4202,6 +4202,43 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
             ->setSize(GuiElement::GuiSizeMax, 30.0f);
     }
 
+    // Waypoints component, player waypoint list
+    ADD_PAGE(tr("tweak-tab", "Waypoints"), Waypoints);
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 150.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Points:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 150.0f);
+        auto ui = new GuiVec2VectorTweak(row);
+        ui->update_func = [this]() -> std::vector<glm::vec2>
+        {
+            std::vector<glm::vec2> result;
+
+            if (auto v = entity.getComponent<Waypoints>())
+            {
+                for (const auto& point : v->waypoints)
+                    result.push_back(point.position);
+            }
+
+            return result;
+        };
+        ui->on_add = [this](const glm::vec2& point) {
+            if (auto v = entity.getComponent<Waypoints>()) v->addNew(point);
+        };
+        ui->on_remove = [this](int index)
+        {
+            if (auto v = entity.getComponent<Waypoints>())
+            {
+                if (index >= 0 && index < static_cast<int>(v->waypoints.size()))
+                    v->remove(v->waypoints[index].id);
+            }
+        };
+    }
+
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
     ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
