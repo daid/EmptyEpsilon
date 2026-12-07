@@ -3802,6 +3802,12 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Electrical:"), RawRadarSignatureInfo, 0.0f, 1.0f, electrical);
     ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Biological:"), RawRadarSignatureInfo, 0.0f, 1.0f, biological);
 
+    // DynamicRadarSignatureInfo component, live radar signature values
+    ADD_PAGE(tr("tweak-tab", "Dynamic radar signature"), DynamicRadarSignatureInfo);
+    ADD_NUM_BAR_TWEAK(tr("tweak-text", "Gravity:"), DynamicRadarSignatureInfo, 0.0f, 1.0f, gravity);
+    ADD_NUM_BAR_TWEAK(tr("tweak-text", "Electrical:"), DynamicRadarSignatureInfo, 0.0f, 1.0f, electrical);
+    ADD_NUM_BAR_TWEAK(tr("tweak-text", "Biological:"), DynamicRadarSignatureInfo, 0.0f, 1.0f, biological);
+
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
     ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
