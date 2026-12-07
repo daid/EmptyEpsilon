@@ -577,6 +577,78 @@ public:
     GuiTextEntry* y_input;
 };
 
+
+// GM tweak to edit a value and its maximum on one row (i.e. ship energy)
+class GuiValueMaxTweak : public GuiElement
+{
+public:
+    GuiValueMaxTweak(GuiContainer* owner) : GuiElement(owner, "")
+    {
+        setSize(GuiElement::GuiSizeMax, 30.0f);
+        setAttribute("layout", "horizontal");
+
+        val_input = new GuiTextEntry(this, "", "");
+        val_input
+            ->setTextSize(20.0f)
+            ->callback(
+                [this](string text)
+                {
+                    if (val_callback) val_callback(text.toFloat());
+                }
+            )
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        auto sep = new GuiLabel(this, "", "/", 20.0f);
+        sep->setSize(20.0f, 30.0f);
+
+        max_input = new GuiTextEntry(this, "", "");
+        max_input
+            ->setTextSize(20.0f)
+            ->callback(
+                [this](string text)
+                {
+                    if (max_callback) max_callback(text.toFloat());
+                }
+            )
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        if (val_update_func)
+        {
+            auto val = val_update_func();
+            if (val_input->getText().toFloat() != val)
+                val_input->setText(string(val, display_precision));
+        }
+
+        if (max_update_func)
+        {
+            auto max = max_update_func();
+            if (max_input->getText().toFloat() != max)
+                max_input->setText(string(max, display_precision));
+        }
+
+        GuiElement::onDraw(target);
+    }
+
+    GuiValueMaxTweak* setDisplayPrecision(int precision)
+    {
+        display_precision = precision;
+        return this;
+    }
+
+    std::function<float()> val_update_func;
+    std::function<float()> max_update_func;
+    std::function<void(float)> val_callback;
+    std::function<void(float)> max_callback;
+    GuiTextEntry* val_input;
+    GuiTextEntry* max_input;
+private:
+    // Default to 1 decimal point
+    int display_precision = 1;
+};
+
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
     new_page->has_component = [](sp::ecs::Entity e) { return e.hasComponent<COMPONENT>(); }; \
