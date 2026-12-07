@@ -3599,17 +3599,37 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_VECTOR_TOGGLE_MASK_TWEAK(tr("tweak-text", "Allow HVLI"), MissileTubes, mounts, type_allowed_mask, 1 << MW_HVLI);
 
     ADD_PAGE(tr("tweak-tab", "Shields"), Shields);
-    // Unsure how to access the shield component's front/rear systems
-    // ADD_LABEL(tr("tweak-text", "Shields systems"));
-    // ADD_SHIP_SYSTEM_TWEAK(Shields, front_system);
-    // ADD_SHIP_SYSTEM_TWEAK(Shields, rear_system);
-    ADD_BOOL_TWEAK(tr("tweak-text", "Active:"), Shields, active);
+    ADD_LABEL(tr("tweak-text", "Front shield system"));
+    ADD_SHIP_SYSTEM_TWEAK_MEMBER(Shields, front_system);
+    ADD_LABEL(tr("tweak-text", "Rear shield system (2+ segments only)"));
+    ADD_SHIP_SYSTEM_TWEAK_MEMBER(Shields, rear_system);
+    ADD_BOOL_TWEAK(tr("tweak-text", "Active"), Shields, active);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Seconds to recalibrate:"), Shields, calibration_time);
-    ADD_INT_SLIDER_TWEAK(tr("tweak-text", "Frequency:"), Shields, 0u, 20u, frequency);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Calibration delay:"), Shields, calibration_delay);
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Frequency:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto ui = new GuiSelectorTweak(row, "SHIELD_FREQUENCY", [this](int index, string value) {
+            if (auto v = entity.getComponent<Shields>()) v->frequency = index == 0 ? -1 : index - 1;
+        });
+        ui->addEntry(tr("tweak-text", "None"), "-1");
+        for (int n = 0; n <= BeamWeaponSys::max_frequency; n++)
+            ui->addEntry(frequencyToString(n), string(n));
+        ui->update_func = [this]() -> int {
+            auto v = entity.getComponent<Shields>();
+            return v && v->frequency >= 0 ? v->frequency + 1 : 0;
+        };
+    }
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy use per second:"), Shields, energy_use_per_second);
-    ADD_VECTOR(tr("tweak-vector", "Shields"), Shields, entries);
-    ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Level:"), Shields, entries, level);
-    ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Max:"), Shields, entries, max);
+    ADD_VECTOR(tr("tweak-vector", "Shield segments"), Shields, entries);
+    ADD_VECTOR_VALUE_MAX_TWEAK(tr("tweak-text", "Level:"), Shields, entries, level, max);
+    ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Hit effect:"), Shields, entries, hit_effect);
 
 
     ADD_PAGE(tr("tweak-tab", "Warp drive"), WarpDrive);
