@@ -3666,10 +3666,111 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     }
 
     ADD_PAGE(tr("tweak-tab", "Jump drive"), JumpDrive);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Min distance:"), JumpDrive, min_distance);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max distance:"), JumpDrive, max_distance);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Default recharge period from 0 to full (sec.):"), JumpDrive, charge_time);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy consumed per U:"), JumpDrive, energy_per_km_charge);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Heat added to system per jump:"), JumpDrive, heat_per_jump);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Default period until jump (sec.):"), JumpDrive, activation_delay);
+    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Distance min/max:"), JumpDrive, min_distance, max_distance);
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Charge:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto ui = new GuiSliderTweak(row, "", 5000.0f, 50000.0f, 0.0f, [this](float value) {
+            if (auto v = entity.getComponent<JumpDrive>())
+                v->charge = value;
+        });
+        ui->addOverlay(0u, 20.0f);
+        ui->update_func = [this, ui]() -> float {
+            if (auto v = entity.getComponent<JumpDrive>())
+            {
+                // Update slider range based on component's min/max distance
+                ui->slider->setRange(0.0f, v->max_distance);
+                return v->charge;
+            }
+            return ui->value_entry->getText().toFloat();
+        };
+        new_page->apply_functions.push_back([this, ui]() {
+            string text = ui->value_entry->getText();
+            if (!text.empty())
+            {
+                if (auto v = entity.getComponent<JumpDrive>())
+                    v->charge = text.toFloat();
+            }
+        });
+    }
     ADD_LABEL(tr("tweak-text", "Jump drive system"));
     ADD_SHIP_SYSTEM_TWEAK(JumpDrive);
+    ADD_LABEL(tr("tweak-text", "Jump commands"));
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Jump distance:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        auto ui = new GuiSliderTweak(row, "", 5000.0f, 50000.0f, 0.0f, [this](float value)
+        {
+            if (auto v = entity.getComponent<JumpDrive>())
+                v->distance = value;
+        });
+        ui->addOverlay(0u, 20.0f);
+        ui->update_func = [this, ui]() -> float {
+            // Update slider range based on component's min/max distance
+            if (auto v = entity.getComponent<JumpDrive>())
+            {
+                ui->slider->setRange(v->min_distance, v->max_distance);
+                return v->distance;
+            }
+
+            return ui->value_entry->getText().toFloat();
+        };
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Seconds to jump:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        new GuiJumpCountdownDisplay(row, entity);
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        (new GuiButton(row, "", tr("tweak-button", "Initiate jump"), [this]()
+        {
+            if (auto v = entity.getComponent<JumpDrive>())
+                v->delay = v->activation_delay;
+        }))
+            ->setTextSize(20.0f)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        (new GuiButton(row, "", tr("tweak-button", "Abort jump"), [this]()
+        {
+            if (auto v = entity.getComponent<JumpDrive>())
+                v->delay = 0.0f;
+        }))
+            ->setTextSize(20.0f)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+    }
+    ADD_READONLY_LABEL_TWEAK(tr("tweak-text", "Delay:"), JumpDrive, delay);
+    ADD_NUM_BAR_TWEAK(tr("tweak-text", "Just jumped:"), JumpDrive, 0.0f, 10.0f, just_jumped);
 
     // Orbit component, allows entities to orbit around a target or fixed point
     ADD_PAGE(tr("tweak-tab", "Orbit"), Orbit);
