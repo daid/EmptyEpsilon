@@ -3470,6 +3470,10 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_SLIDER_TWEAK_SCALED(tr("tweak-text", "Speed (U/sec):"), MoveTo, 0.0f, 50000.0f, speed, 0.001f, 3);
     ADD_VECTOR2_TWEAK(tr("tweak-text", "Target position:"), MoveTo, target);
 
+    // AvoidObject component, entity is avoided by pathfinding AI
+    ADD_PAGE(tr("tweak-tab", "Avoid object"), AvoidObject);
+    ADD_NUM_SLIDER_TWEAK_GS_SCALED(tr("tweak-text", "Avoidance range (U):"), AvoidObject, 0.0f, 50000.0f, getRange, setRange, 0.001f, 3);
+
     // This fails, so there's no way to remove the AI component from a CPU ship,
     // which makes it difficult to convert a CPU ship to a player ship.
     // ADD_PAGE(tr("tweak-tab", "AI ship"), AIController);
