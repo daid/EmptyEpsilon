@@ -4023,6 +4023,19 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_BOOL_TWEAK(tr("tweak-text", "Radar"), ExplosionEffect, radar);
     ADD_BOOL_TWEAK(tr("tweak-text", "Electrical"), ExplosionEffect, electrical);
 
+    // FactionInfo component, faction presentation and relationships
+    ADD_PAGE(tr("tweak-tab", "Faction info"), FactionInfo);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Internal name:"), FactionInfo, name);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Display name:"), FactionInfo, locale_name);
+    ADD_COLOR_TWEAK(tr("tweak-text", "GM color:"), FactionInfo, gm_color);
+    ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Description:"), FactionInfo, description);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Reputation points:"), FactionInfo, reputation_points);
+    ADD_LABEL(tr("tweak-text", "Relationships"));
+    {
+        auto ui = new GuiFactionRelationListTweak(new_page->tweaks);
+        ui->faction_getter = [this]() { return entity; };
+    }
+
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
     ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
