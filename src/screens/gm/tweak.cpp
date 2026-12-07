@@ -3988,12 +3988,32 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_BOOL_TWEAK(tr("tweak-text", "Auto reload missiles"), DockingPort, auto_reload_missiles);
     ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Reload timer:"), DockingPort, auto_reload_missile_delay, auto_reload_missile_time);
 
-    // This fails, so there's no way to remove the AI component from a CPU ship,
-    // which makes it difficult to convert a CPU ship to a player ship.
-    // ADD_PAGE(tr("tweak-tab", "AI ship"), AIController);
-
-    ADD_PAGE(tr("tweak-tab", "Player ship"), PlayerControl);
+    ADD_PAGE(tr("tweak-tab", "Player controller"), PlayerControl);
     ADD_TEXT_TWEAK(tr("tweak-text", "Control code:"), PlayerControl, control_code);
+    ADD_ENUM_TWEAK(tr("tweak-text", "Main screen:"), PlayerControl, main_screen_setting, 0, 7, mainScreenSettingToLocaleString);
+    ADD_ENUM_TWEAK(tr("tweak-text", "Main screen overlay:"), PlayerControl, main_screen_overlay, 0, 1, mainScreenOverlayToLocaleString);
+    ADD_ENUM_TWEAK(tr("tweak-text", "Alert level:"), PlayerControl, alert_level, 0, 2, alertLevelToLocaleString);
+    ADD_LABEL(tr("tweak-text", "Allowed crew positions"));
+    for (int i = 0; i < int(CrewPosition::MAX); i++)
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto ui = new GuiToggleTweak(row, crewPositionToString(CrewPosition(i)), [this, i](bool value)
+            {
+                if (auto v = entity.getComponent<PlayerControl>())
+                {
+                    if (value) v->allowed_positions.add(CrewPosition(i));
+                    else v->allowed_positions.remove(CrewPosition(i));
+                }
+            }
+        );
+        ui->update_func = [this, i]() -> bool {
+            auto v = entity.getComponent<PlayerControl>();
+            return v && v->allowed_positions.has(CrewPosition(i));
+        };
+    }
 
     ADD_PAGE(tr("tweak-tab", "Reactor"), Reactor);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy:"), Reactor, energy);
