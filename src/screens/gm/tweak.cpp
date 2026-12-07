@@ -3583,15 +3583,20 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_SHIP_SYSTEM_TWEAK(MissileTubes);
 
     ADD_PAGE(tr("tweak-tab", "Missile mounts"), MissileTubes);
-    ADD_VECTOR(tr("tweak-vector", "Mounts"), MissileTubes, mounts);
-    ADD_VECTOR_NUM_SLIDER_TWEAK(tr("tweak-text", "Direction:"), MissileTubes, mounts, 0.0f, 360.0f, direction);
+    ADD_VECTOR(tr("tweak-vector", "Mount"), MissileTubes, mounts);
+    ADD_VECTOR_VEC3_TWEAK(tr("tweak-text", "Position:"), MissileTubes, mounts, position);
+    ADD_VECTOR_ANGLE_SLIDER_TWEAK(tr("tweak-text", "Direction:"), MissileTubes, mounts, direction);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Load time:"), MissileTubes, mounts, load_time);
     ADD_VECTOR_ENUM_TWEAK(tr("tweak-text", "Size:"), MissileTubes, mounts, size, MS_Small, MS_Large, getMissileSizeString);
-    ADD_VECTOR_TOGGLE_MASK_TWEAK(tr("tweak-text", "Allow homing:"), MissileTubes, mounts, type_allowed_mask, 1 << MW_Homing);
-    ADD_VECTOR_TOGGLE_MASK_TWEAK(tr("tweak-text", "Allow nuke:"), MissileTubes, mounts, type_allowed_mask, 1 << MW_Nuke);
-    ADD_VECTOR_TOGGLE_MASK_TWEAK(tr("tweak-text", "Allow mine:"), MissileTubes, mounts, type_allowed_mask, 1 << MW_Mine);
-    ADD_VECTOR_TOGGLE_MASK_TWEAK(tr("tweak-text", "Allow EMP:"), MissileTubes, mounts, type_allowed_mask, 1 << MW_EMP);
-    ADD_VECTOR_TOGGLE_MASK_TWEAK(tr("tweak-text", "Allow HVLI:"), MissileTubes, mounts, type_allowed_mask, 1 << MW_HVLI);
+    ADD_VECTOR_ENUM_TWEAK_FIXED(tr("tweak-text", "Loaded type:"), MissileTubes, mounts, type_loaded, static_cast<int>(MW_None), static_cast<int>(MW_HVLI), getLocaleMissileWeaponName);
+    ADD_VECTOR_ENUM_TWEAK_FIXED(tr("tweak-text", "State:"), MissileTubes, mounts, state, 0, 4, getMissileMountStateString);
+    ADD_VECTOR_NUM_BAR_TWEAK(tr("tweak-text", "Time to completion (sec.)"), MissileTubes, mounts, 0.0f, load_time, delay);
+    ADD_VECTOR_READONLY_INT_TWEAK(tr("tweak-text", "Barrage count remaining:"), MissileTubes, mounts, fire_count);
+    ADD_VECTOR_TOGGLE_MASK_TWEAK(tr("tweak-text", "Allow homing"), MissileTubes, mounts, type_allowed_mask, 1 << MW_Homing);
+    ADD_VECTOR_TOGGLE_MASK_TWEAK(tr("tweak-text", "Allow nuke"), MissileTubes, mounts, type_allowed_mask, 1 << MW_Nuke);
+    ADD_VECTOR_TOGGLE_MASK_TWEAK(tr("tweak-text", "Allow mine"), MissileTubes, mounts, type_allowed_mask, 1 << MW_Mine);
+    ADD_VECTOR_TOGGLE_MASK_TWEAK(tr("tweak-text", "Allow EMP"), MissileTubes, mounts, type_allowed_mask, 1 << MW_EMP);
+    ADD_VECTOR_TOGGLE_MASK_TWEAK(tr("tweak-text", "Allow HVLI"), MissileTubes, mounts, type_allowed_mask, 1 << MW_HVLI);
 
     ADD_PAGE(tr("tweak-tab", "Shields"), Shields);
     // Unsure how to access the shield component's front/rear systems
