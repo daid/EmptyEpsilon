@@ -3631,13 +3631,39 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_VECTOR_VALUE_MAX_TWEAK(tr("tweak-text", "Level:"), Shields, entries, level, max);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Hit effect:"), Shields, entries, hit_effect);
 
-
     ADD_PAGE(tr("tweak-tab", "Warp drive"), WarpDrive);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max level:"), WarpDrive, max_level);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Speed per level:"), WarpDrive, speed_per_level);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy per second:"), WarpDrive, energy_warp_per_second);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Charge time:"), WarpDrive, charge_time);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Discharge time:"), WarpDrive, decharge_time);
+    ADD_INT_TEXT_TWEAK(tr("tweak-text", "Max level:"), WarpDrive, max_level);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Speed per warp factor:"), WarpDrive, speed_per_level);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Heat per warp factor:"), WarpDrive, heat_per_warp);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy per warp factor per second:"), WarpDrive, energy_warp_per_second);
+    ADD_NUM_BAR_TWEAK(tr("tweak-text", "Current warp factor:"), WarpDrive, 0.0f, 4.0f, current);
     ADD_LABEL(tr("tweak-text", "Warp drive system"));
     ADD_SHIP_SYSTEM_TWEAK(WarpDrive);
+    ADD_LABEL(tr("tweak-text", "Warp commands"));
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Warp factor:"), 20);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto ui = new GuiSliderTweak(row, "", 0, 4, 0, [this](float value) {
+            auto v = entity.getComponent<WarpDrive>();
+            if (v) v->request = static_cast<int>(value);
+        });
+        for (int i = 0; i <= 4; i++)
+            ui->addSnapValue(static_cast<float>(i), 0.5f);
+        ui->addOverlay(0u, 20.0f);
+        ui->update_func = [this, ui]() -> float {
+            auto v = entity.getComponent<WarpDrive>();
+            if (v) return static_cast<float>(v->request);
+            return ui->value_entry->getText().toFloat();
+        };
+    }
 
     ADD_PAGE(tr("tweak-tab", "Jump drive"), JumpDrive);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Min distance:"), JumpDrive, min_distance);
