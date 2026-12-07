@@ -3457,6 +3457,14 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Radius:"), Zone, radius);
     ADD_VEC2_VECTOR_TWEAK(tr("tweak-text", "Outline points:"), Zone, outline);
 
+    // Database component, science database entries
+    ADD_PAGE(tr("tweak-tab", "Database"), Database);
+    ADD_DATABASE_PARENT_TWEAK(tr("tweak-text", "Parent entry:"), Database, parent);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Name:"), Database, name);
+    ADD_DATABASE_KEYVALUE_TWEAK(tr("tweak-text", "Key-value pairs:"), Database, key_values);
+    ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Description:"), Database, description);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Image:"), Database, image);
+
     // This fails, so there's no way to remove the AI component from a CPU ship,
     // which makes it difficult to convert a CPU ship to a player ship.
     // ADD_PAGE(tr("tweak-tab", "AI ship"), AIController);
