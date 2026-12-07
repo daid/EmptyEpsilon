@@ -4032,7 +4032,15 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 
     ADD_PAGE(tr("tweak-tab", "Comms receiver"), CommsReceiver);
     ADD_TEXT_TWEAK(tr("tweak-text", "Script:"), CommsReceiver, script);
+
     ADD_PAGE(tr("tweak-tab", "Comms transmitter"), CommsTransmitter);
+    ADD_ENUM_TWEAK(tr("tweak-text", "State:"), CommsTransmitter, state,
+        static_cast<int>(CommsTransmitter::State::Inactive),
+        static_cast<int>(CommsTransmitter::State::ChannelClosed), getCommsTransmitterStateString);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Open delay:"), CommsTransmitter, open_delay);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Target name:"), CommsTransmitter, target_name);
+    ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Incoming message:"), CommsTransmitter, incomming_message);
+    ADD_ENTITY_TWEAK(tr("tweak-text", "Target:"), CommsTransmitter, target);
 
     ADD_PAGE(tr("tweak-tab", "Scan probe launcher"), ScanProbeLauncher);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Stored probes:"), ScanProbeLauncher, stock);
