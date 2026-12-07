@@ -3625,6 +3625,18 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
         };
     }
 
+    // DockingPort component, allows this entity to dock with others
+    ADD_PAGE(tr("tweak-tab", "Docking port"), DockingPort);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Dock class:"), DockingPort, dock_class);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Dock subclass:"), DockingPort, dock_subclass);
+    ADD_ENUM_TWEAK(tr("tweak-text", "Docking state:"), DockingPort, state,
+        static_cast<int>(DockingPort::State::NotDocking),
+        static_cast<int>(DockingPort::State::Docked), getDockingStateString);
+    ADD_ENTITY_TWEAK(tr("tweak-text", "Dock target:"), DockingPort, target);
+    ADD_VECTOR2_TWEAK(tr("tweak-text", "Docked offset:"), DockingPort, docked_offset);
+    ADD_BOOL_TWEAK(tr("tweak-text", "Auto reload missiles"), DockingPort, auto_reload_missiles);
+    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Reload timer:"), DockingPort, auto_reload_missile_delay, auto_reload_missile_time);
+
     // This fails, so there's no way to remove the AI component from a CPU ship,
     // which makes it difficult to convert a CPU ship to a player ship.
     // ADD_PAGE(tr("tweak-tab", "AI ship"), AIController);
