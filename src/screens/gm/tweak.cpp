@@ -779,6 +779,25 @@ private:
     int display_precision = 2;
 };
 
+
+// Read-only text value
+class GuiReadOnlyLabel : public GuiLabel
+{
+public:
+    GuiReadOnlyLabel(GuiContainer* owner) : GuiLabel(owner, "", "", 20.0f)
+    {
+        setSize(GuiElement::GuiSizeMax, 30.0f);
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        if (update_func) setText(update_func());
+        GuiLabel::onDraw(target);
+    }
+
+    std::function<string()> update_func;
+};
+
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
     new_page->has_component = [](sp::ecs::Entity e) { return e.hasComponent<COMPONENT>(); }; \
