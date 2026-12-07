@@ -3481,6 +3481,35 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 
     ADD_PAGE(tr("tweak-tab", "Maneuvering thrusters"), ManeuveringThrusters);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Rotational speed:"), ManeuveringThrusters, speed);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Rotation request:"), ManeuveringThrusters, rotation_request);
+    ADD_LABEL(tr("tweak-text", "Heading control"));
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Target heading:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto ui = new GuiSliderTweak(row, "", 0.0f, 360.0f, 0.0f, [this](float player_heading) {
+            auto v = entity.getComponent<ManeuveringThrusters>();
+            if (v) {
+                // Convert player heading to internal heading (player - 90)
+                float internal_heading = player_heading - 90.0f;
+                if (internal_heading < 0.0f) internal_heading += 360.0f;
+                v->target = internal_heading;
+            }
+        });
+        ui->update_func = [this, ui]() -> float {
+            auto v = entity.getComponent<ManeuveringThrusters>();
+            if (v && v->target != std::numeric_limits<float>::min()) {
+                // Convert internal heading to player heading (internal + 90)
+                return normalizeAngle(v->target + 90.0f);
+            }
+            return ui->value_entry->getText().toFloat();
+        };
+    }
     ADD_LABEL(tr("tweak-text", "Maneuvering thrusters system"));
     ADD_SHIP_SYSTEM_TWEAK(ManeuveringThrusters);
 
