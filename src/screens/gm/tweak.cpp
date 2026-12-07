@@ -1275,6 +1275,46 @@ private:
     std::vector<RelationRow> rows;
 };
 
+
+// GM tweak for editing a CrewPositions bitmask
+class GuiCrewPositionsTweak : public GuiElement
+{
+public:
+    GuiCrewPositionsTweak(GuiContainer* owner) : GuiElement(owner, "")
+    {
+        setSize(GuiElement::GuiSizeMax, 30.0f * static_cast<float>(CrewPosition::MAX));
+        setAttribute("layout", "vertical");
+
+        for (int i = 0; i < static_cast<int>(CrewPosition::MAX); i++)
+        {
+            auto row = new GuiElement(this, "");
+            row
+                ->setSize(GuiElement::GuiSizeMax, 30.0f)
+                ->setAttribute("layout", "horizontal");
+
+            auto ui = new GuiToggleTweak(row, crewPositionToString(static_cast<CrewPosition>(i)),
+                [this, i](bool value)
+                {
+                    if (!setter) return;
+                    auto positions = getter ? getter() : CrewPositions{};
+                    if (value) positions.add(static_cast<CrewPosition>(i));
+                    else positions.remove(static_cast<CrewPosition>(i));
+                    setter(positions);
+                }
+            );
+
+            ui->update_func = [this, i]() -> bool
+            {
+                auto positions = getter ? getter() : CrewPositions{};
+                return positions.has(static_cast<CrewPosition>(i));
+            };
+        }
+    }
+
+    std::function<CrewPositions()> getter;
+    std::function<void(CrewPositions)> setter;
+};
+
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
     new_page->has_component = [](sp::ecs::Entity e) { return e.hasComponent<COMPONENT>(); }; \
