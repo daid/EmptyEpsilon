@@ -3808,6 +3808,10 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_BAR_TWEAK(tr("tweak-text", "Electrical:"), DynamicRadarSignatureInfo, 0.0f, 1.0f, electrical);
     ADD_NUM_BAR_TWEAK(tr("tweak-text", "Biological:"), DynamicRadarSignatureInfo, 0.0f, 1.0f, biological);
 
+    // RadarLink component, entity is linked via radar probe
+    ADD_PAGE(tr("tweak-tab", "Radar link"), RadarLink);
+    ADD_ENTITY_TWEAK(tr("tweak-text", "Linked entity:"), RadarLink, linked_entity);
+
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
     ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
