@@ -3438,6 +3438,11 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_PAGE(tr("tweak-tab", "Spin"), Spin);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Rotation rate (degrees/second):"), Spin, rate);
 
+    // LifeTime component, entity expires after lifetime seconds
+    ADD_PAGE(tr("tweak-tab", "Life time"), LifeTime);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Maximum lifetime (seconds):"), LifeTime, maximum);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Elapsed lifetime (seconds):"), LifeTime, alive_for);
+
     // This fails, so there's no way to remove the AI component from a CPU ship,
     // which makes it difficult to convert a CPU ship to a player ship.
     // ADD_PAGE(tr("tweak-tab", "AI ship"), AIController);
