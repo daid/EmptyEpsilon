@@ -4026,9 +4026,9 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_SLIDER_TWEAK_SCALED(tr("tweak-text", "Long-range radar range (U):"), LongRangeRadar, 0.0f, 100000.0f, long_range, 0.001f, 3);
 
     ADD_PAGE(tr("tweak-tab", "Scanner"), ScienceScanner);
-    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Scan delay:"), ScienceScanner, delay, max_scanning_delay);
-    ADD_ENTITY_TWEAK(tr("tweak-text", "Target:"), ScienceScanner, target);
-    ADD_ENTITY_TWEAK(tr("tweak-text", "Source:"), ScienceScanner, source);
+    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Max scan delay:"), ScienceScanner, delay, max_scanning_delay);
+    ADD_ENTITY_TWEAK(tr("tweak-text", "Scan target:"), ScienceScanner, target);
+    // ADD_ENTITY_TWEAK(tr("tweak-text", "Source:"), ScienceScanner, source);
 
     ADD_PAGE(tr("tweak-tab", "Comms receiver"), CommsReceiver);
     ADD_TEXT_TWEAK(tr("tweak-text", "Script:"), CommsReceiver, script);
@@ -4676,18 +4676,90 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_LABEL(tr("tweak-text", "An entity with this component can't be blocked by radar obstructions"));
 
     //Science Description component
-    ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
+    ADD_PAGE(tr("tweak-tab", "Science description"), ScienceDescription);
     ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
     ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Not scanned:"), ScienceDescription, not_scanned);
     ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Friend or Foe identified:"), ScienceDescription, friend_or_foe_identified);
     ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Simple scan:"), ScienceDescription, simple_scan);
     ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Fully scanned:"), ScienceDescription, full_scan);
 
-    //Scan State component
-    ADD_PAGE(tr("tweak-tab", "Scan State"), ScanState);
+    // ScanState component, scanning configuration
+    ADD_PAGE(tr("tweak-tab", "Scan state"), ScanState);
     ADD_BOOL_TWEAK(tr("tweak-text", "Allow simple scan:"), ScanState, allow_simple_scan);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Scan Complexity:"), ScanState, complexity);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Scan Depth:"), ScanState, depth);
+    ADD_INT_SLIDER_TWEAK(tr("tweak-text", "Custom complexity:"), ScanState, -1, 4, complexity);
+    ADD_INT_SLIDER_TWEAK(tr("tweak-text", "Custom depth:"), ScanState, -1, 10, depth);
+    ADD_LABEL(tr("tweak-text", "Value of -1 uses server defaults"));
+    ADD_LABEL(tr("tweak-text", "Per-faction scan states"));
+    ADD_LABEL(tr("tweak-text", "List can remain empty until scan state has changed"));
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Entries:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        vector_selector = new GuiVectorTweak(row, "VECTOR_SELECTOR");
+        vector_selector->update_func = [this]() -> size_t
+        {
+            auto v = entity.getComponent<ScanState>();
+            return v ? v->per_faction.size() : 0;
+        };
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Faction:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        // No-op selector
+        auto ui = new GuiFactionSelectorTweak(row, "FACTION_SELECTOR", [](int index, string value) {} );
+        ui->update_func = [this, vector_selector]() -> sp::ecs::Entity
+        {
+            auto v = entity.getComponent<ScanState>();
+            int selected = vector_selector->getSelectionIndex();
+            if (v && selected >= 0 && selected < static_cast<int>(v->per_faction.size()))
+                return v->per_faction[selected].faction;
+
+            return sp::ecs::Entity();
+        };
+        ui->disable();
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "State:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto ui = new GuiSelectorTweak(row, "SCAN_STATE", [this, vector_selector](int index, string value) {
+            if (auto v = entity.getComponent<ScanState>())
+            {
+                int selected = vector_selector->getSelectionIndex();
+                if (selected >= 0 && selected < static_cast<int>(v->per_faction.size()))
+                {
+                    v->per_faction[selected].state = static_cast<ScanState::State>(index);
+                    v->per_faction_dirty = true;
+                }
+            }
+        });
+        ui->addEntry(tr("tweak-text", "Not scanned"), "0");
+        ui->addEntry(tr("tweak-text", "Friend or foe identified"), "1");
+        ui->addEntry(tr("tweak-text", "Simple scan"), "2");
+        ui->addEntry(tr("tweak-text", "Full scan"), "3");
+        ui->update_func = [this, vector_selector]() -> int {
+            auto v = entity.getComponent<ScanState>();
+            int selected = vector_selector->getSelectionIndex();
+            if (v && selected >= 0 && selected < static_cast<int>(v->per_faction.size())) return static_cast<int>(v->per_faction[selected].state);
+            return 0;
+        };
+    }
 
     for(GuiTweakPage* page : pages)
     {
