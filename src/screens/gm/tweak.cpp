@@ -1,23 +1,38 @@
-#include <i18n.h>
 #include "tweak.h"
+#include <i18n.h>
 #include "playerInfo.h"
+#include "engine.h"
+#include "ai/ai.h"
+#include "ecs/query.h"
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <type_traits>
+
 #include "components/collision.h"
+#include "components/database.h"
 #include "components/name.h"
 #include "components/ai.h"
 #include "components/avoidobject.h"
 #include "components/beamweapon.h"
 #include "components/comms.h"
 #include "components/coolant.h"
+#include "components/customshipfunction.h"
+#include "components/destroy.h"
 #include "components/docking.h"
+#include "components/faction.h"
 #include "components/gravity.h"
 #include "components/hacking.h"
 #include "components/hull.h"
 #include "components/impulse.h"
+#include "components/internalrooms.h"
 #include "components/jumpdrive.h"
 #include "components/lifetime.h"
 #include "components/maneuveringthrusters.h"
 #include "components/missile.h"
 #include "components/missiletubes.h"
+#include "components/moveto.h"
 #include "components/name.h"
 #include "components/orbit.h"
 #include "components/pickup.h"
@@ -29,21 +44,63 @@
 #include "components/rendering.h"
 #include "components/scanning.h"
 #include "components/selfdestruct.h"
+#include "components/sfx.h"
+#include "components/shiplog.h"
 #include "components/shields.h"
 #include "components/spin.h"
+#include "components/target.h"
 #include "components/warpdrive.h"
-
+#include "components/zone.h"
 
 #include "gui/gui2_listbox.h"
 #include "gui/gui2_keyvaluedisplay.h"
 #include "gui/gui2_label.h"
+#include "gui/gui2_progressbar.h"
 #include "gui/gui2_textentry.h"
 #include "gui/gui2_selector.h"
 #include "gui/gui2_scrollbar.h"
 #include "gui/gui2_slider.h"
 #include "gui/gui2_togglebutton.h"
+#include "gui/gui2_scrolltext.h"
 
+// Normalize angles to 0-360 (#2990)
+static float normalizeAngle(float angle)
+{
+    angle = fmodf(angle, 360.0f);
+    if (angle < 0.0f) angle += 360.0f;
+    return angle;
+}
 
+// String conversion function for FactionRelation enum
+static string factionRelationToString(FactionRelation relation)
+{
+    switch(relation)
+    {
+    case FactionRelation::Friendly: return tr("faction_relation", "Friendly");
+    case FactionRelation::Neutral: return tr("faction_relation", "Neutral");
+    case FactionRelation::Enemy: return tr("faction_relation", "Enemy");
+    }
+    return "?";
+}
+
+static string getFactionDisplayName(const FactionInfo& info)
+{
+    return info.locale_name.empty() ? info.name : info.locale_name;
+}
+
+// String conversion function for DockingPort::State enum
+static string getDockingStateString(DockingPort::State state)
+{
+    switch(state)
+    {
+    case DockingPort::State::NotDocking: return tr("docking_state", "Not docking");
+    case DockingPort::State::Docking: return tr("docking_state", "Docking");
+    case DockingPort::State::Docked: return tr("docking_state", "Docked");
+    }
+    return "Unknown";
+}
+
+// Single-line GuiTextEntry adapted for GM tweak
 class GuiTextTweak : public GuiTextEntry {
 public:
     GuiTextTweak(GuiContainer* owner) : GuiTextEntry(owner, "", "") {
@@ -56,20 +113,106 @@ public:
     }
     std::function<string()> update_func;
 };
-class GuiSliderTweak : public GuiSlider {
+
+// GuiSlider adapted for GM tweak, with manual value entry.
+class GuiSliderTweak : public GuiElement
+{
 public:
-    GuiSliderTweak(GuiContainer* owner, const string& label, float min_value, float max_value, float start_value, GuiSlider::func_t callback)
-    : GuiSlider(owner, "", min_value, max_value, start_value, callback)
+    GuiSliderTweak(GuiContainer* owner, const string& label, float min_value, float max_value, float start_value, GuiSlider::func_t user_callback)
+    : GuiElement(owner, "")
     {
         setSize(GuiElement::GuiSizeMax, 30.0f);
+        setAttribute("layout", "horizontal");
+
+        slider = new GuiSlider(this, "", min_value, max_value, start_value,
+            [this, user_callback](float value)
+            {
+                value_entry->setText(formatValue(value));
+                if (user_callback) user_callback(value);
+            }
+        );
+        slider->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        value_entry = new GuiTextEntry(this, "", "");
+        value_entry
+            ->setTextSize(18.0f)
+            ->callback(
+                [min_value, max_value, this, user_callback](string text)
+                {
+                    // Allow scaling factors for units, such as distances in U
+                    const float scale = display_scale == 0.0f ? 1.0f : display_scale;
+                    const float val = std::clamp(text.toFloat() / scale, min_value, max_value);
+                    slider->setValue(val);
+                    if (user_callback) user_callback(val);
+                }
+            )
+            ->setSize(70.0f, 30.0f);
     }
-    virtual void onDraw(sp::RenderTarget& target) override {
-        if (!focus && update_func) setValue(update_func());
-        GuiSlider::onDraw(target);
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        if (update_func)
+        {
+            float val = update_func();
+            if (val != last_value)
+            {
+                last_value = val;
+                slider->setValue(val);
+                value_entry->setText(formatValue(val));
+            }
+        }
+        GuiElement::onDraw(target);
+    }
+
+    GuiSliderTweak* setValue(float value)
+    {
+        slider->setValue(value);
+        value_entry->setText(formatValue(value));
+        return this;
+    }
+
+    GuiSliderTweak* setDisplayScale(float scale, int precision = 2)
+    {
+        display_scale = scale;
+        display_precision = precision;
+        return this;
+    }
+
+    float getValue()
+    {
+        return slider->getValue();
+    }
+
+    GuiSliderTweak* addOverlay(uint8_t num_ticks, float size)
+    {
+        // Text entry already shows the value, so don't use the slider's label.
+        return this;
+    }
+
+    GuiSliderTweak* addSnapValue(float value, float snap_distance)
+    {
+        slider->addSnapValue(value, snap_distance);
+        return this;
     }
     std::function<float()> update_func;
+    GuiSlider* slider;
+    GuiTextEntry* value_entry;
+private:
+    string formatValue(float value) const
+    {
+        return string(value * display_scale, display_precision);
+    }
+
+    float display_scale = 1.0f;
+    // Default to 2 decimal points
+    int display_precision = 2;
+    // Explicitly uninitiailized to avoid checking against a potentially useful
+    // value
+    float last_value = std::numeric_limits<float>::quiet_NaN();
 };
-class GuiToggleTweak : public GuiToggleButton {
+
+class GuiToggleTweak : public GuiToggleButton
+{
 public:
     GuiToggleTweak(GuiContainer* owner, const string& label, GuiToggleButton::func_t callback) : GuiToggleButton(owner, "", label, callback) {
         setSize(GuiElement::GuiSizeMax, 30);
@@ -95,6 +238,10 @@ public:
                 addEntry(string(entryCount()+1), entryCount());
             while(count < entryCount())
                 removeEntry(entryCount()-1);
+            if (count > 0 && getSelectionIndex() < 0)
+                setSelectionIndex(0);
+            else if (getSelectionIndex() >= count)
+                setSelectionIndex(count > 0 ? count - 1 : -1);
         }
         GuiSelector::onDraw(target);
     }
@@ -191,171 +338,1223 @@ private:
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
     new_page->has_component = [](sp::ecs::Entity e) { return e.hasComponent<COMPONENT>(); }; \
-    new_page->add_component = [](sp::ecs::Entity e) { e.addComponent<COMPONENT>(); }; \
+    new_page->add_component = [page_ptr = new_page](sp::ecs::Entity e) { \
+        e.addComponent<COMPONENT>(); \
+        for (auto& fn : page_ptr->apply_functions) fn(); \
+    }; \
     new_page->remove_component = [](sp::ecs::Entity e) { e.removeComponent<COMPONENT>(); }; \
     pages.push_back(new_page); \
     list->addEntry(LABEL, "");
 #define ADD_LABEL(LABEL) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
-        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
-        auto label = new GuiLabel(row, "", LABEL, 20); \
-        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->addBackground() \
+            ->setAlignment(sp::Alignment::Center) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
     } while(0)
 #define ADD_TEXT_TWEAK(LABEL, COMPONENT, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
-        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
-        auto label = new GuiLabel(row, "", LABEL, 20); \
-        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
         auto ui = new GuiTextTweak(row); \
-        ui->update_func = [this]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return ""; }; \
+        ui->update_func = [this, ui]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return ui->getText(); }; \
         ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text; }); \
-    } while(0)
-#define ADD_MULTILINE_TEXT_TWEAK(LABEL, COMPONENT, VALUE) do { \
-        auto row = new GuiElement(new_page->tweaks, ""); \
-        row->setSize(GuiElement::GuiSizeMax, 120)->setAttribute("layout", "horizontal"); \
-        auto label = new GuiLabel(row, "", LABEL, 20); \
-        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
-        auto ui = new GuiTextTweak(row); \
-        ui->setMultiline()->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
-        ui->update_func = [this]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return ""; }; \
-        ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text; }); \
+        new_page->apply_functions.push_back([this, ui]() { \
+            string text = ui->getText(); \
+            if (!text.empty()) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text; } \
+        }); \
     } while(0)
 #define ADD_NUM_TEXT_TWEAK(LABEL, COMPONENT, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
-        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
-        auto label = new GuiLabel(row, "", LABEL, 20); \
-        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
         auto ui = new GuiTextTweak(row); \
-        ui->update_func = [this]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return string(v->VALUE, 3); return ""; }; \
+        ui->update_func = [this, ui]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return string(v->VALUE, 3); return ui->getText(); }; \
         ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text.toFloat(); }); \
+        new_page->apply_functions.push_back([this, ui]() { \
+            string text = ui->getText(); \
+            if (!text.empty()) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text.toFloat(); } \
+        }); \
     } while(0)
+#define ADD_NUM_TEXT_TWEAK_GS(LABEL, COMPONENT, GETTER, SETTER) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiTextTweak(row); \
+        ui->update_func = [this, ui]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return string(v->GETTER(), 3); return ui->getText(); }; \
+        ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->SETTER(text.toFloat()); }); \
+        new_page->apply_functions.push_back([this, ui]() { \
+            string text = ui->getText(); \
+            if (!text.empty()) { if (auto v = entity.getComponent<COMPONENT>()) v->SETTER(text.toFloat()); } \
+        }); \
+    } while(0)
+#define ADD_INT_TEXT_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiTextTweak(row); \
+        ui->update_func = [this, ui]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return string(v->VALUE); return ui->getText(); }; \
+        ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text.toInt(); }); \
+        new_page->apply_functions.push_back([this, ui]() { \
+            string text = ui->getText(); \
+            if (!text.empty()) { if (auto v = entity.getComponent<COMPONENT>()) v->VALUE = text.toInt(); } \
+        }); \
+    } while(0)
+#define ADD_MULTILINE_TEXT_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 120.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiTextTweak(row); \
+        ui \
+            ->setMultiline() \
+            ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        ui->update_func = [this, ui]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return ui->getText(); }; \
+        ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text; }); \
+        new_page->apply_functions.push_back([this, ui]() { \
+            string text = ui->getText(); \
+            if (!text.empty()) { if (auto v = entity.getComponent<COMPONENT>()) v->VALUE = text; } \
+        }); \
+    } while(0)
+#define ADD_VEC3_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiVec3Tweak(row); \
+        ui->update_func = [this, ui]() -> glm::vec3 { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return glm::vec3(ui->x_input->getText().toFloat(), ui->y_input->getText().toFloat(), ui->z_input->getText().toFloat()); }; \
+        ui->callback = [this](glm::vec3 val) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = val; }; \
+        new_page->apply_functions.push_back([this, ui]() { \
+            if (auto v = entity.getComponent<COMPONENT>()) { \
+                string x_text = ui->x_input->getText(); \
+                string y_text = ui->y_input->getText(); \
+                string z_text = ui->z_input->getText(); \
+                if (!x_text.empty()) v->VALUE.x = x_text.toFloat(); \
+                if (!y_text.empty()) v->VALUE.y = y_text.toFloat(); \
+                if (!z_text.empty()) v->VALUE.z = z_text.toFloat(); \
+            } \
+        }); \
+    } while(0)
+#define ADD_VECTOR_VEC3_TWEAK(LABEL, COMPONENT, VECTOR, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiVec3Tweak(row); \
+        ui->update_func = [this, vector_selector, ui]() -> glm::vec3 { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
+                return v->VECTOR[vector_selector->getSelectionIndex()].VALUE; \
+            return glm::vec3(ui->x_input->getText().toFloat(), ui->y_input->getText().toFloat(), ui->z_input->getText().toFloat()); \
+        }; \
+        ui->callback = [this, vector_selector](glm::vec3 val) { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
+                v->VECTOR[vector_selector->getSelectionIndex()].VALUE = val; \
+        }; \
+    } while(0)
+#define ADD_VECTOR_TEXT_TWEAK(LABEL, COMPONENT, VECTOR, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiTextTweak(row); \
+        ui->update_func = [this, vector_selector, ui]() -> string { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
+                return v->VECTOR[vector_selector->getSelectionIndex()].VALUE; \
+            return ui->getText(); \
+        }; \
+        ui->callback([this, vector_selector, new_page](string text) { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
+                v->VECTOR[vector_selector->getSelectionIndex()].VALUE = text; \
+            if (new_page->mark_dirty) new_page->mark_dirty(); \
+        }); \
+    } while(0)
+#define ADD_VECTOR_NUM_BAR_TWEAK(LABEL, COMPONENT, VECTOR, MIN_VALUE, MAX_MEMBER, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiProgressbarTweak(row, MIN_VALUE, 0.0f); \
+        ui->update_func = [this, vector_selector, ui]() -> float { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) { \
+                const auto& entry = v->VECTOR[vector_selector->getSelectionIndex()]; \
+                ui->setRange(MIN_VALUE, entry.MAX_MEMBER > 0.0f ? entry.MAX_MEMBER : 0.001f); \
+                return entry.VALUE; \
+            } \
+            return 0.0f; \
+        }; \
+    } while(0)
+#define ADD_NUM_BAR_TWEAK(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiProgressbarTweak(row, MIN_VALUE, MAX_VALUE); \
+        ui->update_func = [this]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return 0.0f; }; \
+    } while(0)
+#define ADD_READONLY_LABEL_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiReadOnlyLabel(row); \
+        ui->update_func = [this]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return string(v->VALUE, 3); return ""; }; \
+    } while(0)
+#define ADD_VECTOR_READONLY_INT_TWEAK(LABEL, COMPONENT, VECTOR, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiReadOnlyLabel(row); \
+        ui->update_func = [this, vector_selector]() -> string { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
+                return string(static_cast<int>(v->VECTOR[vector_selector->getSelectionIndex()].VALUE)); \
+            return ""; \
+        }; \
+    } while(0)
+#define ADD_VECTOR_READONLY_LABEL_TWEAK(LABEL, COMPONENT, VECTOR, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiReadOnlyLabel(row); \
+        ui->update_func = [this, vector_selector]() -> string { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
+                return string(v->VECTOR[vector_selector->getSelectionIndex()].VALUE, 3); \
+            return ""; \
+        }; \
+    } while(0)
+#define ADD_VECTOR_ENUM_TWEAK_FIXED(LABEL, COMPONENT, VECTOR, VALUE, MIN_VALUE, MAX_VALUE, STRING_CONVERT_FUNCTION) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiSelectorTweak(row, "", [this, vector_selector, new_page](int index, string value) { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
+                v->VECTOR[vector_selector->getSelectionIndex()].VALUE = static_cast<decltype(v->VECTOR[0].VALUE)>(index + MIN_VALUE); \
+            if (new_page->mark_dirty) new_page->mark_dirty(); \
+        }); \
+        for(int enum_value=MIN_VALUE; enum_value<=MAX_VALUE; enum_value++) \
+            ui->addEntry(STRING_CONVERT_FUNCTION(static_cast<decltype(COMPONENT{}.VECTOR[0].VALUE)>(enum_value)), string(enum_value)); \
+        ui->update_func = [this, vector_selector]() -> int { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
+                return int(v->VECTOR[vector_selector->getSelectionIndex()].VALUE) - int(MIN_VALUE); \
+            return 0; \
+        }; \
+    } while(0)
+#define ADD_VECTOR_COLOR_TWEAK(LABEL, COMPONENT, VECTOR, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 150.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 150.0f); \
+        auto ui = new GuiColorPicker(row); \
+        ui->update_func = [this, vector_selector, ui]() -> glm::u8vec4 { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
+                return v->VECTOR[vector_selector->getSelectionIndex()].VALUE; \
+            return glm::u8vec4(static_cast<uint8_t>(ui->r_slider->getValue()), static_cast<uint8_t>(ui->g_slider->getValue()), static_cast<uint8_t>(ui->b_slider->getValue()), static_cast<uint8_t>(ui->a_slider->getValue())); \
+        }; \
+        ui->callback = [this, vector_selector](glm::u8vec4 val) { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
+                v->VECTOR[vector_selector->getSelectionIndex()].VALUE = val; \
+        }; \
+    } while(0)
+#define ADD_SHIP_SYSTEM_TWEAK_MEMBER(COMPONENT, SUBSYSTEM) \
+      ADD_BOOL_TWEAK(tr("tweak-text", "Hackable"), COMPONENT, SUBSYSTEM.can_be_hacked); \
+      ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Health current/max:"), COMPONENT, SUBSYSTEM.health, SUBSYSTEM.health_max); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Power level:"), COMPONENT, 0.0f, 3.0f, SUBSYSTEM.power_level); \
+      ADD_NUM_SLIDER_TWEAK_DETENT(tr("tweak-text", "Power request:"), COMPONENT, 0.0f, 3.0f, SUBSYSTEM.power_request, 1.0f, 0.1f); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Heat:"), COMPONENT, 0.0f, 1.0f, SUBSYSTEM.heat_level); \
+      ADD_NUM_SLIDER_TWEAK_COOLANT(tr("tweak-text", "Coolant:"), COMPONENT, SUBSYSTEM.coolant_level); \
+      ADD_NUM_SLIDER_TWEAK_COOLANT(tr("tweak-text", "Coolant request:"), COMPONENT, SUBSYSTEM.coolant_request); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Hacked:"), COMPONENT, 0.0f, 1.0f, SUBSYSTEM.hacked_level); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy rate factor:"), COMPONENT, SUBSYSTEM.power_factor); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Heat added/sec:"), COMPONENT, SUBSYSTEM.heat_add_rate_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Coolant change/sec:"), COMPONENT, SUBSYSTEM.coolant_change_rate_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Power change/sec:"), COMPONENT, SUBSYSTEM.power_change_rate_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Auto repair/sec:"), COMPONENT, SUBSYSTEM.auto_repair_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Overheat damage/sec:"), COMPONENT, SUBSYSTEM.damage_per_second_on_overheat);
 #define ADD_NUM_SLIDER_TWEAK(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
-        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
-        auto label = new GuiLabel(row, "", LABEL, 20); \
-        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
-        auto ui = new GuiSliderTweak(row, "", MIN_VALUE, MAX_VALUE, 0.0f, [this](float number) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = number; }); \
-        ui->addOverlay(2u, 20.0f); \
-        ui->update_func = [this]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return 0.0f; }; \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiSliderTweak(row, "", MIN_VALUE, MAX_VALUE, 0.0f, [this](float number) { \
+            if (auto v = entity.getComponent<COMPONENT>()) \
+                v->VALUE = number; \
+        }); \
+        ui->update_func = [this, ui]() -> float { \
+            if (auto v = entity.getComponent<COMPONENT>()) \
+                return v->VALUE; \
+            return ui->value_entry->getText().toFloat(); \
+        }; \
+        new_page->apply_functions.push_back([this, ui]() { \
+            string text = ui->value_entry->getText(); \
+            if (!text.empty()) { \
+                if (auto v = entity.getComponent<COMPONENT>()) \
+                    v->VALUE = text.toFloat(); \
+            } \
+        }); \
+    } while(0)
+#define ADD_NUM_SLIDER_TWEAK_DETENT(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, VALUE, DETENT, SNAP) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiSliderTweak(row, "", MIN_VALUE, MAX_VALUE, 0.0f, [this](float number) { \
+            if (auto v = entity.getComponent<COMPONENT>()) v->VALUE = number; \
+        }); \
+        ui->addSnapValue(DETENT, SNAP); \
+        ui->update_func = [this, ui]() -> float { \
+            if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; \
+            return ui->value_entry->getText().toFloat(); \
+        }; \
+    } while(0)
+#define ADD_NUM_SLIDER_TWEAK_SCALED(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, VALUE, SCALE, PRECISION) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiSliderTweak(row, "", MIN_VALUE, MAX_VALUE, 0.0f, [this](float number) { \
+            if (auto v = entity.getComponent<COMPONENT>()) v->VALUE = number; \
+        }); \
+        ui->setDisplayScale(SCALE, PRECISION); \
+        ui->update_func = [this, ui]() -> float { \
+            if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; \
+            return ui->value_entry->getText().toFloat() / (SCALE); \
+        }; \
+    } while(0)
+#define ADD_NUM_SLIDER_TWEAK_GS_SCALED(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, GETTER, SETTER, SCALE, PRECISION) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiSliderTweak(row, "", MIN_VALUE, MAX_VALUE, 0.0f, [this](float number) { \
+            if (auto v = entity.getComponent<COMPONENT>()) v->SETTER(number); \
+        }); \
+        ui->setDisplayScale(SCALE, PRECISION); \
+        ui->update_func = [this, ui]() -> float { \
+            if (auto v = entity.getComponent<COMPONENT>()) return v->GETTER(); \
+            return ui->value_entry->getText().toFloat() / (SCALE); \
+        }; \
+    } while(0)
+#define ADD_NUM_SLIDER_TWEAK_COOLANT(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiSliderTweak(row, "", 0.0f, 0.0f, 0.0f, [this](float number) { \
+            if (auto v = entity.getComponent<COMPONENT>()) v->VALUE = number; \
+        }); \
+        ui->update_func = [this, ui]() -> float { \
+            auto coolant = entity.getComponent<Coolant>(); \
+            float max_value = coolant ? coolant->max_coolant_per_system : 0.0f; \
+            if (ui->slider->getRangeMax() != max_value) ui->slider->setRange(0.0f, max_value); \
+            if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; \
+            return 0.0f; \
+        }; \
     } while(0)
 #define ADD_INT_SLIDER_TWEAK(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
-        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
         auto label = new GuiLabel(row, "", LABEL, 20); \
-        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
         auto ui = new GuiSliderTweak(row, "", MIN_VALUE, MAX_VALUE, 0u, [this](float number) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = number; }); \
         for (float i = MIN_VALUE; i <= MAX_VALUE; i++) \
             ui->addSnapValue(i, 0.5f); \
         ui->addOverlay(0u, 20.0f); \
-        ui->update_func = [this]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return 0u; }; \
+        ui->update_func = [this, ui]() -> float { \
+            if (auto v = entity.getComponent<COMPONENT>()) \
+                return v->VALUE; \
+            return ui->value_entry->getText().toFloat(); }; \
+        new_page->apply_functions.push_back([this, ui]() { \
+            string text = ui->value_entry->getText(); \
+            if (!text.empty()) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = static_cast<int>(text.toFloat()); } \
+        }); \
     } while(0)
 #define ADD_BOOL_TWEAK(LABEL, COMPONENT, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
-        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
-        auto label = new GuiLabel(row, "", LABEL, 20); \
-        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
-        auto ui = new GuiToggleTweak(row, "", [this](bool value) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = value; }); \
-        ui->update_func = [this]() -> bool { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return false; }; \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto ui = new GuiToggleTweak(row, LABEL, [this](bool value) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = value; }); \
+        ui->update_func = [this, ui]() -> bool { \
+            if (auto v = entity.getComponent<COMPONENT>()) \
+                return v->VALUE; \
+            return ui->getValue(); \
+        }; \
+        new_page->apply_functions.push_back([this, ui]() \
+        { \
+            if (auto v = entity.getComponent<COMPONENT>()) \
+                v->VALUE = ui->getValue(); \
+        }); \
     } while(0)
 #define ADD_VECTOR(LABEL, COMPONENT, VECTOR) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
-        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
         auto label = new GuiLabel(row, "", LABEL, 20); \
-        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
         vector_selector = new GuiVectorTweak(row, "VECTOR_SELECTOR"); \
         vector_selector->update_func = [this]() -> size_t { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VECTOR.size(); return 0; }; \
-        auto add = new GuiButton(row, "", "Add", [this, vector_selector](){ auto v = entity.getComponent<COMPONENT>(); if (v) { v->VECTOR.emplace_back(); vector_selector->setSelectionIndex(v->VECTOR.size()); } }); \
-        add->setTextSize(20)->setSize(50, 30); \
+        auto add = new GuiButton(row, "", "Add", [this, vector_selector](){ auto v = entity.getComponent<COMPONENT>(); if (v) { v->VECTOR.emplace_back(); vector_selector->setSelectionIndex(static_cast<int>(v->VECTOR.size()) - 1); } }); \
+        add \
+            ->setTextSize(20.0f) \
+            ->setSize(50.0f, 30.0f); \
         auto del = new GuiButton(row, "", "Del", [this](){ auto v = entity.getComponent<COMPONENT>(); if (v && v->VECTOR.size() > 0) v->VECTOR.pop_back(); }); \
-        del->setTextSize(20)->setSize(50, 30); \
+        del \
+            ->setTextSize(20.0f) \
+            ->setSize(50.0f, 30.0f); \
     } while(0)
 #define ADD_VECTOR_NUM_TEXT_TWEAK(LABEL, COMPONENT, VECTOR, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
-        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
-        auto label = new GuiLabel(row, "", LABEL, 20); \
-        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
         auto ui = new GuiTextTweak(row); \
-        ui->update_func = [this, vector_selector]() -> string { auto v = entity.getComponent<COMPONENT>(); \
+        ui->update_func = [this, vector_selector, ui]() -> string { auto v = entity.getComponent<COMPONENT>(); \
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
                 return string(v->VECTOR[vector_selector->getSelectionIndex()].VALUE); \
-            return ""; \
+            return ui->getText(); \
         }; \
-        ui->callback([this, vector_selector](string text) { auto v = entity.getComponent<COMPONENT>(); \
+        ui->callback([this, vector_selector, new_page](string text) { auto v = entity.getComponent<COMPONENT>(); \
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
                 v->VECTOR[vector_selector->getSelectionIndex()].VALUE = text.toFloat(); \
+            if (new_page->mark_dirty) new_page->mark_dirty(); \
         }); \
+    } while(0)
+#define ADD_VECTOR_VALUE_MAX_TWEAK(LABEL, COMPONENT, VECTOR, VALUE, MAX_VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiValueMaxTweak(row); \
+        ui->val_update_func = [this, vector_selector, ui]() -> float { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
+                return float(v->VECTOR[vector_selector->getSelectionIndex()].VALUE); \
+            return ui->val_input->getText().toFloat(); }; \
+        ui->max_update_func = [this, vector_selector, ui]() -> float { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
+                return float(v->VECTOR[vector_selector->getSelectionIndex()].MAX_VALUE); \
+            return ui->max_input->getText().toFloat(); }; \
+        ui->val_callback = [this, vector_selector](float val) { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
+                v->VECTOR[vector_selector->getSelectionIndex()].VALUE = static_cast<std::remove_reference_t<decltype(v->VECTOR[0].VALUE)>>(val); }; \
+        ui->max_callback = [this, vector_selector](float val) { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
+                v->VECTOR[vector_selector->getSelectionIndex()].MAX_VALUE = static_cast<std::remove_reference_t<decltype(v->VECTOR[0].MAX_VALUE)>>(val); }; \
     } while(0)
 #define ADD_VECTOR_BOOL_TWEAK(LABEL, COMPONENT, VECTOR, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
-        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
-        auto label = new GuiLabel(row, "", LABEL, 20); \
-        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
         auto ui = new GuiToggleTweak(row, "", [this, vector_selector](bool value) { auto v = entity.getComponent<COMPONENT>(); \
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
                 v->VECTOR[vector_selector->getSelectionIndex()].VALUE = value; }); \
-        ui->update_func = [this, vector_selector]() -> bool { auto v = entity.getComponent<COMPONENT>(); \
+        ui->update_func = [this, vector_selector, ui]() -> bool { auto v = entity.getComponent<COMPONENT>(); \
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
-                return v->VECTOR[vector_selector->getSelectionIndex()]->VALUE; \
-            return false; }; \
+                return v->VECTOR[vector_selector->getSelectionIndex()].VALUE; \
+            return ui->getValue(); }; \
+    } while(0)
+#define ADD_TOGGLE_MASK_TWEAK(LABEL, COMPONENT, VALUE, MASK) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto ui = new GuiToggleTweak(row, LABEL, [this](bool value) { auto v = entity.getComponent<COMPONENT>(); \
+            if (v) { if (value) v->VALUE |= (MASK); else v->VALUE &= ~(MASK); } \
+        }); \
+        ui->update_func = [this]() -> bool { auto v = entity.getComponent<COMPONENT>(); \
+            return v && (v->VALUE & (MASK)); \
+        }; \
     } while(0)
 #define ADD_VECTOR_TOGGLE_MASK_TWEAK(LABEL, COMPONENT, VECTOR, VALUE, MASK) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
-        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
-        auto label = new GuiLabel(row, "", LABEL, 20); \
-        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
-        auto ui = new GuiToggleTweak(row, "", [this, vector_selector](bool value) { auto v = entity.getComponent<COMPONENT>(); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto ui = new GuiToggleTweak(row, LABEL, [this, vector_selector](bool value) { auto v = entity.getComponent<COMPONENT>(); \
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) { \
                 if (value) v->VECTOR[vector_selector->getSelectionIndex()].VALUE |= (MASK); else v->VECTOR[vector_selector->getSelectionIndex()].VALUE &=~(MASK); } \
             }); \
-        ui->update_func = [this, vector_selector]() -> bool { auto v = entity.getComponent<COMPONENT>(); \
+        ui->update_func = [this, vector_selector, ui]() -> bool { auto v = entity.getComponent<COMPONENT>(); \
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
                 return v->VECTOR[vector_selector->getSelectionIndex()].VALUE & (MASK); \
-            return false; }; \
+            return ui->getValue(); }; \
     } while(0)
 #define ADD_VECTOR_NUM_SLIDER_TWEAK(LABEL, COMPONENT, VECTOR, MIN_VALUE, MAX_VALUE, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
-        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
-        auto label = new GuiLabel(row, "", LABEL, 20); \
-        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
         auto ui = new GuiSliderTweak(row, "", MIN_VALUE, MAX_VALUE, 0.0f, [this, vector_selector](float number) { \
             auto v = entity.getComponent<COMPONENT>(); \
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
                 v->VECTOR[vector_selector->getSelectionIndex()].VALUE = number; \
         }); \
         ui->addOverlay(2u, 20.0f); \
-        ui->update_func = [this, vector_selector]() -> float { auto v = entity.getComponent<COMPONENT>(); \
+        ui->update_func = [this, vector_selector, ui]() -> float { auto v = entity.getComponent<COMPONENT>(); \
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
                 return v->VECTOR[vector_selector->getSelectionIndex()].VALUE; \
-            return 0.0f; \
+            return ui->value_entry->getText().toFloat(); \
+        }; \
+    } while(0)
+#define ADD_VECTOR_ANGLE_SLIDER_TWEAK(LABEL, COMPONENT, VECTOR, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiSliderTweak(row, "", 0.0f, 360.0f, 0.0f, [this, vector_selector](float number) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
+                v->VECTOR[vector_selector->getSelectionIndex()].VALUE = normalizeAngle(number); \
+        }); \
+        ui->update_func = [this, vector_selector, ui]() -> float { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) { \
+                auto& value = v->VECTOR[vector_selector->getSelectionIndex()].VALUE; \
+                float normalized = normalizeAngle(value); \
+                if (normalized != value) value = normalized; \
+                return normalized; \
+            } \
+            return normalizeAngle(ui->value_entry->getText().toFloat()); \
         }; \
     } while(0)
 #define ADD_VECTOR_ENUM_TWEAK(LABEL, COMPONENT, VECTOR, VALUE, MIN_VALUE, MAX_VALUE, STRING_CONVERT_FUNCTION) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
-        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
-        auto label = new GuiLabel(row, "", LABEL, 20); \
-        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
-        auto ui = new GuiSelectorTweak(row, "", [this, vector_selector](int index, string value) { auto v = entity.getComponent<COMPONENT>(); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiSelectorTweak(row, "", [this, vector_selector, new_page](int index, string value) { auto v = entity.getComponent<COMPONENT>(); \
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
                 v->VECTOR[vector_selector->getSelectionIndex()].VALUE = static_cast<decltype(decltype(COMPONENT::VECTOR)::value_type::VALUE)>(index + MIN_VALUE); \
         }); \
         for(int enum_value=MIN_VALUE; enum_value<=MAX_VALUE; enum_value++) \
             ui->addEntry(STRING_CONVERT_FUNCTION(static_cast<decltype(decltype(COMPONENT::VECTOR)::value_type::VALUE)>(enum_value)), string(enum_value)); \
-        ui->update_func = [this, vector_selector]() -> float { auto v = entity.getComponent<COMPONENT>(); \
+        ui->update_func = [this, vector_selector, ui]() -> float { auto v = entity.getComponent<COMPONENT>(); \
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
                 return int(v->VECTOR[vector_selector->getSelectionIndex()].VALUE) - int(MIN_VALUE); \
-            return -1; \
+            return ui->getSelectionIndex(); \
         }; \
     } while(0)
 #define ADD_SHIP_SYSTEM_TWEAK(SYSTEM) \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health:"), SYSTEM, health); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health max:"), SYSTEM, health_max); \
+      ADD_BOOL_TWEAK(tr("tweak-text", "Hackable"), SYSTEM, can_be_hacked); \
+      ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Health current/max:"), SYSTEM, health, health_max); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Power level:"), SYSTEM, 0.0f, 3.0f, power_level); \
+      ADD_NUM_SLIDER_TWEAK_DETENT(tr("tweak-text", "Power request:"), SYSTEM, 0.0f, 3.0f, power_request, 1.0f, 0.1f); \
       ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Heat:"), SYSTEM, 0.0f, 1.0f, heat_level); \
-      ADD_BOOL_TWEAK(tr("tweak-text", "Can be hacked:"), SYSTEM, can_be_hacked); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Power factor:"), SYSTEM, power_factor); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Heat rate:"), SYSTEM, heat_add_rate_per_second); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Coolant change rate:"), SYSTEM, coolant_change_rate_per_second); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Power change rate:"), SYSTEM, power_change_rate_per_second); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Auto repair rate:"), SYSTEM, auto_repair_per_second);
+      ADD_NUM_SLIDER_TWEAK_COOLANT(tr("tweak-text", "Coolant:"), SYSTEM, coolant_level); \
+      ADD_NUM_SLIDER_TWEAK_COOLANT(tr("tweak-text", "Coolant request:"), SYSTEM, coolant_request); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Hacked:"), SYSTEM, 0.0f, 1.0f, hacked_level); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy rate factor:"), SYSTEM, power_factor); \
+      { \
+          auto row = new GuiElement(new_page->tweaks, ""); \
+          row \
+              ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+              ->setAttribute("layout", "horizontal"); \
+          auto label = new GuiLabel(row, "", tr("tweak-text", "Value x power level x 0.08 = energy drained/sec"), 20.0f); \
+          label \
+              ->setAlignment(sp::Alignment::CenterRight) \
+              ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+      } \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Heat added/sec:"), SYSTEM, heat_add_rate_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Coolant change/sec:"), SYSTEM, coolant_change_rate_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Power change/sec:"), SYSTEM, power_change_rate_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Auto repair/sec:"), SYSTEM, auto_repair_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Overheat damage/sec:"), SYSTEM, damage_per_second_on_overheat);
+
+// New widget macros for additional component types
+
+#define ADD_ENTITY_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiEntityPicker(row, "ENTITY_PICKER", [this](int index, string value) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) v->VALUE = value.empty() ? sp::ecs::Entity() : sp::ecs::Entity::fromString(value); \
+        }); \
+        ui->update_func = [this, ui]() -> sp::ecs::Entity { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) return v->VALUE; \
+            int idx = ui->getSelectionIndex(); \
+            if (idx < 0) return sp::ecs::Entity(); \
+            string val = ui->getEntryValue(idx); \
+            return val.empty() ? sp::ecs::Entity() : sp::ecs::Entity::fromString(val); \
+        }; \
+        new_page->apply_functions.push_back([this, ui]() { \
+            int idx = ui->getSelectionIndex(); \
+            if (idx >= 0) { \
+                string val = ui->getEntryValue(idx); \
+                auto v = entity.getComponent<COMPONENT>(); \
+                if (v) v->VALUE = val.empty() ? sp::ecs::Entity() : sp::ecs::Entity::fromString(val); \
+            } \
+        }); \
+    } while(0)
+
+#define ADD_DATABASE_PARENT_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiDatabaseParentPicker(row, "DATABASE_PARENT_PICKER", [this](int index, string value) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) v->VALUE = value.empty() ? sp::ecs::Entity() : sp::ecs::Entity::fromString(value); \
+        }); \
+        ui->update_func = [this, ui]() -> sp::ecs::Entity { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) return v->VALUE; \
+            int idx = ui->getSelectionIndex(); \
+            if (idx < 0) return sp::ecs::Entity(); \
+            string val = ui->getEntryValue(idx); \
+            return val.empty() ? sp::ecs::Entity() : sp::ecs::Entity::fromString(val); \
+        }; \
+        new_page->apply_functions.push_back([this, ui]() { \
+            int idx = ui->getSelectionIndex(); \
+            if (idx >= 0) { \
+                string val = ui->getEntryValue(idx); \
+                auto v = entity.getComponent<COMPONENT>(); \
+                if (v) v->VALUE = val.empty() ? sp::ecs::Entity() : sp::ecs::Entity::fromString(val); \
+            } \
+        }); \
+    } while(0)
+
+#define ADD_VECTOR2_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiVec2Tweak(row); \
+        ui->update_func = [this, ui]() -> glm::vec2 { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) return v->VALUE; \
+            return glm::vec2(ui->x_input->getText().toFloat(), ui->y_input->getText().toFloat()); \
+        }; \
+        ui->callback = [this](glm::vec2 val) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) v->VALUE = val; \
+        }; \
+        new_page->apply_functions.push_back([this, ui]() { \
+            string x_text = ui->x_input->getText(); \
+            string y_text = ui->y_input->getText(); \
+            if (!x_text.empty() || !y_text.empty()) { \
+                auto v = entity.getComponent<COMPONENT>(); \
+                if (v) { \
+                    glm::vec2 val = v->VALUE; \
+                    if (!x_text.empty()) val.x = x_text.toFloat(); \
+                    if (!y_text.empty()) val.y = y_text.toFloat(); \
+                    v->VALUE = val; \
+                } \
+            } \
+        }); \
+    } while(0)
+#define ADD_VALUE_MAX_TWEAK(LABEL, COMPONENT, VALUE, MAX_VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiValueMaxTweak(row); \
+        ui->val_update_func = [this, ui]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) return float(v->VALUE); return ui->val_input->getText().toFloat(); }; \
+        ui->max_update_func = [this, ui]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) return float(v->MAX_VALUE); return ui->max_input->getText().toFloat(); }; \
+        ui->val_callback = [this](float val) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = static_cast<std::remove_reference_t<decltype(v->VALUE)>>(val); }; \
+        ui->max_callback = [this](float val) { auto v = entity.getComponent<COMPONENT>(); if (v) v->MAX_VALUE = static_cast<std::remove_reference_t<decltype(v->MAX_VALUE)>>(val); }; \
+        new_page->apply_functions.push_back([this, ui]() { \
+            string val_text = ui->val_input->getText(); \
+            string max_text = ui->max_input->getText(); \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) { \
+                if (!val_text.empty()) v->VALUE = static_cast<std::remove_reference_t<decltype(v->VALUE)>>(val_text.toFloat()); \
+                if (!max_text.empty()) v->MAX_VALUE = static_cast<std::remove_reference_t<decltype(v->MAX_VALUE)>>(max_text.toFloat()); \
+            } \
+        }); \
+    } while(0)
+
+#define ADD_VALUE_MAX_INT_TWEAK(LABEL, COMPONENT, VALUE, MAX_VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20.0f); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiValueMaxTweak(row); \
+        ui->setDisplayPrecision(0); \
+        ui->val_update_func = [this, ui]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) return float(v->VALUE); return ui->val_input->getText().toFloat(); }; \
+        ui->max_update_func = [this, ui]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) return float(v->MAX_VALUE); return ui->max_input->getText().toFloat(); }; \
+        ui->val_callback = [this](float val) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = static_cast<std::remove_reference_t<decltype(v->VALUE)>>(val); }; \
+        ui->max_callback = [this](float val) { auto v = entity.getComponent<COMPONENT>(); if (v) v->MAX_VALUE = static_cast<std::remove_reference_t<decltype(v->MAX_VALUE)>>(val); }; \
+    } while(0)
+#define ADD_MISSILE_ARRAY_TWEAK(LABEL, COMPONENT, ARRAY, INDEX) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiTextTweak(row); \
+        ui->update_func = [this]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return string(v->ARRAY[INDEX]); return ""; }; \
+        ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->ARRAY[INDEX] = text.toInt(); }); \
+    } while(0)
+
+#define ADD_IVEC2_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiVec2Tweak(row); \
+        ui->update_func = [this, ui]() -> glm::vec2 { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) return glm::vec2(v->VALUE); \
+            return glm::vec2(ui->x_input->getText().toFloat(), ui->y_input->getText().toFloat()); \
+        }; \
+        ui->callback = [this](glm::vec2 val) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) v->VALUE = glm::ivec2(val); \
+        }; \
+        new_page->apply_functions.push_back([this, ui]() { \
+            string x_text = ui->x_input->getText(); \
+            string y_text = ui->y_input->getText(); \
+            if (!x_text.empty() || !y_text.empty()) { \
+                auto v = entity.getComponent<COMPONENT>(); \
+                if (v) { \
+                    glm::ivec2 val = v->VALUE; \
+                    if (!x_text.empty()) val.x = static_cast<int>(x_text.toFloat()); \
+                    if (!y_text.empty()) val.y = static_cast<int>(y_text.toFloat()); \
+                    v->VALUE = val; \
+                } \
+            } \
+        }); \
+    } while(0)
+
+#define ADD_COLOR_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 150.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 150.0f); \
+        auto ui = new GuiColorPicker(row); \
+        ui->update_func = [this, ui]() -> glm::u8vec4 { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) return v->VALUE; \
+            return glm::u8vec4( \
+                static_cast<uint8_t>(ui->r_slider->getValue()), \
+                static_cast<uint8_t>(ui->g_slider->getValue()), \
+                static_cast<uint8_t>(ui->b_slider->getValue()), \
+                static_cast<uint8_t>(ui->a_slider->getValue())); \
+        }; \
+        ui->callback = [this](glm::u8vec4 val) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) v->VALUE = val; \
+        }; \
+        new_page->apply_functions.push_back([this, ui]() { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) v->VALUE = glm::u8vec4( \
+                static_cast<uint8_t>(ui->r_slider->getValue()), \
+                static_cast<uint8_t>(ui->g_slider->getValue()), \
+                static_cast<uint8_t>(ui->b_slider->getValue()), \
+                static_cast<uint8_t>(ui->a_slider->getValue())); \
+        }); \
+    } while(0)
+
+#define ADD_VEC3_COLOR_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 120.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 120.0f); \
+        auto ui = new GuiVec3ColorPicker(row); \
+        ui->update_func = [this, ui]() -> glm::vec3 { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) return v->VALUE; \
+            return glm::vec3(ui->r_slider->getValue(), ui->g_slider->getValue(), ui->b_slider->getValue()); \
+        }; \
+        ui->callback = [this](glm::vec3 val) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) v->VALUE = val; \
+        }; \
+        new_page->apply_functions.push_back([this, ui]() { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) v->VALUE = glm::vec3(ui->r_slider->getValue(), ui->g_slider->getValue(), ui->b_slider->getValue()); \
+        }); \
+    } while(0)
+
+#define ADD_FACTION_SELECTOR_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiFactionSelectorTweak(row, "FACTION_SELECTOR", [this](int index, string value) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) v->VALUE = value.empty() ? sp::ecs::Entity() : sp::ecs::Entity::fromString(value); \
+        }); \
+        ui->update_func = [this, ui]() -> sp::ecs::Entity { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) return v->VALUE; \
+            int idx = ui->getSelectionIndex(); \
+            if (idx < 0) return sp::ecs::Entity(); \
+            string val = ui->getEntryValue(idx); \
+            return val.empty() ? sp::ecs::Entity() : sp::ecs::Entity::fromString(val); \
+        }; \
+        new_page->apply_functions.push_back([this, ui]() { \
+            int idx = ui->getSelectionIndex(); \
+            if (idx >= 0) { \
+                string val = ui->getEntryValue(idx); \
+                auto v = entity.getComponent<COMPONENT>(); \
+                if (v) v->VALUE = val.empty() ? sp::ecs::Entity() : sp::ecs::Entity::fromString(val); \
+            } \
+        }); \
+    } while(0)
+
+#define ADD_ENUM_TWEAK(LABEL, COMPONENT, VALUE, MIN_VALUE, MAX_VALUE, STRING_CONVERT_FUNCTION) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 30.0f); \
+        auto ui = new GuiSelectorTweak(row, "ENUM_SELECTOR", [this](int index, string value) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) v->VALUE = static_cast<decltype(v->VALUE)>(index + MIN_VALUE); \
+        }); \
+        for(int enum_value = MIN_VALUE; enum_value <= MAX_VALUE; enum_value++) \
+            ui->addEntry(STRING_CONVERT_FUNCTION(static_cast<decltype(COMPONENT{}.VALUE)>(enum_value)), string(enum_value)); \
+        ui->update_func = [this, ui]() -> int { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) return static_cast<int>(v->VALUE) - static_cast<int>(MIN_VALUE); \
+            return ui->getSelectionIndex(); \
+        }; \
+        new_page->apply_functions.push_back([this, ui]() { \
+            int idx = ui->getSelectionIndex(); \
+            if (idx >= 0) { \
+                auto v = entity.getComponent<COMPONENT>(); \
+                if (v) v->VALUE = static_cast<decltype(v->VALUE)>(idx + MIN_VALUE); \
+            } \
+        }); \
+    } while(0)
+
+#define ADD_STRING_SET_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 150.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 150.0f); \
+        auto ui = new GuiStringSetTweak(row); \
+        ui->update_func = [this]() -> std::unordered_set<string> { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) return v->VALUE; \
+            return {}; \
+        }; \
+        ui->on_add = [this](const string& item) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) { \
+                v->VALUE.insert(item); \
+                v->VALUE##_dirty = true; \
+            } \
+        }; \
+        ui->on_remove = [this](const string& item) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) { \
+                v->VALUE.erase(item); \
+                v->VALUE##_dirty = true; \
+            } \
+        }; \
+    } while(0)
+
+#define ADD_STRING_MAP_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 180.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 180.0f); \
+        auto ui = new GuiStringMapTweak(row); \
+        ui->update_func = [this]() -> std::unordered_map<string, string> { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) return v->VALUE; \
+            return {}; \
+        }; \
+        ui->on_add = [this](const string& key, const string& value) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) { \
+                v->VALUE[key] = value; \
+            } \
+        }; \
+        ui->on_remove = [this](const string& key) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) { \
+                v->VALUE.erase(key); \
+            } \
+        }; \
+    } while(0)
+
+#define ADD_VEC2_VECTOR_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 150.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 150.0f); \
+        auto ui = new GuiVec2VectorTweak(row); \
+        ui->update_func = [this]() -> std::vector<glm::vec2> { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) return v->VALUE; \
+            return {}; \
+        }; \
+        ui->on_add = [this](const glm::vec2& point) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) { \
+                v->VALUE.push_back(point); \
+                v->updateTriangles(); \
+            } \
+        }; \
+        ui->on_remove = [this](int index) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v && index >= 0 && index < static_cast<int>(v->VALUE.size())) { \
+                v->VALUE.erase(v->VALUE.begin() + index); \
+                v->updateTriangles(); \
+            } \
+        }; \
+    } while(0)
+
+#define ADD_DATABASE_KEYVALUE_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 180.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 180.0f); \
+        auto ui = new GuiDatabaseKeyValueTweak(row); \
+        ui->update_func = [this]() -> std::vector<Database::KeyValue> { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) return v->VALUE; \
+            return {}; \
+        }; \
+        ui->on_add = [this](const string& key, const string& value) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) { \
+                v->VALUE.push_back({key, value}); \
+                v->VALUE##_dirty = true; \
+            } \
+        }; \
+        ui->on_remove = [this](int index) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v && index >= 0 && index < static_cast<int>(v->VALUE.size())) { \
+                v->VALUE.erase(v->VALUE.begin() + index); \
+                v->VALUE##_dirty = true; \
+            } \
+        }; \
+    } while(0)
+
+#define ADD_ROOM_VECTOR_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 150.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 150.0f); \
+        auto ui = new GuiRoomVectorTweak(row); \
+        ui->update_func = [this]() -> std::vector<InternalRooms::Room> { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) return v->VALUE; \
+            return {}; \
+        }; \
+        ui->on_add = [this](const InternalRooms::Room& room) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) { \
+                v->VALUE.push_back(room); \
+                v->VALUE##_dirty = true; \
+            } \
+        }; \
+        ui->on_remove = [this](int index) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v && index >= 0 && index < static_cast<int>(v->VALUE.size())) { \
+                v->VALUE.erase(v->VALUE.begin() + index); \
+                v->VALUE##_dirty = true; \
+            } \
+        }; \
+    } while(0)
+
+#define ADD_DOOR_VECTOR_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row \
+            ->setSize(GuiElement::GuiSizeMax, 120.0f) \
+            ->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label \
+            ->setAlignment(sp::Alignment::CenterRight) \
+            ->setSize(GuiElement::GuiSizeMax, 120.0f); \
+        auto ui = new GuiDoorVectorTweak(row); \
+        ui->update_func = [this]() -> std::vector<InternalRooms::Door> { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) return v->VALUE; \
+            return {}; \
+        }; \
+        ui->on_add = [this](const InternalRooms::Door& door) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v) { \
+                v->VALUE.push_back(door); \
+                v->VALUE##_dirty = true; \
+            } \
+        }; \
+        ui->on_remove = [this](int index) { \
+            auto v = entity.getComponent<COMPONENT>(); \
+            if (v && index >= 0 && index < static_cast<int>(v->VALUE.size())) { \
+                v->VALUE.erase(v->VALUE.begin() + index); \
+                v->VALUE##_dirty = true; \
+            } \
+        }; \
+    } while(0)
+
+static string damageTypeToString(DamageType t)
+{
+    switch(t)
+    {
+    case DamageType::Energy: return tr("damage_type", "Energy");
+    case DamageType::Kinetic: return tr("damage_type", "Kinetic");
+    case DamageType::EMP: return tr("damage_type", "EMP");
+    default: return "?";
+    }
+}
+
+static string getMissileMountStateString(MissileTubes::MountPoint::State state)
+{
+    switch(state)
+    {
+    case MissileTubes::MountPoint::State::Empty: return tr("tube_state", "Empty");
+    case MissileTubes::MountPoint::State::Loading: return tr("tube_state", "Loading");
+    case MissileTubes::MountPoint::State::Loaded: return tr("tube_state", "Loaded");
+    case MissileTubes::MountPoint::State::Unloading: return tr("tube_state", "Unloading");
+    case MissileTubes::MountPoint::State::Firing: return tr("tube_state", "Firing");
+    }
+    return "?";
+}
+
+static string getCommsTransmitterStateString(CommsTransmitter::State state)
+{
+    switch(state)
+    {
+    case CommsTransmitter::State::Inactive: return tr("comms_state", "Inactive");
+    case CommsTransmitter::State::OpeningChannel: return tr("comms_state", "Opening channel");
+    case CommsTransmitter::State::BeingHailed: return tr("comms_state", "Being hailed");
+    case CommsTransmitter::State::BeingHailedByGM: return tr("comms_state", "Being hailed by GM");
+    case CommsTransmitter::State::ChannelOpen: return tr("comms_state", "Channel open");
+    case CommsTransmitter::State::ChannelOpenPlayer: return tr("comms_state", "Channel open (player)");
+    case CommsTransmitter::State::ChannelOpenGM: return tr("comms_state", "Channel open (GM)");
+    case CommsTransmitter::State::ChannelFailed: return tr("comms_state", "Channel failed");
+    case CommsTransmitter::State::ChannelBroken: return tr("comms_state", "Channel broken");
+    case CommsTransmitter::State::ChannelClosed: return tr("comms_state", "Channel closed");
+    }
+    return "?";
+}
+
+static string physicsTypeToString(sp::Physics::Type type)
+{
+    switch(type)
+    {
+    case sp::Physics::Type::Sensor: return tr("physics_type", "Sensor");
+    case sp::Physics::Type::Dynamic: return tr("physics_type", "Dynamic");
+    case sp::Physics::Type::Static: return tr("physics_type", "Static");
+    }
+    return "?";
+}
+
+static string physicsShapeToString(sp::Physics::Shape shape)
+{
+    switch(shape)
+    {
+    case sp::Physics::Shape::Circle: return tr("physics_shape", "Circle");
+    case sp::Physics::Shape::Rectangle: return tr("physics_shape", "Rectangle");
+    }
+    return "?";
+}
+
+static string mainScreenSettingToLocaleString(MainScreenSetting setting)
+{
+    switch(setting)
+    {
+    case MainScreenSetting::Front: return tr("main_screen", "Front");
+    case MainScreenSetting::Back: return tr("main_screen", "Back");
+    case MainScreenSetting::Left: return tr("main_screen", "Left");
+    case MainScreenSetting::Right: return tr("main_screen", "Right");
+    case MainScreenSetting::Target: return tr("main_screen", "Target");
+    case MainScreenSetting::Tactical: return tr("main_screen", "Tactical");
+    case MainScreenSetting::LongRange: return tr("main_screen", "Long range");
+    default: return "?";
+    }
+}
+
+static string mainScreenOverlayToLocaleString(MainScreenOverlay overlay)
+{
+    switch(overlay)
+    {
+    case MainScreenOverlay::HideComms: return tr("main_screen", "Hide comms");
+    case MainScreenOverlay::ShowComms: return tr("main_screen", "Show comms");
+    default: return "?";
+    }
+}
 
 GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 : GuiPanel(owner, "GM_TWEAK_DIALOG")
@@ -365,7 +1564,9 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     setAttribute("padding", "20");
 
     content = new GuiElement(this, "GM_TWEAK_DIALOG_CONTENT");
-    content->setSize(GuiElement::GuiSizeMax,GuiElement::GuiSizeMax)->setAttribute("layout", "horizontal");
+    content
+        ->setSize(GuiElement::GuiSizeMax,GuiElement::GuiSizeMax)
+        ->setAttribute("layout", "horizontal");
 
     GuiListbox* list = new GuiListbox(content, "", [this](int index, string value)
     {
@@ -374,25 +1575,11 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
         pages[index]->show();
     });
 
-    list->setSize(300, GuiElement::GuiSizeMax);
-    list->setPosition(0, 0, sp::Alignment::TopLeft);
+    list->setSize(300.0f, GuiElement::GuiSizeMax);
+    list->setPosition(0.0f, 0.0f, sp::Alignment::TopLeft);
 
     GuiTweakPage* new_page;
     GuiVectorTweak* vector_selector;
-
-    //Science Description component
-    ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
-    ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
-    ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Not scanned:"), ScienceDescription, not_scanned);
-    ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Friend or Foe identified:"), ScienceDescription, friend_or_foe_identified);
-    ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Simple scan:"), ScienceDescription, simple_scan);
-    ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Fully scanned:"), ScienceDescription, full_scan);
-
-    //Scan State component
-    ADD_PAGE(tr("tweak-tab", "Scan State"), ScanState);
-    ADD_BOOL_TWEAK(tr("tweak-text", "Allow simple scan:"), ScanState, allow_simple_scan);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Scan Complexity:"), ScanState, complexity);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Scan Depth:"), ScanState, depth);
 
     // Transform component, custom implementation since it uses functions
     // instead of direct access to members
@@ -621,9 +1808,26 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Force:"), Gravity, force);
     ADD_BOOL_TWEAK(tr("tweak-text", "Black hole damage:"), Gravity, damage);
 
+
+    //Science Description component
+    ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
+    ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
+    ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Not scanned:"), ScienceDescription, not_scanned);
+    ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Friend or Foe identified:"), ScienceDescription, friend_or_foe_identified);
+    ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Simple scan:"), ScienceDescription, simple_scan);
+    ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Fully scanned:"), ScienceDescription, full_scan);
+
+    //Scan State component
+    ADD_PAGE(tr("tweak-tab", "Scan State"), ScanState);
+    ADD_BOOL_TWEAK(tr("tweak-text", "Allow simple scan:"), ScanState, allow_simple_scan);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Scan Complexity:"), ScanState, complexity);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Scan Depth:"), ScanState, depth);
+
     for(GuiTweakPage* page : pages)
     {
-        page->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->hide();
+        page
+            ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)
+            ->hide();
     }
 
     pages[0]->show();
@@ -631,7 +1835,10 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 
     (new GuiButton(this, "CLOSE_BUTTON", tr("button", "Close"), [this]() {
         hide();
-    }))->setTextSize(20)->setPosition(10, -20, sp::Alignment::TopRight)->setSize(70, 30);
+    }))
+        ->setTextSize(20.0f)
+        ->setPosition(10.0f, -20.0f, sp::Alignment::TopRight)
+        ->setSize(70.0f, 30.0f);
 }
 
 void GuiEntityTweak::open(sp::ecs::Entity e)
@@ -651,7 +1858,9 @@ GuiTweakPage::GuiTweakPage(GuiContainer* owner)
         else
             add_component(entity);
     });
-    add_remove_button->setSize(300, 50)->setAttribute("alignment", "topcenter");
+    add_remove_button
+        ->setSize(300.0f, 50.0f)
+        ->setAttribute("alignment", "topcenter");
 
     tweaks = new GuiTweakScrollArea(this, "TWEAKS");
     tweaks
