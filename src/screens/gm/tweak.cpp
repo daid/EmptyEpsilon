@@ -3438,9 +3438,13 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_BOOL_TWEAK(tr("tweak-text", "Auto levels"), Coolant, auto_levels);
 
     ADD_PAGE(tr("tweak-tab", "Hull"), Hull);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Current:"), Hull, current);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max:"), Hull, max);
-    ADD_BOOL_TWEAK(tr("tweak-text", "Allow destruction:"), Hull, allow_destruction);
+    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Hull:"), Hull, current, max);
+    ADD_BOOL_TWEAK(tr("tweak-text", "Allow destruction"), Hull, allow_destruction);
+    ADD_NUM_BAR_TWEAK(tr("tweak-text", "Damage indicator:"), Hull, 0.0f, 1.5f, damage_indicator);
+    ADD_LABEL(tr("tweak-text", "Damage types that can damage this hull"));
+    ADD_TOGGLE_MASK_TWEAK(tr("tweak-text", "Energy damage"), Hull, damaged_by_flags, (1 << static_cast<int>(DamageType::Energy)));
+    ADD_TOGGLE_MASK_TWEAK(tr("tweak-text", "Kinetic damage"), Hull, damaged_by_flags, (1 << static_cast<int>(DamageType::Kinetic)));
+    ADD_TOGGLE_MASK_TWEAK(tr("tweak-text", "EMP damage"), Hull, damaged_by_flags, (1 << static_cast<int>(DamageType::EMP)));
 
     ADD_PAGE(tr("tweak-tab", "Impulse engine"), ImpulseEngine);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Speed forward:"), ImpulseEngine, max_speed_forward);
