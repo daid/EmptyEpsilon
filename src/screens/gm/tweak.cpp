@@ -3501,6 +3501,24 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Repair per second:"), InternalRepairCrew, repair_per_second);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Unhack per second:"), InternalRepairCrew, unhack_per_second);
 
+    // TODO: InternalCrew component disabled — adding it via GM Tweaks destroys the entity.
+    // Needs a different approach before re-enabling.
+    // ADD_PAGE(tr("tweak-tab", "Internal crew"), InternalCrew);
+    // ADD_ENTITY_TWEAK(tr("tweak-text", "Ship:"), InternalCrew, ship);
+    // ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Move speed:"), InternalCrew, move_speed);
+    // ADD_VECTOR2_TWEAK(tr("tweak-text", "Position:"), InternalCrew, position);
+    // ADD_IVEC2_TWEAK(tr("tweak-text", "Target position:"), InternalCrew, target_position);
+
+    // PickupCallback component, entity that gives items on touch and destroys itself
+    ADD_PAGE(tr("tweak-tab", "Pickup"), PickupCallback);
+    ADD_BOOL_TWEAK(tr("tweak-text", "Players only"), PickupCallback, player);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Give energy:"), PickupCallback, give_energy);
+    ADD_MISSILE_ARRAY_TWEAK(tr("tweak-text", "Give homing:"), PickupCallback, give_missile, MW_Homing);
+    ADD_MISSILE_ARRAY_TWEAK(tr("tweak-text", "Give nuke:"), PickupCallback, give_missile, MW_Nuke);
+    ADD_MISSILE_ARRAY_TWEAK(tr("tweak-text", "Give mine:"), PickupCallback, give_missile, MW_Mine);
+    ADD_MISSILE_ARRAY_TWEAK(tr("tweak-text", "Give EMP:"), PickupCallback, give_missile, MW_EMP);
+    ADD_MISSILE_ARRAY_TWEAK(tr("tweak-text", "Give HVLI:"), PickupCallback, give_missile, MW_HVLI);
+
     // This fails, so there's no way to remove the AI component from a CPU ship,
     // which makes it difficult to convert a CPU ship to a player ship.
     // ADD_PAGE(tr("tweak-tab", "AI ship"), AIController);
