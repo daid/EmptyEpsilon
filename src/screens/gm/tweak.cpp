@@ -3693,6 +3693,109 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_BOOL_TWEAK(tr("tweak-text", "Black hole damage:"), Gravity, damage);
 
 
+    // RadarTrace component, radar display settings for this entity
+    ADD_PAGE(tr("tweak-tab", "Radar trace"), RadarTrace);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Icon:"), RadarTrace, icon);
+    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Size:"), RadarTrace, min_size, max_size);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Radius:"), RadarTrace, radius);
+    ADD_COLOR_TWEAK(tr("tweak-text", "Color:"), RadarTrace, color);
+    ADD_LABEL(tr("tweak-text", "Flags:"));
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto ui = new GuiToggleTweak(row, tr("tweak-text", "Rotate"), [this](bool value)
+            {
+                if (auto v = entity.getComponent<RadarTrace>())
+                {
+                    if (value) v->flags |= RadarTrace::Rotate;
+                    else v->flags &= ~RadarTrace::Rotate;
+                }
+            }
+        );
+        ui->update_func = [this]() -> bool {
+            auto v = entity.getComponent<RadarTrace>();
+            return v && (v->flags & RadarTrace::Rotate);
+        };
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto ui = new GuiToggleTweak(row, tr("tweak-text", "Color by faction"), [this](bool value)
+            {
+                if (auto v = entity.getComponent<RadarTrace>())
+                {
+                    if (value) v->flags |= RadarTrace::ColorByFaction;
+                    else v->flags &= ~RadarTrace::ColorByFaction;
+                }
+            }
+        );
+        ui->update_func = [this]() -> bool {
+            auto v = entity.getComponent<RadarTrace>();
+            return v && (v->flags & RadarTrace::ColorByFaction);
+        };
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto ui = new GuiToggleTweak(row, tr("tweak-text", "Arrow if not scanned"), [this](bool value)
+            {
+                if (auto v = entity.getComponent<RadarTrace>())
+                {
+                    if (value) v->flags |= RadarTrace::ArrowIfNotScanned;
+                    else v->flags &= ~RadarTrace::ArrowIfNotScanned;
+                }
+            }
+        );
+        ui->update_func = [this]() -> bool {
+            auto v = entity.getComponent<RadarTrace>();
+            return v && (v->flags & RadarTrace::ArrowIfNotScanned);
+        };
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto ui = new GuiToggleTweak(row, tr("tweak-text", "Blend add"), [this](bool value)
+            {
+                if (auto v = entity.getComponent<RadarTrace>())
+                {
+                    if (value) v->flags |= RadarTrace::BlendAdd;
+                    else v->flags &= ~RadarTrace::BlendAdd;
+                }
+            }
+        );
+        ui->update_func = [this]() -> bool {
+            auto v = entity.getComponent<RadarTrace>();
+            return v && (v->flags & RadarTrace::BlendAdd);
+        };
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto ui = new GuiToggleTweak(row, tr("tweak-text", "Long range"), [this](bool value)
+            {
+                if (auto v = entity.getComponent<RadarTrace>())
+                {
+                    if (value) v->flags |= RadarTrace::LongRange;
+                    else v->flags &= ~RadarTrace::LongRange;
+                }
+            }
+        );
+        ui->update_func = [this]() -> bool {
+            auto v = entity.getComponent<RadarTrace>();
+            return v && (v->flags & RadarTrace::LongRange);
+        };
+    }
+
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
     ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
