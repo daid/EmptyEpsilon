@@ -3443,6 +3443,10 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Maximum lifetime (seconds):"), LifeTime, maximum);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Elapsed lifetime (seconds):"), LifeTime, alive_for);
 
+    // WarpJammer component, prevents ships from warping within range
+    ADD_PAGE(tr("tweak-tab", "Warp jammer"), WarpJammer);
+    ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Jamming range:"), WarpJammer, 0.0f, 50000.0f, range);
+
     // This fails, so there's no way to remove the AI component from a CPU ship,
     // which makes it difficult to convert a CPU ship to a player ship.
     // ADD_PAGE(tr("tweak-tab", "AI ship"), AIController);
