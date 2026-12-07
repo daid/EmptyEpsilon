@@ -3995,6 +3995,11 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
         z_ui->callback([this](string t) { auto v = entity.getComponent<MeshRenderComponent>(); if (v) v->mesh_offset.z = t.toFloat(); });
     }
 
+    // BillboardRenderer component, billboard sprite rendering
+    ADD_PAGE(tr("tweak-tab", "Billboard renderer"), BillboardRenderer);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Texture:"), BillboardRenderer, texture);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Size:"), BillboardRenderer, size);
+
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
     ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
