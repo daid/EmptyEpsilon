@@ -3523,6 +3523,108 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_PAGE(tr("tweak-tab", "Collision callback"), CollisionCallback);
     ADD_BOOL_TWEAK(tr("tweak-text", "Activate only on player ship collision"), CollisionCallback, player);
 
+    // DockingBay component, allows other entities to dock with this entity
+    ADD_PAGE(tr("tweak-tab", "Docking bay"), DockingBay);
+    ADD_STRING_SET_TWEAK(tr("tweak-text", "External dock classes:"), DockingBay, external_dock_classes);
+    ADD_STRING_SET_TWEAK(tr("tweak-text", "Internal dock classes:"), DockingBay, internal_dock_classes);
+    ADD_LABEL(tr("tweak-text", "Docking bay services"));
+    // DockingBay flags, custom toggle tweaks for bitfield
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto ui = new GuiToggleTweak(row, tr("tweak-text", "Share energy"), [this](bool value)
+            {
+                if (auto v = entity.getComponent<DockingBay>())
+                {
+                    if (value) v->flags |= DockingBay::ShareEnergy;
+                    else v->flags &= ~DockingBay::ShareEnergy;
+                }
+            }
+        );
+        ui->update_func = [this]() -> bool {
+            auto v = entity.getComponent<DockingBay>();
+            return v && (v->flags & DockingBay::ShareEnergy);
+        };
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto ui = new GuiToggleTweak(row, tr("tweak-text", "Repair hull"), [this](bool value)
+            {
+                if (auto v = entity.getComponent<DockingBay>())
+                {
+                    if (value) v->flags |= DockingBay::Repair;
+                    else v->flags &= ~DockingBay::Repair;
+                }
+            }
+        );
+        ui->update_func = [this]() -> bool {
+            auto v = entity.getComponent<DockingBay>();
+            return v && (v->flags & DockingBay::Repair);
+        };
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto ui = new GuiToggleTweak(row, tr("tweak-text", "Charge shields"), [this](bool value)
+            {
+                if (auto v = entity.getComponent<DockingBay>())
+                {
+                    if (value) v->flags |= DockingBay::ChargeShield;
+                    else v->flags &= ~DockingBay::ChargeShield;
+                }
+            }
+        );
+        ui->update_func = [this]() -> bool {
+            auto v = entity.getComponent<DockingBay>();
+            return v && (v->flags & DockingBay::ChargeShield);
+        };
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto ui = new GuiToggleTweak(row, tr("tweak-text", "Restock probes"), [this](bool value)
+            {
+                if (auto v = entity.getComponent<DockingBay>())
+                {
+                    if (value) v->flags |= DockingBay::RestockProbes;
+                    else v->flags &= ~DockingBay::RestockProbes;
+                }
+            }
+        );
+        ui->update_func = [this]() -> bool {
+            auto v = entity.getComponent<DockingBay>();
+            return v && (v->flags & DockingBay::RestockProbes);
+        };
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto ui = new GuiToggleTweak(row, tr("tweak-text", "Restock missiles (AI only)"), [this](bool value)
+            {
+                if (auto v = entity.getComponent<DockingBay>())
+                {
+                    if (value) v->flags |= DockingBay::RestockMissiles;
+                    else v->flags &= ~DockingBay::RestockMissiles;
+                }
+            }
+        );
+        ui->update_func = [this]() -> bool {
+            auto v = entity.getComponent<DockingBay>();
+            return v && (v->flags & DockingBay::RestockMissiles);
+        };
+    }
+
     // This fails, so there's no way to remove the AI component from a CPU ship,
     // which makes it difficult to convert a CPU ship to a player ship.
     // ADD_PAGE(tr("tweak-tab", "AI ship"), AIController);
