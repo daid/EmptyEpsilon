@@ -4120,10 +4120,10 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_BOOL_TWEAK(tr("tweak-text", "Casts obstruction shadow"), RadarBlock, behind);
 
     ADD_PAGE(tr("tweak-tab", "Gravity"), Gravity);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Radius:"), Gravity, range);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Force:"), Gravity, force);
-    ADD_BOOL_TWEAK(tr("tweak-text", "Black hole damage:"), Gravity, damage);
-
+    ADD_NUM_SLIDER_TWEAK_SCALED(tr("tweak-text", "Radius (U):"), Gravity, 0.0f, 50000.0f, range, 0.001f, 3);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Attraction force:"), Gravity, force);
+    ADD_BOOL_TWEAK(tr("tweak-text", "Damages affected hulls within radius"), Gravity, damage);
+    ADD_VECTOR2_TWEAK(tr("tweak-text", "Wormhole target:"), Gravity, wormhole_target);
 
     // RadarTrace component, radar display settings for this entity
     ADD_PAGE(tr("tweak-tab", "Radar trace"), RadarTrace);
