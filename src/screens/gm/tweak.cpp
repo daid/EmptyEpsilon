@@ -649,6 +649,97 @@ private:
     int display_precision = 1;
 };
 
+
+// GM tweak for editing 3D X/Y/Z vector values
+class GuiVec3Tweak : public GuiElement
+{
+public:
+    GuiVec3Tweak(GuiContainer* owner) : GuiElement(owner, "")
+    {
+        setSize(GuiElement::GuiSizeMax, 30.0f);
+        setAttribute("layout", "horizontal");
+
+        auto x_label = new GuiLabel(this, "", "X:", 20.0f);
+        x_label->setSize(20.0f, 30.0f);
+
+        x_input = new GuiTextEntry(this, "", "");
+        x_input
+            ->setTextSize(20.0f)
+            ->callback(
+                [this](string text)
+                {
+                    if (callback)
+                    {
+                        glm::vec3 value = update_func ? update_func() : glm::vec3(0.0f, 0.0f, 0.0f);
+                        value.x = text.toFloat();
+                        callback(value);
+                    }
+                }
+            )
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        auto y_label = new GuiLabel(this, "", "Y:", 20.0f);
+        y_label->setSize(20.0f, 30.0f);
+
+        y_input = new GuiTextEntry(this, "", "");
+        y_input
+            ->setTextSize(20.0f)
+            ->callback(
+                [this](string text)
+                {
+                    if (callback)
+                    {
+                        glm::vec3 value = update_func ? update_func() : glm::vec3(0.0f, 0.0f, 0.0f);
+                        value.y = text.toFloat();
+                        callback(value);
+                    }
+                }
+            )
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        auto z_label = new GuiLabel(this, "", "Z:", 20.0f);
+        z_label->setSize(20.0f, 30.0f);
+
+        z_input = new GuiTextEntry(this, "", "");
+        z_input
+            ->setTextSize(20.0f)
+            ->callback(
+                [this](string text)
+                {
+                    if (callback)
+                    {
+                        glm::vec3 value = update_func ? update_func() : glm::vec3(0.0f, 0.0f, 0.0f);
+                        value.z = text.toFloat();
+                        callback(value);
+                    }
+                }
+            )
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        if (update_func)
+        {
+            glm::vec3 value = update_func();
+            if (x_input->getText().toFloat() != value.x)
+                x_input->setText(string(value.x, 1));
+            if (y_input->getText().toFloat() != value.y)
+                y_input->setText(string(value.y, 1));
+            if (z_input->getText().toFloat() != value.z)
+                z_input->setText(string(value.z, 1));
+        }
+
+        GuiElement::onDraw(target);
+    }
+
+    std::function<glm::vec3()> update_func;
+    std::function<void(glm::vec3)> callback;
+    GuiTextEntry* x_input;
+    GuiTextEntry* y_input;
+    GuiTextEntry* z_input;
+};
+
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
     new_page->has_component = [](sp::ecs::Entity e) { return e.hasComponent<COMPONENT>(); }; \
