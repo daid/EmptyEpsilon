@@ -3838,6 +3838,19 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     // ExplodeOnTimeout component, marker only, no properties
     ADD_PAGE(tr("tweak-tab", "Explode on timeout"), ExplodeOnTimeout);
 
+    // DelayedExplodeOnTouch component, delayed explosion on collision
+    ADD_PAGE(tr("tweak-tab", "Delayed explode on touch"), DelayedExplodeOnTouch);
+    ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Blast damage:"), DelayedExplodeOnTouch, 0.0f, 1000.0f, damage_at_center);
+    ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Damage at edge:"), DelayedExplodeOnTouch, 0.0f, 1000.0f, damage_at_edge);
+    ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Blast radius:"), DelayedExplodeOnTouch, 0.0f, 10000.0f, blast_range);
+    ADD_ENTITY_TWEAK(tr("tweak-text", "Owner:"), DelayedExplodeOnTouch, owner);
+    ADD_ENUM_TWEAK(tr("tweak-text", "Damage type:"), DelayedExplodeOnTouch, damage_type,
+        static_cast<int>(DamageType::Energy), static_cast<int>(DamageType::EMP), damageTypeToString);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Explosion SFX:"), DelayedExplodeOnTouch, explosion_sfx);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Full damage after:"), DelayedExplodeOnTouch, full_damage_after);
+    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Holdoff/delay:"), DelayedExplodeOnTouch, trigger_holdoff_delay, delay);
+    ADD_BOOL_TWEAK(tr("tweak-text", "Triggered"), DelayedExplodeOnTouch, triggered);
+
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
     ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
