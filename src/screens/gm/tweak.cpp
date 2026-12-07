@@ -1900,6 +1900,121 @@ private:
     int selected_index = -1;
 };
 
+
+// GM tweak for editing internal room door positions and facings (std::vector<InternalRooms::Door>)
+// TODO: Any more visual way of doing this would be way, way better
+class GuiDoorVectorTweak : public GuiElement
+{
+public:
+    GuiDoorVectorTweak(GuiContainer* owner) : GuiElement(owner, "")
+    {
+        setSize(GuiElement::GuiSizeMax, 120.0f);
+        setAttribute("layout", "vertical");
+
+        item_list = new GuiListbox(this, "",
+            [this](int index, string value)
+            {
+                selected_index = index;
+            }
+        );
+        item_list
+            ->setTextSize(18.0f)
+            ->setButtonHeight(20.0f)
+            ->setSize(GuiElement::GuiSizeMax, 90.0f);
+
+        auto input_row = new GuiElement(this, "");
+        input_row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        auto dx_label = new GuiLabel(input_row, "", "X:", 16);
+        dx_label->setSize(20.0f, 30.0f);
+
+        pos_x_entry = new GuiTextEntry(input_row, "", "");
+        pos_x_entry
+            ->setTextSize(18.0f)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto dy_label = new GuiLabel(input_row, "", "Y:", 16);
+        dy_label->setSize(20.0f, 30.0f);
+
+        pos_y_entry = new GuiTextEntry(input_row, "", "");
+        pos_y_entry
+            ->setTextSize(18.0f)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        horizontal_toggle = new GuiToggleButton(input_row, "DOOR_HORIZ", tr("tweak-door", "Horizontal"), nullptr);
+        horizontal_toggle
+            ->setTextSize(18.0f)
+            ->setSize(80.0f, 30.0f);
+
+        auto add_button = new GuiButton(input_row, "", tr("tweak-button", "Add"),
+            [this]()
+            {
+                if (on_add)
+                {
+                    InternalRooms::Door door;
+                    door.position = glm::ivec2(pos_x_entry->getText().toInt(), pos_y_entry->getText().toInt());
+                    door.horizontal = horizontal_toggle->getValue();
+                    on_add(door);
+                }
+            }
+        );
+        add_button
+            ->setTextSize(18.0f)
+            ->setSize(60.0f, 30.0f);
+
+        auto del_button = new GuiButton(input_row, "", tr("tweak-button", "Delete"),
+            [this]()
+            {
+                if (selected_index >= 0 && selected_index < item_list->entryCount() && on_remove)
+                {
+                    on_remove(selected_index);
+                    selected_index = -1;
+                }
+            }
+        );
+        del_button
+            ->setTextSize(18.0f)
+            ->setSize(60.0f, 30.0f);
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        // Update when a door is added/removed
+        if (update_func)
+        {
+            auto current_vector = update_func();
+            if (current_vector.size() != static_cast<size_t>(item_list->entryCount()))
+            {
+                item_list->setOptions({});
+                for (size_t i = 0; i < current_vector.size(); i++)
+                {
+                    const auto& door = current_vector[i];
+                    const string display = tr("tweak-door", "({position_x},{position_y}) {orientation}").format({
+                        {"position_x", string(door.position.x)},
+                        {"position_y", string(door.position.y)},
+                        {"orientation", door.horizontal ? tr("tweak-door", "Horizontal") : tr("tweak-door", "Vertical")}
+                    });
+                    item_list->addEntry(display, string(int(i)));
+                }
+            }
+        }
+
+        GuiElement::onDraw(target);
+    }
+
+    std::function<std::vector<InternalRooms::Door>()> update_func;
+    std::function<void(const InternalRooms::Door&)> on_add;
+    std::function<void(int)> on_remove;
+
+private:
+    GuiListbox* item_list;
+    GuiTextEntry* pos_x_entry;
+    GuiTextEntry* pos_y_entry;
+    GuiToggleButton* horizontal_toggle;
+    int selected_index = -1;
+};
+
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
     new_page->has_component = [](sp::ecs::Entity e) { return e.hasComponent<COMPONENT>(); }; \
