@@ -1315,6 +1315,31 @@ public:
     std::function<void(CrewPositions)> setter;
 };
 
+
+// GM tweak for displaying jump drive countdown
+class GuiJumpCountdownDisplay : public GuiLabel
+{
+public:
+    GuiJumpCountdownDisplay(GuiContainer* owner, sp::ecs::Entity& entity_ref)
+    : GuiLabel(owner, "", " ---", 20.0f), entity(entity_ref)
+    {
+        setAlignment(sp::Alignment::CenterLeft);
+        setSize(GuiElement::GuiSizeMax, 30.0f);
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        auto v = entity.getComponent<JumpDrive>();
+        if (v && v->delay > 0.0f) setText(" " + string(v->get_seconds_to_jump()));
+        else setText(" ---");
+
+        GuiLabel::onDraw(target);
+    }
+
+private:
+    sp::ecs::Entity& entity;
+};
+
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
     new_page->has_component = [](sp::ecs::Entity e) { return e.hasComponent<COMPONENT>(); }; \
