@@ -3447,6 +3447,16 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_PAGE(tr("tweak-tab", "Warp jammer"), WarpJammer);
     ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Jamming range:"), WarpJammer, 0.0f, 50000.0f, range);
 
+    // Zone component, defines areas with visual effects and properties
+    ADD_PAGE(tr("tweak-tab", "Zone"), Zone);
+    ADD_COLOR_TWEAK(tr("tweak-text", "Zone color:"), Zone, color);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Label:"), Zone, label);
+    ADD_VECTOR2_TWEAK(tr("tweak-text", "Label offset:"), Zone, label_offset);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Skybox:"), Zone, skybox);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Skybox fade distance:"), Zone, skybox_fade_distance);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Radius:"), Zone, radius);
+    ADD_VEC2_VECTOR_TWEAK(tr("tweak-text", "Outline points:"), Zone, outline);
+
     // This fails, so there's no way to remove the AI component from a CPU ship,
     // which makes it difficult to convert a CPU ship to a player ship.
     // ADD_PAGE(tr("tweak-tab", "AI ship"), AIController);
