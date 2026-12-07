@@ -1533,6 +1533,120 @@ private:
     int selected_index = -1;
 };
 
+
+// GM tweak for editing lists of 2D points (std::vector<glm::vec2>), i.e. zones
+class GuiVec2VectorTweak : public GuiElement
+{
+public:
+    GuiVec2VectorTweak(GuiContainer* owner) : GuiElement(owner, "")
+    {
+        setSize(GuiElement::GuiSizeMax, 150.0f);
+        setAttribute("layout", "vertical");
+
+        // List of current points
+        item_list = new GuiListbox(this, "",
+            [this](int index, string value)
+            {
+                selected_index = index;
+            }
+        );
+        item_list
+            ->setTextSize(18.0f)
+            ->setButtonHeight(20.0f)
+            ->setSize(GuiElement::GuiSizeMax, 90.0f);
+
+        // Add new point controls
+        auto add_row = new GuiElement(this, "");
+        add_row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        auto x_label = new GuiLabel(add_row, "", "X:", 16.0f);
+        x_label->setSize(20.0f, 30.0f);
+
+        x_entry = new GuiTextEntry(add_row, "", "");
+        x_entry
+            ->setTextSize(18.0f)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        auto y_label = new GuiLabel(add_row, "", "Y:", 16.0f);
+        y_label->setSize(20.0f, 30.0f);
+
+        y_entry = new GuiTextEntry(add_row, "", "");
+        y_entry
+            ->setTextSize(18.0f)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        auto add_button = new GuiButton(add_row, "", tr("tweak-button", "Add"),
+            [this]()
+            {
+                string x_str = x_entry->getText();
+                string y_str = y_entry->getText();
+
+                // Add only if both points are populated
+                if (!x_str.empty() && !y_str.empty() && on_add)
+                {
+                    glm::vec2 point(x_str.toFloat(), y_str.toFloat());
+                    on_add(point);
+                    x_entry->setText("");
+                    y_entry->setText("");
+                }
+            }
+        );
+        add_button
+            ->setTextSize(18.0f)
+            ->setSize(60.0f, 30.0f);
+
+        auto del_button = new GuiButton(add_row, "", tr("tweak-button", "Delete"),
+            [this]()
+            {
+                if (selected_index >= 0 && selected_index < item_list->entryCount() && on_remove)
+                {
+                    on_remove(selected_index);
+                    selected_index = -1;
+                }
+            }
+        );
+        del_button
+            ->setTextSize(18.0f)
+            ->setSize(60.0f, 30.0f);
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        // Rebuild list if vector size changed
+        if (update_func)
+        {
+            auto current_vector = update_func();
+
+            if (current_vector.size() != static_cast<size_t>(item_list->entryCount()))
+            {
+                item_list->setOptions({});
+
+                for (size_t i = 0; i < current_vector.size(); i++)
+                {
+                    const auto& point = current_vector[i];
+                    string display = string(static_cast<int>(i)) + ": (" + string(point.x, 1) + ", " + string(point.y, 1) + ")";
+                    item_list->addEntry(display, string(static_cast<int>(i)));
+                }
+            }
+        }
+
+        GuiElement::onDraw(target);
+    }
+
+    std::function<std::vector<glm::vec2>()> update_func;
+    std::function<void(const glm::vec2&)> on_add;
+    std::function<void(int)> on_remove;  // Remove by index
+    std::function<void()> on_change;     // Called after any modification
+
+private:
+    GuiListbox* item_list;
+    GuiTextEntry* x_entry;
+    GuiTextEntry* y_entry;
+    int selected_index = -1;
+};
+
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
     new_page->has_component = [](sp::ecs::Entity e) { return e.hasComponent<COMPONENT>(); }; \
