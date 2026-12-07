@@ -4164,6 +4164,44 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
         };
     }
 
+    // ShipLog component, read-only log contents and clear action
+    ADD_PAGE(tr("tweak-tab", "Ship log"), ShipLog);
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Entry count:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto value = new GuiReadOnlyLabel(row);
+        value->update_func = [this]() -> string { auto v = entity.getComponent<ShipLog>(); return v ? string(static_cast<int>(v->size())) : ""; };
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "New entry count:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto value = new GuiReadOnlyLabel(row);
+        value->update_func = [this]() -> string { auto v = entity.getComponent<ShipLog>(); return v ? string(static_cast<int>(v->new_entry_count)) : ""; };
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        (new GuiButton(row, "", tr("tweak-button", "Clear log"), [this]() {
+            if (auto v = entity.getComponent<ShipLog>()) v->clear();
+        }))
+            ->setTextSize(20.0f)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+    }
+
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
     ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
