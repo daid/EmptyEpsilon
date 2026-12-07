@@ -4116,8 +4116,8 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     }
 
     ADD_PAGE(tr("tweak-tab", "Radar obstruction"), RadarBlock);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Radius:"), RadarBlock, range);
-    ADD_BOOL_TWEAK(tr("tweak-text", "Obstructs radar behind:"), RadarBlock, behind);
+    ADD_NUM_SLIDER_TWEAK_SCALED(tr("tweak-text", "Radius (U):"), RadarBlock, 0.0f, 50000.0f, range, 0.001f, 3);
+    ADD_BOOL_TWEAK(tr("tweak-text", "Casts obstruction shadow"), RadarBlock, behind);
 
     ADD_PAGE(tr("tweak-tab", "Gravity"), Gravity);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Radius:"), Gravity, range);
