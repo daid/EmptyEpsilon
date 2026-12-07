@@ -4057,6 +4057,113 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_TEXT_TWEAK(tr("tweak-text", "Beam texture:"), BeamEffect, beam_texture);
     ADD_COLOR_TWEAK(tr("tweak-text", "Beam color:"), BeamEffect, beam_color);
 
+    // CustomShipFunctions component, custom buttons and messages
+    ADD_PAGE(tr("tweak-tab", "Custom ship functions"), CustomShipFunctions);
+    new_page->mark_dirty = [this]() { if (auto v = entity.getComponent<CustomShipFunctions>()) v->functions_dirty = true; };
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Functions:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        vector_selector = new GuiVectorTweak(row, "VECTOR_SELECTOR");
+        vector_selector->update_func = [this]() -> size_t { auto v = entity.getComponent<CustomShipFunctions>(); return v ? v->functions.size() : 0; };
+        auto add = new GuiButton(row, "", tr("tweak-button", "Add"), [this, vector_selector]() {
+            if (auto v = entity.getComponent<CustomShipFunctions>())
+            {
+                CustomShipFunctions::Function function;
+                function.type = CustomShipFunctions::Function::Type::Info;
+                function.order = 0;
+                v->functions.push_back(function);
+                v->functions_dirty = true;
+                vector_selector->setSelectionIndex(static_cast<int>(v->functions.size()) - 1);
+            }
+        });
+        add
+            ->setTextSize(20.0f)
+            ->setSize(50.0f, 30.0f);
+        auto del = new GuiButton(row, "", tr("tweak-button", "Delete"), [this, vector_selector]() {
+            if (auto v = entity.getComponent<CustomShipFunctions>())
+            {
+                int index = vector_selector->getSelectionIndex();
+                if (index >= 0 && index < static_cast<int>(v->functions.size()))
+                {
+                    v->functions.erase(v->functions.begin() + index);
+                    v->functions_dirty = true;
+                }
+            }
+        });
+        del
+            ->setTextSize(20.0f)
+            ->setSize(60.0f, 30.0f);
+        ADD_VECTOR_ENUM_TWEAK_FIXED(tr("tweak-text", "Type:"), CustomShipFunctions, functions, type, 0, 2, [](CustomShipFunctions::Function::Type type) {
+            switch (type)
+            {
+            case CustomShipFunctions::Function::Type::Info: return tr("tweak-text", "Info");
+            case CustomShipFunctions::Function::Type::Button: return tr("tweak-text", "Button");
+            case CustomShipFunctions::Function::Type::Message: return tr("tweak-text", "Message");
+            }
+            return string("?");
+        });
+        ADD_VECTOR_TEXT_TWEAK(tr("tweak-text", "Name:"), CustomShipFunctions, functions, name);
+        ADD_VECTOR_TEXT_TWEAK(tr("tweak-text", "Caption:"), CustomShipFunctions, functions, caption);
+        {
+            auto order_row = new GuiElement(new_page->tweaks, "");
+            order_row
+                ->setSize(GuiElement::GuiSizeMax, 30.0f)
+                ->setAttribute("layout", "horizontal");
+            auto order_label = new GuiLabel(order_row, "", tr("tweak-text", "Order:"), 20.0f);
+            order_label
+                ->setAlignment(sp::Alignment::CenterRight)
+                ->setSize(GuiElement::GuiSizeMax, 30.0f);
+            auto order_ui = new GuiSliderTweak(order_row, "", 0.0f, 0.0f, 0.0f, [this, vector_selector](float value) {
+                auto v = entity.getComponent<CustomShipFunctions>();
+                int index = vector_selector->getSelectionIndex();
+                if (v && index >= 0 && index < static_cast<int>(v->functions.size()))
+                {
+                    v->functions[index].order = static_cast<int>(std::round(value));
+                    v->functions_dirty = true;
+                }
+            });
+            order_ui->setDisplayScale(1.0f, 0);
+            order_ui->update_func = [this, vector_selector, order_ui]() -> float {
+                auto v = entity.getComponent<CustomShipFunctions>();
+                int count = v ? static_cast<int>(v->functions.size()) : 0;
+                float max_value = std::max(0, count - 1);
+                if (order_ui->slider->getRangeMax() != max_value)
+                {
+                    order_ui->slider->setRange(0.0f, max_value);
+                    order_ui->slider->clearSnapValues();
+                    for (int i = 0; i <= static_cast<int>(max_value); i++)
+                        order_ui->slider->addSnapValue(static_cast<float>(i), 0.5f);
+                }
+                int index = vector_selector->getSelectionIndex();
+                if (v && index >= 0 && index < static_cast<int>(v->functions.size())) return static_cast<float>(v->functions[index].order);
+                return 0.0f;
+            };
+        }
+        ADD_LABEL(tr("tweak-text", "Crew positions"));
+        auto crew_ui = new GuiCrewPositionsTweak(new_page->tweaks);
+        crew_ui->getter = [this, vector_selector]() -> CrewPositions {
+            auto v = entity.getComponent<CustomShipFunctions>();
+            int index = vector_selector->getSelectionIndex();
+            if (v && index >= 0 && index < static_cast<int>(v->functions.size())) return v->functions[index].crew_positions;
+            return CrewPositions{};
+        };
+        crew_ui->setter = [this, vector_selector](CrewPositions positions) {
+            auto v = entity.getComponent<CustomShipFunctions>();
+            int index = vector_selector->getSelectionIndex();
+            if (v && index >= 0 && index < static_cast<int>(v->functions.size()))
+            {
+                v->functions[index].crew_positions = positions;
+                v->functions_dirty = true;
+            }
+        };
+    }
+
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
     ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
