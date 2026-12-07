@@ -4036,6 +4036,13 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
         ui->faction_getter = [this]() { return entity; };
     }
 
+    // DestroyedByAreaDamage component, destruction from area explosions
+    ADD_PAGE(tr("tweak-tab", "Destroyed by area damage"), DestroyedByAreaDamage);
+    ADD_LABEL(tr("tweak-text", "Triggering damage type"));
+    ADD_TOGGLE_MASK_TWEAK(tr("tweak-text", "Energy damage"), DestroyedByAreaDamage, damaged_by_flags, (1 << static_cast<int>(DamageType::Energy)));
+    ADD_TOGGLE_MASK_TWEAK(tr("tweak-text", "Kinetic damage"), DestroyedByAreaDamage, damaged_by_flags, (1 << static_cast<int>(DamageType::Kinetic)));
+    ADD_TOGGLE_MASK_TWEAK(tr("tweak-text", "EMP damage"), DestroyedByAreaDamage, damaged_by_flags, (1 << static_cast<int>(DamageType::EMP)));
+
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
     ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
