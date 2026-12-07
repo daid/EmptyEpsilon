@@ -4026,8 +4026,9 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_SLIDER_TWEAK_SCALED(tr("tweak-text", "Long-range radar range (U):"), LongRangeRadar, 0.0f, 100000.0f, long_range, 0.001f, 3);
 
     ADD_PAGE(tr("tweak-tab", "Scanner"), ScienceScanner);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Countdown delay:"), ScienceScanner, delay);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max delay:"), ScienceScanner, max_scanning_delay);
+    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Scan delay:"), ScienceScanner, delay, max_scanning_delay);
+    ADD_ENTITY_TWEAK(tr("tweak-text", "Target:"), ScienceScanner, target);
+    ADD_ENTITY_TWEAK(tr("tweak-text", "Source:"), ScienceScanner, source);
 
     ADD_PAGE(tr("tweak-tab", "Comms receiver"), CommsReceiver);
     ADD_PAGE(tr("tweak-tab", "Comms transmitter"), CommsTransmitter);
