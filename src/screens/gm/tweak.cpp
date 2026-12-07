@@ -3796,6 +3796,12 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
         };
     }
 
+    // RawRadarSignatureInfo component, raw radar signature values
+    ADD_PAGE(tr("tweak-tab", "Raw radar signature"), RawRadarSignatureInfo);
+    ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Gravity:"), RawRadarSignatureInfo, 0.0f, 1.0f, gravity);
+    ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Electrical:"), RawRadarSignatureInfo, 0.0f, 1.0f, electrical);
+    ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Biological:"), RawRadarSignatureInfo, 0.0f, 1.0f, biological);
+
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
     ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
