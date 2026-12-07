@@ -4043,9 +4043,8 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_ENTITY_TWEAK(tr("tweak-text", "Target:"), CommsTransmitter, target);
 
     ADD_PAGE(tr("tweak-tab", "Scan probe launcher"), ScanProbeLauncher);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Stored probes:"), ScanProbeLauncher, stock);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max probe storage:"), ScanProbeLauncher, max);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Probe restocking delay:"), ScanProbeLauncher, charge_time);
+    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Probes:"), ScanProbeLauncher, stock, max);
+    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Recharge:"), ScanProbeLauncher, recharge, charge_time);
 
     // AllowRadarLink component, marks entity as a linkable radar probe
     ADD_PAGE(tr("tweak-tab", "Allow radar link"), AllowRadarLink);
