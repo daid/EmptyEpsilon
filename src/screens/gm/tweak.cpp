@@ -3554,15 +3554,23 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_SHIP_SYSTEM_TWEAK(BeamWeaponSys);
 
     ADD_PAGE(tr("tweak-tab", "Beam mounts"), BeamWeaponSys);
-    ADD_VECTOR(tr("tweak-vector", "Mounts"), BeamWeaponSys, mounts);
-    ADD_VECTOR_NUM_SLIDER_TWEAK(tr("tweak-text", "Arc:"), BeamWeaponSys, mounts, 0.0f, 360.0f, arc);
-    ADD_VECTOR_NUM_SLIDER_TWEAK(tr("tweak-text", "Direction:"), BeamWeaponSys, mounts, 0.0f, 360.0f, direction);
-    ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Range:"), BeamWeaponSys, mounts, range);
+    ADD_VECTOR(tr("tweak-vector", "Mount"), BeamWeaponSys, mounts);
+    ADD_VECTOR_VEC3_TWEAK(tr("tweak-text", "Position:"), BeamWeaponSys, mounts, position);
+    ADD_VECTOR_ANGLE_SLIDER_TWEAK(tr("tweak-text", "Arc:"), BeamWeaponSys, mounts, arc);
+    ADD_VECTOR_ANGLE_SLIDER_TWEAK(tr("tweak-text", "Direction:"), BeamWeaponSys, mounts, direction);
+    ADD_VECTOR_NUM_SLIDER_TWEAK(tr("tweak-text", "Range:"), BeamWeaponSys, mounts, 1.0f, 5000.0f, range);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Cycle time:"), BeamWeaponSys, mounts, cycle_time);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Damage:"), BeamWeaponSys, mounts, damage);
-    ADD_VECTOR_NUM_SLIDER_TWEAK(tr("tweak-text", "Turret arc:"), BeamWeaponSys, mounts, 0.0f, 360.0f, turret_arc);
-    ADD_VECTOR_NUM_SLIDER_TWEAK(tr("tweak-text", "Turret direction:"), BeamWeaponSys, mounts, 0.0f, 360.0f, turret_direction);
+    ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Energy per beam fire:"), BeamWeaponSys, mounts, energy_per_beam_fire);
+    ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Heat per beam fire:"), BeamWeaponSys, mounts, heat_per_beam_fire);
+    ADD_VECTOR_ANGLE_SLIDER_TWEAK(tr("tweak-text", "Turret arc:"), BeamWeaponSys, mounts, turret_arc);
+    ADD_VECTOR_ANGLE_SLIDER_TWEAK(tr("tweak-text", "Turret direction:"), BeamWeaponSys, mounts, turret_direction);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Turret rotation rate:"), BeamWeaponSys, mounts, turret_rotation_rate);
+    ADD_VECTOR_COLOR_TWEAK(tr("tweak-text", "Arc color:"), BeamWeaponSys, mounts, arc_color);
+    ADD_VECTOR_COLOR_TWEAK(tr("tweak-text", "Firing arc color:"), BeamWeaponSys, mounts, arc_color_fire);
+    ADD_VECTOR_ENUM_TWEAK_FIXED(tr("tweak-text", "Damage type:"), BeamWeaponSys, mounts, damage_type, static_cast<int>(DamageType::Energy), static_cast<int>(DamageType::EMP), damageTypeToString);
+    ADD_VECTOR_READONLY_LABEL_TWEAK(tr("tweak-text", "Cooldown:"), BeamWeaponSys, mounts, cooldown);
+    ADD_VECTOR_TEXT_TWEAK(tr("tweak-text", "Texture:"), BeamWeaponSys, mounts, texture);
 
     ADD_PAGE(tr("tweak-tab", "Missile system"), MissileTubes);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Homing missiles:"), MissileTubes, storage[MW_Homing]);
