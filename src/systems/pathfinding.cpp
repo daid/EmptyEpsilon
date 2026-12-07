@@ -171,54 +171,77 @@ void PathPlanner::recursivePlan(glm::vec2 start, glm::vec2 end, int& recursion_c
 
 bool PathPlanner::checkToAvoid(glm::vec2 start, glm::vec2 end, glm::vec2& new_point, glm::vec2* alt_point)
 {
-    glm::vec2 startEndDiff = end - start;
-    float startEndLength = glm::length(startEndDiff);
-    if (startEndLength < 100.0f)
+    glm::vec2 start_end_diff = end - start;
+    float start_end_length = glm::length(start_end_diff);
+    if (start_end_length < 100.0f)
         return false;
-    float firstAvoidF = startEndLength;
-    sp::ecs::Entity avoidObject;
-    glm::vec2 firstAvoidQ{};
+    const glm::vec2 dir = start_end_diff / start_end_length;
 
-    for(auto e : path_finding_system->big_entities)
+    float first_avoid_f = start_end_length;
+    float first_avoid_radius = 0.0f;
+    sp::ecs::Entity avoid_object;
+    glm::vec2 first_avoid_q{};
+
+    auto consider = [&](sp::ecs::Entity e)
     {
         auto ao = e.getComponent<AvoidObject>();
         auto transform = e.getComponent<sp::Transform>();
-        if (ao && transform)
+        if (!ao || !transform) return;
+
+        glm::vec2 position = transform->getPosition();
+        float avoid_radius = ao->range + my_size;
+        float radius = avoid_radius;
+
+        // If the endpoint's already inside the avoidance radius, use the
+        // physics body radius as a fallback.
+        if (glm::length2(start - position) < avoid_radius * avoid_radius
+            || glm::length2(end - position) < avoid_radius * avoid_radius)
         {
-            auto position = transform->getPosition();
-            const float range = ao->getRange();
-            float f = glm::dot(startEndDiff, position - start) / startEndLength;
-            if (f > 0 && f < startEndLength)
-            {
-                glm::vec2 q = start + startEndDiff / startEndLength * f;
-                if (glm::length2(q - position) < (range + my_size) * (range + my_size))
-                {
-                    if (f < firstAvoidF)
-                    {
-                        avoidObject = e;
-                        firstAvoidF = f;
-                        firstAvoidQ = q;
-                    }
-                }
-            }
+            if (auto physics = e.getComponent<sp::Physics>())
+                radius = std::max(physics->getSize().x, physics->getSize().y) + my_size;
+
+            if (glm::length2(start - position) < radius * radius
+                || glm::length2(end - position) < radius * radius)
+                return;
         }
-    }
+
+        float radius2 = radius * radius;
+
+        // Clamp to the closest point on this segment.
+        float t = glm::clamp(
+            glm::dot(start_end_diff, position - start) / start_end_length,
+            0.0f, start_end_length
+        );
+        glm::vec2 q = start + dir * t;
+        if (glm::length2(q - position) >= radius2) return;
+
+        if (t < first_avoid_f)
+        {
+            avoid_object = e;
+            first_avoid_f = t;
+            first_avoid_q = q;
+            first_avoid_radius = radius;
+        }
+    };
+
+    // Consider large-entity pathfinding.
+    for (auto e : path_finding_system->big_entities) consider(e);
 
     {
-        // Bresenham's line algorithm to
+        // Bresenham's line algorithm
         int x1 = std::floor(start.x / small_object_grid_size);
         int y1 = std::floor(start.y / small_object_grid_size);
         int x2 = std::floor(end.x / small_object_grid_size);
         int y2 = std::floor(end.y / small_object_grid_size);
 
         const bool steep = abs(y2 - y1) > abs(x2 - x1);
-        if(steep)
+        if (steep)
         {
             std::swap(x1, y1);
             std::swap(x2, y2);
         }
 
-        if(x1 > x2)
+        if (x1 > x2)
         {
             std::swap(x1, x2);
             std::swap(y1, y2);
@@ -231,45 +254,19 @@ bool PathPlanner::checkToAvoid(glm::vec2 start, glm::vec2 end, glm::vec2& new_po
         const int ystep = (y1 < y2) ? 1 : -1;
         int y = y1;
 
-        for(int x=x1; x<=x2; x++)
+        for (int x = x1; x <= x2; x++)
         {
             uint32_t hash;
-            if(steep)
-            {
+            if (steep)
                 hash = hashPosition({y * small_object_grid_size, x * small_object_grid_size});
-            }
             else
-            {
                 hash = hashPosition({x * small_object_grid_size, y * small_object_grid_size});
-            }
 
-            for(auto e : path_finding_system->small_entities[hash])
-            {
-                auto ao = e.getComponent<AvoidObject>();
-                auto transform = e.getComponent<sp::Transform>();
-                if (ao && transform)
-                {
-                    glm::vec2 position = transform->getPosition();
-                    const float range = ao->getRange();
-                    float f = glm::dot(startEndDiff, position - start) / startEndLength;
-                    if (f > 0 && f < startEndLength)
-                    {
-                        glm::vec2 q = start + startEndDiff / startEndLength * f;
-                        if (glm::length2(q - position) < (range + my_size) * (range + my_size))
-                        {
-                            if (f < firstAvoidF)
-                            {
-                                avoidObject = e;
-                                firstAvoidF = f;
-                                firstAvoidQ = q;
-                            }
-                        }
-                    }
-                }
-            }
+            // Consider small-entity pathfinding.
+            for (auto e : path_finding_system->small_entities[hash]) consider(e);
 
             error -= dy;
-            if(error < 0)
+            if (error < 0)
             {
                 y += ystep;
                 error += dx;
@@ -277,19 +274,32 @@ bool PathPlanner::checkToAvoid(glm::vec2 start, glm::vec2 end, glm::vec2& new_po
         }
     }
 
-    if (firstAvoidF < startEndLength)
-    {
-        auto ao = avoidObject.getComponent<AvoidObject>();
-        auto transform = avoidObject.getComponent<sp::Transform>();
+    if (!avoid_object) return false;
 
-        glm::vec2 position = transform->getPosition();
-        const float range = ao->getRange();
-        if (firstAvoidQ.x == position.x && firstAvoidQ.y == position.y)
-            firstAvoidQ.x += 0.1f;
-        new_point = position + glm::normalize(firstAvoidQ - position) * (range * 1.1f + my_size);
-        if (alt_point)
-            *alt_point = position - glm::normalize(firstAvoidQ - position) * (range * 1.1f + my_size);
-        return true;
+    auto transform = avoid_object.getComponent<sp::Transform>();
+    glm::vec2 position = transform->getPosition();
+
+    // Pick the shortest detour route.
+    glm::vec2 to_q = first_avoid_q - position;
+    glm::vec2 normal;
+    if (glm::length2(to_q) > 0.0001f) normal = glm::normalize(to_q);
+    else normal = glm::vec2(-dir.y, dir.x);
+
+    // Add 20% clearance regardless of route.
+    const float detour = first_avoid_radius * 1.2f;
+    glm::vec2 side_a = position + normal * detour;
+    glm::vec2 side_b = position - normal * detour;
+
+    if (glm::length2(start - side_a) + glm::length2(end - side_a) <= glm::length2(start - side_b) + glm::length2(end - side_b))
+    {
+        new_point = side_a;
+        if (alt_point) *alt_point = side_b;
     }
-    return false;
+    else
+    {
+        new_point = side_b;
+        if (alt_point) *alt_point = side_a;
+    }
+
+    return true;
 }

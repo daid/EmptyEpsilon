@@ -15,7 +15,6 @@ public:
 private:
     std::vector<sp::ecs::Entity> big_entities;
     std::unordered_map<uint32_t, std::vector<sp::ecs::Entity> > small_entities;
-    unsigned int update_count = 0;
 
     friend class PathPlanner;
 };
