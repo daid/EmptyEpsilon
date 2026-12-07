@@ -798,6 +798,141 @@ public:
     std::function<string()> update_func;
 };
 
+
+// GM tweak for editing glm::vec4 R/G/B/A u8 (0-255) color values, with preview
+// Use GuiVec3ColorPicker for R/G/B float (0-1) values
+class GuiColorPicker : public GuiElement
+{
+public:
+    GuiColorPicker(GuiContainer* owner) : GuiElement(owner, "")
+    {
+        setSize(GuiElement::GuiSizeMax, 150.0f);
+        setAttribute("layout", "vertical");
+
+        // Red slider
+        auto r_row = new GuiElement(this, "");
+        r_row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        auto r_label = new GuiLabel(r_row, "", tr("tweak-color-red", "R:"), 20.0f);
+        r_label->setSize(30.0f, 30.0f);
+
+        r_slider = new GuiSliderTweak(r_row, "", 0.0f, 255.0f, 0.0f,
+            [this](float value)
+            {
+                if (callback && update_func)
+                {
+                    auto color = update_func();
+                    color.r = static_cast<uint8_t>(value);
+                    callback(color);
+                }
+            }
+        );
+        r_slider->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        // Green slider
+        auto g_row = new GuiElement(this, "");
+        g_row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        auto g_label = new GuiLabel(g_row, "", tr("tweak-color-green", "G:"), 20.0f);
+        g_label->setSize(30.0f, 30.0f);
+        g_slider = new GuiSliderTweak(g_row, "", 0.0f, 255.0f, 0.0f,
+            [this](float value)
+            {
+                if (callback && update_func)
+                {
+                    auto color = update_func();
+                    color.g = static_cast<uint8_t>(value);
+                    callback(color);
+                }
+            }
+        );
+        g_slider->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        // Blue slider
+        auto b_row = new GuiElement(this, "");
+        b_row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        auto b_label = new GuiLabel(b_row, "", tr("tweak-color-blue", "B:"), 20.0f);
+        b_label->setSize(30.0f, 30.0f);
+
+        b_slider = new GuiSliderTweak(b_row, "", 0.0f, 255.0f, 0.0f,
+            [this](float value)
+            {
+                if (callback && update_func)
+                {
+                    auto color = update_func();
+                    color.b = static_cast<uint8_t>(value);
+                    callback(color);
+                }
+            }
+        );
+        b_slider->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        // Alpha slider
+        auto a_row = new GuiElement(this, "");
+        a_row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        auto a_label = new GuiLabel(a_row, "", tr("tweak-color-alpha", "A:"), 20.0f);
+        a_label->setSize(30.0f, 30.0f);
+
+        a_slider = new GuiSliderTweak(a_row, "", 0.0f, 255.0f, 255.0f,
+            [this](float value)
+            {
+                if (callback && update_func)
+                {
+                    auto color = update_func();
+                    color.a = static_cast<uint8_t>(value);
+                    callback(color);
+                }
+            }
+        );
+        a_slider->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        // Preview row
+        auto preview_row = new GuiElement(this, "");
+        preview_row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        glm::u8vec4 color{255, 255, 255, 255};
+
+        if (update_func)
+        {
+            color = update_func();
+            r_slider->setValue(static_cast<float>(color.r));
+            g_slider->setValue(static_cast<float>(color.g));
+            b_slider->setValue(static_cast<float>(color.b));
+            a_slider->setValue(static_cast<float>(color.a));
+        }
+
+        GuiElement::onDraw(target);
+
+        // Draw color preview in the bottom element
+        target.fillRect(
+            sp::Rect(rect.position.x, rect.position.y + 120.0f, rect.size.x, 30.0f),
+            color
+        );
+    }
+
+    std::function<glm::u8vec4()> update_func;
+    std::function<void(glm::u8vec4)> callback;
+    GuiSliderTweak* r_slider;
+    GuiSliderTweak* g_slider;
+    GuiSliderTweak* b_slider;
+    GuiSliderTweak* a_slider;
+};
+
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
     new_page->has_component = [](sp::ecs::Entity e) { return e.hasComponent<COMPONENT>(); }; \
