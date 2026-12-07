@@ -417,6 +417,96 @@ private:
     }
 };
 
+
+// GM tweak for selecting a Database entity as anoter Database entity's parent.
+// (Entity selector filtered to Database entities)
+// TODO: Redundant if GuiEntityPicker gets better filtering options
+class GuiDatabaseParentPicker : public GuiSelector
+{
+public:
+    GuiDatabaseParentPicker(GuiContainer* owner, string id, GuiSelector::func_t callback)
+    : GuiSelector(owner, id, callback)
+    {
+        setSize(GuiElement::GuiSizeMax, 30.0f);
+        setTextSize(20.0f);
+        addEntry(tr("tweak-entity", "(None)"), "");
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        updateEntityList();
+        if (update_func)
+        {
+            auto entity = update_func();
+
+            if (!entity) setSelectionIndex(0); // None
+            else
+            {
+                // Find entity in list
+                string search_key = entity.toString();
+                for (int i = 0; i < entryCount(); i++)
+                {
+                    if (getEntryValue(i) == search_key)
+                    {
+                        if (getSelectionIndex() != i) setSelectionIndex(i);
+                        break;
+                    }
+                }
+            }
+        }
+
+        GuiSelector::onDraw(target);
+    }
+
+    std::function<sp::ecs::Entity()> update_func;
+
+private:
+    float last_update_time = 0.0f;
+
+    void updateEntityList()
+    {
+        // Update entity list no more than once per second.
+        if (engine->getElapsedTime() - last_update_time < 1.0f) return;
+        last_update_time = engine->getElapsedTime();
+
+        int current_selection = getSelectionIndex();
+        string current_value = current_selection >= 0 ? getEntryValue(current_selection) : "";
+
+        // Clear all entries except "(None)"
+        while(entryCount() > 1) removeEntry(entryCount() - 1);
+
+        // Add all Database entities
+        for (auto [entity, db] : sp::ecs::Query<Database>())
+        {
+            string label = db.name.empty() ? "(unnamed)" : db.name;
+            // Show parent name if available
+            if (db.parent)
+            {
+                if (auto parent_db = db.parent.getComponent<Database>())
+                    label = parent_db->name + " > " + label;
+            }
+
+            addEntry(label, entity.toString());
+        }
+
+        // Restore selection if entity still exists
+        if (!current_value.empty())
+        {
+            for (int i = 0; i < entryCount(); i++)
+            {
+                if (getEntryValue(i) == current_value)
+                {
+                    setSelectionIndex(i);
+                    return;
+                }
+            }
+        }
+
+        // Default to none
+        setSelectionIndex(0);
+    }
+};
+
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
     new_page->has_component = [](sp::ecs::Entity e) { return e.hasComponent<COMPONENT>(); }; \
