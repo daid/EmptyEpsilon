@@ -740,6 +740,45 @@ public:
     GuiTextEntry* z_input;
 };
 
+
+// Read-only progress bar for runtime values
+class GuiProgressbarTweak : public GuiProgressbar
+{
+public:
+    GuiProgressbarTweak(GuiContainer* owner, float min_value, float max_value)
+    : GuiProgressbar(owner, "", min_value, max_value, 0.0f)
+    {
+        setSize(GuiElement::GuiSizeMax, 30.0f);
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        string label;
+        if (update_func)
+        {
+            float value = update_func();
+            setValue(value);
+            label = string(value * display_scale, display_precision);
+        }
+        setText("");
+        GuiProgressbar::onDraw(target);
+        target.drawText(rect, label, sp::Alignment::Center, 20.0f);
+    }
+
+    GuiProgressbarTweak* setDisplayScale(float scale, int precision = 2)
+    {
+        display_scale = scale;
+        display_precision = precision;
+        return this;
+    }
+
+    std::function<float()> update_func;
+private:
+    float display_scale = 1.0f;
+    // Default to 2 decimal points
+    int display_precision = 2;
+};
+
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
     new_page->has_component = [](sp::ecs::Entity e) { return e.hasComponent<COMPONENT>(); }; \
