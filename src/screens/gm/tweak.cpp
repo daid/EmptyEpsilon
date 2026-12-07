@@ -335,6 +335,88 @@ private:
     GuiScrollbar* scrollbar;
 };
 
+// GM tweak selector to pick an active entity
+class GuiEntityPicker : public GuiSelector
+{
+public:
+    GuiEntityPicker(GuiContainer* owner, string id, GuiSelector::func_t callback)
+    : GuiSelector(owner, id, callback)
+    {
+        setSize(GuiElement::GuiSizeMax, 30.0f);
+        setTextSize(18.0f);
+        addEntry(tr("tweak-entity", "(None)"), "");
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        updateEntityList();
+        if (update_func)
+        {
+            auto entity = update_func();
+            if (!entity) setSelectionIndex(0);
+            // Find entity in list
+            else
+            {
+                string search_key = entity.toString();
+                for (int i = 0; i < entryCount(); i++)
+                {
+                    if (getEntryValue(i) == search_key)
+                    {
+                        if (getSelectionIndex() != i) setSelectionIndex(i);
+                        break;
+                    }
+                }
+            }
+        }
+
+        GuiSelector::onDraw(target);
+    }
+    std::function<sp::ecs::Entity()> update_func;
+
+private:
+    float last_update_time = 0.0f;
+
+    void updateEntityList()
+    {
+        // Update entity list no more than once per second.
+        if (engine->getElapsedTime() - last_update_time < 1.0f) return;
+
+        last_update_time = engine->getElapsedTime();
+
+        int current_selection = getSelectionIndex();
+        string current_value = current_selection >= 0 ? getEntryValue(current_selection) : "";
+
+        // Clear all entries except "(None)".
+        while (entryCount() > 1) removeEntry(entryCount() - 1);
+
+        // Assume a callsign indicates enough utility to list here.
+        // TODO: Make selection criteria more flexible
+        for (auto [entity, callsign] : sp::ecs::Query<CallSign>())
+        {
+            string label = callsign.callsign;
+            if (auto type_name = entity.getComponent<TypeName>())
+                label = label + " (" + type_name->type_name + ")";
+            addEntry(label, entity.toString());
+        }
+
+        // Restore selection if entity still exists
+        if (!current_value.empty())
+        {
+            for (int i = 0; i < entryCount(); i++)
+            {
+                if (getEntryValue(i) == current_value)
+                {
+                    setSelectionIndex(i);
+                    return;
+                }
+            }
+        }
+
+        // Default to none
+        setSelectionIndex(0);
+    }
+};
+
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
     new_page->has_component = [](sp::ecs::Entity e) { return e.hasComponent<COMPONENT>(); }; \
