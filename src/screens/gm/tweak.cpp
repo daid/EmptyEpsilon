@@ -4054,7 +4054,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_PAGE(tr("tweak-tab", "Share short-range radar"), ShareShortRangeRadar);
 
     ADD_PAGE(tr("tweak-tab", "Hacking"), HackingDevice);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Effectiveness:"), HackingDevice, effectiveness);
+    ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Effectiveness:"), HackingDevice, 0.0f, 1.0f, effectiveness);
 
     ADD_PAGE(tr("tweak-tab", "Self-destruct"), SelfDestruct);
     ADD_BOOL_TWEAK(tr("tweak-text", "Active:"), SelfDestruct, active);
