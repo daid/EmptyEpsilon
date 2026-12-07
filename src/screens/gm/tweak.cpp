@@ -1149,6 +1149,132 @@ private:
     }
 };
 
+
+// GM tweak for editing faction relationships
+class GuiFactionRelationListTweak : public GuiElement
+{
+public:
+    GuiFactionRelationListTweak(GuiContainer* owner) : GuiElement(owner, "")
+    {
+        setSize(GuiElement::GuiSizeMax, 30.0f);
+        setAttribute("layout", "vertical");
+    }
+
+    virtual void onUpdate() override
+    {
+        auto subject = faction_getter ? faction_getter() : sp::ecs::Entity();
+        auto entries = getOtherFactions(subject);
+
+        // Update list only if cache is stale
+        bool rebuild = subject != cached_subject || entries.size() != rows.size();
+        for (size_t i = 0; !rebuild && i < entries.size(); i++)
+        {
+            if (rows[i].faction != entries[i].faction || rows[i].name != entries[i].name)
+                rebuild = true;
+        }
+        if (!rebuild) return;
+
+        cached_subject = subject;
+        for (auto& row : rows) row.container->destroy();
+        rows.clear();
+
+        // Populate relationships between entries
+        for (const auto& entry : entries)
+        {
+            auto row = new GuiElement(this, "");
+            row
+                ->setSize(GuiElement::GuiSizeMax, 30.0f)
+                ->setAttribute("layout", "horizontal");
+
+            (new GuiLabel(row, "", entry.name, 20.0f))
+                ->setAlignment(sp::Alignment::CenterRight)
+                ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+
+            auto selector = new GuiSelectorTweak(row, "FACTION_RELATION",
+                [this, other = entry.faction](int index, string value)
+                {
+                    if (index < 0 || index > static_cast<int>(FactionRelation::Enemy))
+                        return;
+
+                    auto subject = faction_getter ? faction_getter() : sp::ecs::Entity();
+                    if (!subject) return;
+
+                    auto relation = static_cast<FactionRelation>(index);
+                    if (auto info = subject.getComponent<FactionInfo>())
+                        info->setRelation(other, relation);
+
+                    auto other_faction = other;
+                    if (auto other_info = other_faction.getComponent<FactionInfo>())
+                        other_info->setRelation(subject, relation);
+                }
+            );
+
+            for (int relation = static_cast<int>(FactionRelation::Friendly); relation <= static_cast<int>(FactionRelation::Enemy); relation++)
+                selector->addEntry(factionRelationToString(static_cast<FactionRelation>(relation)), string(relation));
+
+            selector->update_func = [this, other = entry.faction]() -> int
+            {
+                auto subject = faction_getter ? faction_getter() : sp::ecs::Entity();
+                if (subject)
+                {
+                    if (auto info = subject.getComponent<FactionInfo>())
+                        return static_cast<int>(info->getRelation(other));
+                }
+
+                return static_cast<int>(FactionRelation::Neutral);
+            };
+            selector->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+            rows.push_back({entry.faction, entry.name, row});
+        }
+
+        // Resize to row count
+        setSize(GuiElement::GuiSizeMax, std::max(30.0f, 30.0f * static_cast<float>(rows.size())));
+    }
+
+    std::function<sp::ecs::Entity()> faction_getter;
+
+private:
+    struct FactionEntry
+    {
+        sp::ecs::Entity faction;
+        string name;
+    };
+
+    struct RelationRow
+    {
+        sp::ecs::Entity faction;
+        string name;
+        GuiElement* container;
+    };
+
+    static std::vector<FactionEntry> getOtherFactions(sp::ecs::Entity subject)
+    {
+        std::vector<FactionEntry> entries;
+
+        for (auto [faction_entity, info] : sp::ecs::Query<FactionInfo>())
+        {
+            if (faction_entity == subject) continue;
+
+            string display_name = getFactionDisplayName(info);
+            if (display_name.empty()) display_name = tr("tweak-faction", "(unnamed)");
+
+            entries.push_back({faction_entity, display_name});
+        }
+
+        // Alpha sort by faction name
+        std::sort(entries.begin(), entries.end(),
+            [](const FactionEntry& a, const FactionEntry& b)
+            {
+                return a.name.lower() < b.name.lower();
+            }
+        );
+
+        return entries;
+    }
+    sp::ecs::Entity cached_subject;
+    std::vector<RelationRow> rows;
+};
+
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
     new_page->has_component = [](sp::ecs::Entity e) { return e.hasComponent<COMPONENT>(); }; \
