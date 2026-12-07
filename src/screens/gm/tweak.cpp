@@ -3817,6 +3817,13 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Speed:"), MissileFlight, speed);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Timeout:"), MissileFlight, timeout);
 
+    // MissileHoming component, homing guidance parameters
+    ADD_PAGE(tr("tweak-tab", "Missile homing"), MissileHoming);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Turn rate:"), MissileHoming, turn_rate);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Range:"), MissileHoming, range);
+    ADD_ENTITY_TWEAK(tr("tweak-text", "Target:"), MissileHoming, target);
+    ADD_READONLY_LABEL_TWEAK(tr("tweak-text", "Target angle:"), MissileHoming, target_angle);
+
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
     ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
