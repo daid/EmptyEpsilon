@@ -756,10 +756,69 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Effectiveness:"), HackingDevice, effectiveness);
 
     ADD_PAGE(tr("tweak-tab", "Self-destruct"), SelfDestruct);
-    ADD_BOOL_TWEAK(tr("tweak-text", "Active:"), SelfDestruct, active);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Countdown:"), SelfDestruct, countdown);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Blast damage:"), SelfDestruct, damage);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Blast radius:"), SelfDestruct, size);
+    ADD_BOOL_TWEAK(tr("tweak-text", "Active"), SelfDestruct, active);
+    // Read-only countdown tweak, runtime editing the countdown is inconsistent.
+    ADD_NUM_BAR_TWEAK(tr("tweak-text", "Countdown:"), SelfDestruct, 0.0f, 10.0f, countdown);
+    ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Blast damage:"), SelfDestruct, 0.0f, 1000.0f, damage);
+    ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Blast radius:"), SelfDestruct, 0.0f, 10000.0f, size);
+
+    // Tweak the 3 self-destruct codes with bespoke tweak widgets.
+    for (int i = 0; i < SelfDestruct::max_codes; i++)
+    {
+        auto addCode = [this, i, new_page](const string& label)
+        {
+            auto row = new GuiElement(new_page->tweaks, "");
+            row
+                ->setSize(GuiElement::GuiSizeMax, 30.0f)
+                ->setAttribute("layout", "horizontal");
+            auto label_ui = new GuiLabel(row, "", label, 20.0f);
+            label_ui
+                ->setAlignment(sp::Alignment::CenterRight)
+                ->setSize(GuiElement::GuiSizeMax, 30.0f);
+            auto ui = new GuiTextTweak(row);
+            ui->update_func = [this, i]() -> string { auto v = entity.getComponent<SelfDestruct>(); if (v) return string(v->code[i]); return ""; };
+            ui->callback([this, i](string text) { if (auto v = entity.getComponent<SelfDestruct>()) v->code[i] = text.toInt(); });
+        };
+        auto addConfirmed = [this, i, new_page](const string& label)
+        {
+            auto row = new GuiElement(new_page->tweaks, "");
+            row
+                ->setSize(GuiElement::GuiSizeMax, 30.0f)
+                ->setAttribute("layout", "horizontal");
+            auto ui = new GuiToggleTweak(row, label, [this, i](bool value) { if (auto v = entity.getComponent<SelfDestruct>()) v->confirmed[i] = value; });
+            ui->update_func = [this, i]() -> bool { auto v = entity.getComponent<SelfDestruct>(); return v && v->confirmed[i]; };
+        };
+        auto addPosition = [this, i, new_page](const string& label, bool entry)
+        {
+            auto row = new GuiElement(new_page->tweaks, "");
+            row
+                ->setSize(GuiElement::GuiSizeMax, 30.0f)
+                ->setAttribute("layout", "horizontal");
+            auto label_ui = new GuiLabel(row, "", label, 20.0f);
+            label_ui
+                ->setAlignment(sp::Alignment::CenterRight)
+                ->setSize(GuiElement::GuiSizeMax, 30.0f);
+            auto ui = new GuiSelectorTweak(row, "SELFDESTRUCT_POSITION", [this, i, entry](int index, string value) {
+                if (auto v = entity.getComponent<SelfDestruct>())
+                {
+                    if (entry) v->entry_position[i] = static_cast<CrewPosition>(index);
+                    else v->show_position[i] = static_cast<CrewPosition>(index);
+                }
+            });
+            for (int p = 0; p < static_cast<int>(CrewPosition::MAX); p++)
+                ui->addEntry(crewPositionToString(static_cast<CrewPosition>(p)), string(p));
+            ui->update_func = [this, i, entry]() -> int {
+                auto v = entity.getComponent<SelfDestruct>();
+                if (!v) return 0;
+                return static_cast<int>(entry ? v->entry_position[i] : v->show_position[i]);
+            };
+        };
+        string index = string(i + 1);
+        addConfirmed(tr("tweak-text", "Code {index} confirmed").format({{"index", index}}));
+        addCode(tr("tweak-text", "Code {index}:").format({{"index", index}}));
+        addPosition(tr("tweak-text", "Entry position {index}:").format({{"index", index}}), true);
+        addPosition(tr("tweak-text", "Show position {index}:").format({{"index", index}}), false);
+    }
 
     ADD_PAGE(tr("tweak-tab", "Radar obstruction"), RadarBlock);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Radius:"), RadarBlock, range);
