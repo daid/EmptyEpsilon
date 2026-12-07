@@ -4031,6 +4031,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_ENTITY_TWEAK(tr("tweak-text", "Source:"), ScienceScanner, source);
 
     ADD_PAGE(tr("tweak-tab", "Comms receiver"), CommsReceiver);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Script:"), CommsReceiver, script);
     ADD_PAGE(tr("tweak-tab", "Comms transmitter"), CommsTransmitter);
 
     ADD_PAGE(tr("tweak-tab", "Scan probe launcher"), ScanProbeLauncher);
