@@ -3424,7 +3424,6 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
         ui->update_func = [this]() -> string { auto v = entity.getComponent<sp::Physics>(); if (v) return string(v->getAngularVelocity(), 3); return ""; };
         ui->callback([this](string text) { if (auto v = entity.getComponent<sp::Physics>()) v->setAngularVelocity(text.toFloat()); });
     }
-    // TODO: Figure out how to set Physics values
 
     ADD_PAGE(tr("tweak-tab", "Callsign"), CallSign);
     ADD_TEXT_TWEAK(tr("tweak-text", "Callsign:"), CallSign, callsign);
