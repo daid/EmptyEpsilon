@@ -2287,14 +2287,14 @@ private:
         }; \
     } while(0)
 #define ADD_SHIP_SYSTEM_TWEAK_MEMBER(COMPONENT, SUBSYSTEM) \
-      ADD_BOOL_TWEAK(tr("tweak-text", "Hackable"), COMPONENT, SUBSYSTEM.can_be_hacked); \
+      ADD_BOOL_TWEAK(tr("tweak-text", "System is hackable"), COMPONENT, SUBSYSTEM.can_be_hacked); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Hacked:"), COMPONENT, 0.0f, 1.0f, SUBSYSTEM.hacked_level); \
       ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Health current/max:"), COMPONENT, SUBSYSTEM.health, SUBSYSTEM.health_max); \
       ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Power level:"), COMPONENT, 0.0f, 3.0f, SUBSYSTEM.power_level); \
       ADD_NUM_SLIDER_TWEAK_DETENT(tr("tweak-text", "Power request:"), COMPONENT, 0.0f, 3.0f, SUBSYSTEM.power_request, 1.0f, 0.1f); \
       ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Heat:"), COMPONENT, 0.0f, 1.0f, SUBSYSTEM.heat_level); \
       ADD_NUM_SLIDER_TWEAK_COOLANT(tr("tweak-text", "Coolant:"), COMPONENT, SUBSYSTEM.coolant_level); \
       ADD_NUM_SLIDER_TWEAK_COOLANT(tr("tweak-text", "Coolant request:"), COMPONENT, SUBSYSTEM.coolant_request); \
-      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Hacked:"), COMPONENT, 0.0f, 1.0f, SUBSYSTEM.hacked_level); \
       ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy rate factor:"), COMPONENT, SUBSYSTEM.power_factor); \
       ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Heat added/sec:"), COMPONENT, SUBSYSTEM.heat_add_rate_per_second); \
       ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Coolant change/sec:"), COMPONENT, SUBSYSTEM.coolant_change_rate_per_second); \
@@ -3599,29 +3599,33 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_VECTOR_TOGGLE_MASK_TWEAK(tr("tweak-text", "Allow HVLI"), MissileTubes, mounts, type_allowed_mask, 1 << MW_HVLI);
 
     ADD_PAGE(tr("tweak-tab", "Shields"), Shields);
-    ADD_LABEL(tr("tweak-text", "Front shield system"));
-    ADD_SHIP_SYSTEM_TWEAK_MEMBER(Shields, front_system);
-    ADD_LABEL(tr("tweak-text", "Rear shield system (2+ segments only)"));
-    ADD_SHIP_SYSTEM_TWEAK_MEMBER(Shields, rear_system);
-    ADD_BOOL_TWEAK(tr("tweak-text", "Active"), Shields, active);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Seconds to recalibrate:"), Shields, calibration_time);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Calibration delay:"), Shields, calibration_delay);
-    {
+    ADD_BOOL_TWEAK(tr("tweak-text", "Activate shields"), Shields, active);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Seconds required to recalibrate:"), Shields, calibration_time);
+    // ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Calibration delay:"), Shields, calibration_delay);
+    ADD_NUM_BAR_TWEAK(tr("tweak-text", "Remaining recalibration time (sec.):"), Shields, 0.0f, 30.0f, calibration_delay);
+    { // Frequency tweak
         auto row = new GuiElement(new_page->tweaks, "");
         row
             ->setSize(GuiElement::GuiSizeMax, 30.0f)
             ->setAttribute("layout", "horizontal");
-        auto label = new GuiLabel(row, "", tr("tweak-text", "Frequency:"), 20.0f);
+
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Shields frequency:"), 20.0f);
         label
             ->setAlignment(sp::Alignment::CenterRight)
             ->setSize(GuiElement::GuiSizeMax, 30.0f);
-        auto ui = new GuiSelectorTweak(row, "SHIELD_FREQUENCY", [this](int index, string value) {
-            if (auto v = entity.getComponent<Shields>()) v->frequency = index == 0 ? -1 : index - 1;
-        });
+
+        auto ui = new GuiSelectorTweak(row, "SHIELD_FREQUENCY",
+            [this](int index, string value)
+            {
+                if (auto v = entity.getComponent<Shields>())
+                    v->frequency = index == 0 ? -1 : index - 1;
+            }
+        );
         ui->addEntry(tr("tweak-text", "None"), "-1");
         for (int n = 0; n <= BeamWeaponSys::max_frequency; n++)
             ui->addEntry(frequencyToString(n), string(n));
-        ui->update_func = [this]() -> int {
+        ui->update_func = [this]() -> int
+        {
             auto v = entity.getComponent<Shields>();
             return v && v->frequency >= 0 ? v->frequency + 1 : 0;
         };
@@ -3629,7 +3633,11 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy use per second:"), Shields, energy_use_per_second);
     ADD_VECTOR(tr("tweak-vector", "Shield segments"), Shields, entries);
     ADD_VECTOR_VALUE_MAX_TWEAK(tr("tweak-text", "Level:"), Shields, entries, level, max);
-    ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Hit effect:"), Shields, entries, hit_effect);
+    // ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Hit effect:"), Shields, entries, hit_effect);
+    ADD_LABEL(tr("tweak-text", "Front shield system"));
+    ADD_SHIP_SYSTEM_TWEAK_MEMBER(Shields, front_system);
+    ADD_LABEL(tr("tweak-text", "Rear shield system (2+ segments only)"));
+    ADD_SHIP_SYSTEM_TWEAK_MEMBER(Shields, rear_system);
 
     ADD_PAGE(tr("tweak-tab", "Warp drive"), WarpDrive);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Charge time:"), WarpDrive, charge_time);
@@ -4791,10 +4799,8 @@ GuiTweakPage::GuiTweakPage(GuiContainer* owner)
 : GuiElement(owner, "")
 {
     add_remove_button = new GuiButton(this, "ADD_REMOVE", "", [this](){
-        if (has_component(entity))
-            remove_component(entity);
-        else
-            add_component(entity);
+        if (has_component(entity)) remove_component(entity);
+        else add_component(entity);
     });
     add_remove_button
         ->setSize(300.0f, 50.0f)
@@ -4803,8 +4809,8 @@ GuiTweakPage::GuiTweakPage(GuiContainer* owner)
     tweaks = new GuiTweakScrollArea(this, "TWEAKS");
     tweaks
         ->setPosition(0.0f, 75.0f, sp::Alignment::TopLeft)
-        ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
-    tweaks->setMargins(20.0f, 0.0f, 0.0f, 0.0f);
+        ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)
+        ->setMargins(20.0f, 0.0f, 0.0f, 0.0f);
 }
 
 void GuiTweakPage::open(sp::ecs::Entity e)
