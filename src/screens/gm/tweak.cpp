@@ -3519,6 +3519,10 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_MISSILE_ARRAY_TWEAK(tr("tweak-text", "Give EMP:"), PickupCallback, give_missile, MW_EMP);
     ADD_MISSILE_ARRAY_TWEAK(tr("tweak-text", "Give HVLI:"), PickupCallback, give_missile, MW_HVLI);
 
+    // CollisionCallback component, entity that triggers a callback on touch
+    ADD_PAGE(tr("tweak-tab", "Collision callback"), CollisionCallback);
+    ADD_BOOL_TWEAK(tr("tweak-text", "Activate only on player ship collision"), CollisionCallback, player);
+
     // This fails, so there's no way to remove the AI component from a CPU ship,
     // which makes it difficult to convert a CPU ship to a player ship.
     // ADD_PAGE(tr("tweak-tab", "AI ship"), AIController);
