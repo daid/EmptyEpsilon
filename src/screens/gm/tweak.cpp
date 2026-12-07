@@ -4239,6 +4239,10 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
         };
     }
 
+    // NeverRadarBlocked component, radar obstruction immunity marker
+    ADD_PAGE(tr("tweak-tab", "Never radar blocked"), NeverRadarBlocked);
+    ADD_LABEL(tr("tweak-text", "An entity with this component can't be blocked by radar obstructions"));
+
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
     ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
