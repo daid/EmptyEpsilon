@@ -1647,6 +1647,111 @@ private:
     int selected_index = -1;
 };
 
+
+// GM tweak for editing lists of science DB key/values (std::vector<Database::KeyValue>)
+class GuiDatabaseKeyValueTweak : public GuiElement
+{
+public:
+    GuiDatabaseKeyValueTweak(GuiContainer* owner) : GuiElement(owner, "")
+    {
+        setSize(GuiElement::GuiSizeMax, 180.0f);
+        setAttribute("layout", "vertical");
+
+        // List of current key-value pairs
+        item_list = new GuiListbox(this, "",
+            [this](int index, string value)
+            {
+                selected_index = index;
+            }
+        );
+        item_list
+            ->setTextSize(18.0f)
+            ->setButtonHeight(20.0f)
+            ->setSize(GuiElement::GuiSizeMax, 120.0f);
+
+        // Add new key-value controls
+        auto add_row = new GuiElement(this, "");
+        add_row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        key_entry = new GuiTextEntry(add_row, "", "");
+        key_entry
+            ->setTextSize(18.0f)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        value_entry = new GuiTextEntry(add_row, "", "");
+        value_entry
+            ->setTextSize(18.0f)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        auto add_button = new GuiButton(add_row, "", tr("tweak-button", "Add"),
+            [this]()
+            {
+                string key = key_entry->getText();
+                string value = value_entry->getText();
+
+                // Add k/v only if the key is populated
+                if (!key.empty() && on_add)
+                {
+                    on_add(key, value);
+                    key_entry->setText("");
+                    value_entry->setText("");
+                }
+            }
+        );
+        add_button
+            ->setTextSize(18.0f)
+            ->setSize(60.0f, 30.0f);
+
+        auto del_button = new GuiButton(add_row, "", tr("tweak-button", "Delete"),
+            [this]()
+            {
+                if (selected_index >= 0 && selected_index < item_list->entryCount() && on_remove)
+                {
+                    on_remove(selected_index);
+                    selected_index = -1;
+                }
+            }
+        );
+        del_button
+            ->setTextSize(18.0f)
+            ->setSize(60.0f, 30.0f);
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        // Rebuild list if vector size changed
+        if (update_func)
+        {
+            auto current_vector = update_func();
+
+            if (current_vector.size() != static_cast<size_t>(item_list->entryCount()))
+            {
+                item_list->setOptions({});
+                for (size_t i = 0; i < current_vector.size(); i++)
+                {
+                    const auto& kv = current_vector[i];
+                    string display = kv.key + " = " + kv.value;
+                    item_list->addEntry(display, string(static_cast<int>(i)));
+                }
+            }
+        }
+
+        GuiElement::onDraw(target);
+    }
+
+    std::function<std::vector<Database::KeyValue>()> update_func;
+    std::function<void(const string&, const string&)> on_add;
+    std::function<void(int)> on_remove;  // Remove by index
+
+private:
+    GuiListbox* item_list;
+    GuiTextEntry* key_entry;
+    GuiTextEntry* value_entry;
+    int selected_index = -1;
+};
+
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
     new_page->has_component = [](sp::ecs::Entity e) { return e.hasComponent<COMPONENT>(); }; \
