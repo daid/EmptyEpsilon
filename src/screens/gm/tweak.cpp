@@ -3824,6 +3824,17 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_ENTITY_TWEAK(tr("tweak-text", "Target:"), MissileHoming, target);
     ADD_READONLY_LABEL_TWEAK(tr("tweak-text", "Target angle:"), MissileHoming, target_angle);
 
+    // ExplodeOnTouch component, explosion triggered on collision
+    ADD_PAGE(tr("tweak-tab", "Explode on touch"), ExplodeOnTouch);
+    ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Blast damage:"), ExplodeOnTouch, 0.0f, 1000.0f, damage_at_center);
+    ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Damage at edge:"), ExplodeOnTouch, 0.0f, 1000.0f, damage_at_edge);
+    ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Blast radius:"), ExplodeOnTouch, 0.0f, 10000.0f, blast_range);
+    ADD_ENTITY_TWEAK(tr("tweak-text", "Owner:"), ExplodeOnTouch, owner);
+    ADD_ENUM_TWEAK(tr("tweak-text", "Damage type:"), ExplodeOnTouch, damage_type,
+        static_cast<int>(DamageType::Energy), static_cast<int>(DamageType::EMP), damageTypeToString);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Explosion SFX:"), ExplodeOnTouch, explosion_sfx);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Full damage after:"), ExplodeOnTouch, full_damage_after);
+
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
     ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
