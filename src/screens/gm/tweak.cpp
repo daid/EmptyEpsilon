@@ -3323,6 +3323,107 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 
     // Physics component
     ADD_PAGE(tr("tweak-tab", "Physics"), sp::Physics);
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Type:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto ui = new GuiSelectorTweak(row, "PHYSICS_TYPE", [this](int index, string value) {
+            if (auto v = entity.getComponent<sp::Physics>())
+                v->setType(static_cast<sp::Physics::Type>(index));
+        });
+        for (int i = 0; i <= 2; i++)
+            ui->addEntry(physicsTypeToString(static_cast<sp::Physics::Type>(i)), string(i));
+        ui->update_func = [this]() -> int {
+            auto v = entity.getComponent<sp::Physics>();
+            return v ? static_cast<int>(v->getType()) : 0;
+        };
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Shape:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto ui = new GuiSelectorTweak(row, "PHYSICS_SHAPE", [this](int index, string value) {
+            if (auto v = entity.getComponent<sp::Physics>())
+            {
+                auto type = v->getType();
+                auto size = v->getSize();
+                if (index == 0) v->setCircle(type, size.x);
+                else v->setRectangle(type, size);
+            }
+        });
+        for (int i = 0; i <= 1; i++)
+            ui->addEntry(physicsShapeToString(static_cast<sp::Physics::Shape>(i)), string(i));
+        ui->update_func = [this]() -> int {
+            auto v = entity.getComponent<sp::Physics>();
+            return v ? static_cast<int>(v->getShape()) : 0;
+        };
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Size (W x H):"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto w_ui = new GuiTextTweak(row);
+        w_ui->update_func = [this]() -> string { auto v = entity.getComponent<sp::Physics>(); if (v) return string(v->getSize().x, 1); return ""; };
+        w_ui->callback([this](string text) {
+            if (auto v = entity.getComponent<sp::Physics>())
+            {
+                auto size = v->getSize();
+                size.x = text.toFloat();
+                v->setRectangle(v->getType(), size);
+            }
+        });
+        auto h_ui = new GuiTextTweak(row);
+        h_ui->update_func = [this]() -> string { auto v = entity.getComponent<sp::Physics>(); if (v) return string(v->getSize().y, 1); return ""; };
+        h_ui->callback([this](string text) {
+            if (auto v = entity.getComponent<sp::Physics>())
+            {
+                auto size = v->getSize();
+                size.y = text.toFloat();
+                v->setRectangle(v->getType(), size);
+            }
+        });
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Velocity:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto ui = new GuiVec2Tweak(row);
+        ui->update_func = [this]() -> glm::vec2 { auto v = entity.getComponent<sp::Physics>(); return v ? v->getVelocity() : glm::vec2(0.0f, 0.0f); };
+        ui->callback = [this](glm::vec2 val) { if (auto v = entity.getComponent<sp::Physics>()) v->setVelocity(val); };
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Angular velocity:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto ui = new GuiTextTweak(row);
+        ui->update_func = [this]() -> string { auto v = entity.getComponent<sp::Physics>(); if (v) return string(v->getAngularVelocity(), 3); return ""; };
+        ui->callback([this](string text) { if (auto v = entity.getComponent<sp::Physics>()) v->setAngularVelocity(text.toFloat()); });
+    }
     // TODO: Figure out how to set Physics values
 
     ADD_PAGE(tr("tweak-tab", "Callsign"), CallSign);
