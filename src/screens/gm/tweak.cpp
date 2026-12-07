@@ -1340,6 +1340,98 @@ private:
     sp::ecs::Entity& entity;
 };
 
+
+// GM tweak for editing a set of strings (unordered_set<string>)
+class GuiStringSetTweak : public GuiElement
+{
+public:
+    GuiStringSetTweak(GuiContainer* owner) : GuiElement(owner, "")
+    {
+        setSize(GuiElement::GuiSizeMax, 150.0f);
+        setAttribute("layout", "vertical");
+
+        // List of current items
+        item_list = new GuiListbox(this, "",
+            [this](int index, string value)
+            {
+                selected_index = index;
+            }
+        );
+        item_list
+            ->setTextSize(18.0f)
+            ->setButtonHeight(20.0f)
+            ->setSize(GuiElement::GuiSizeMax, 90.0f);
+
+        // Add new item controls
+        auto add_row = new GuiElement(this, "");
+        add_row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        new_item_entry = new GuiTextEntry(add_row, "", "");
+        new_item_entry
+            ->setTextSize(18.0f)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        auto add_button = new GuiButton(add_row, "", tr("tweak-button", "Add"),
+            [this]()
+            {
+                string new_item = new_item_entry->getText();
+                if (!new_item.empty() && on_add)
+                {
+                    on_add(new_item);
+                    new_item_entry->setText("");
+                }
+            }
+        );
+        add_button
+            ->setTextSize(18.0f)
+            ->setSize(60.0f, 30.0f);
+
+        auto del_button = new GuiButton(add_row, "", tr("tweak-button", "Delete"),
+            [this]()
+            {
+                if (selected_index >= 0 && selected_index < item_list->entryCount() && on_remove)
+                {
+                    string item = item_list->getEntryValue(selected_index);
+                    on_remove(item);
+                    selected_index = -1;
+                }
+            }
+        );
+        del_button
+            ->setTextSize(18.0f)
+            ->setSize(60.0f, 30.0f);
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        // Rebuild list if set changed
+        if (update_func)
+        {
+            auto current_set = update_func();
+
+            if (current_set.size() != static_cast<size_t>(item_list->entryCount()))
+            {
+                item_list->setOptions({});
+                for(const auto& item : current_set)
+                    item_list->addEntry(item, item);
+            }
+        }
+
+        GuiElement::onDraw(target);
+    }
+
+    std::function<std::unordered_set<string>()> update_func;
+    std::function<void(const string&)> on_add;
+    std::function<void(const string&)> on_remove;
+
+private:
+    GuiListbox* item_list;
+    GuiTextEntry* new_item_entry;
+    int selected_index = -1;
+};
+
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
     new_page->has_component = [](sp::ecs::Entity e) { return e.hasComponent<COMPONENT>(); }; \
