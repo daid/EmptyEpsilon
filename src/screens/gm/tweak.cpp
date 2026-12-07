@@ -3671,6 +3671,9 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_PAGE(tr("tweak-tab", "Allow radar link"), AllowRadarLink);
     ADD_ENTITY_TWEAK(tr("tweak-text", "Owner:"), AllowRadarLink, owner);
 
+    // ShareShortRangeRadar component, entity shares its short-range radar data
+    ADD_PAGE(tr("tweak-tab", "Share short-range radar"), ShareShortRangeRadar);
+
     ADD_PAGE(tr("tweak-tab", "Hacking"), HackingDevice);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Effectiveness:"), HackingDevice, effectiveness);
 
