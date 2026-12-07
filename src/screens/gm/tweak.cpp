@@ -3246,47 +3246,41 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     // instead of direct access to members
     ADD_PAGE(tr("tweak-tab", "Transform"), sp::Transform);
     {
-        // Position X text field
+        // Position as vec2 widget
         auto row = new GuiElement(new_page->tweaks, "");
         row
             ->setSize(GuiElement::GuiSizeMax, 30.0f)
             ->setAttribute("layout", "horizontal");
-        auto label = new GuiLabel(row, "", tr("tweak-text", "Position X:"), 20.0f);
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Position:"), 20.0f);
         label
             ->setAlignment(sp::Alignment::CenterRight)
             ->setSize(GuiElement::GuiSizeMax, 30.0f);
-        auto ui = new GuiTextTweak(row);
-        ui->update_func = [this]() -> string {
+        auto ui = new GuiVec2Tweak(row);
+        ui->update_func = [this, ui]() -> glm::vec2 {
             if (auto t = entity.getComponent<sp::Transform>())
-                return string(t->getPosition().x, 1);
-
-            return "";
+                return t->getPosition();
+            // Component doesn't exist, return current widget values to preserve user input
+            return glm::vec2(
+                ui->x_input->getText().toFloat(),
+                ui->y_input->getText().toFloat()
+            );
         };
-        ui->callback([this](string text) {
+        ui->callback = [this](glm::vec2 value) {
             if (auto t = entity.getComponent<sp::Transform>())
-                t->setPosition(glm::vec2(text.toFloat(), t->getPosition().y));
-        });
-    }
-    {
-        // Position Y text field
-        auto row = new GuiElement(new_page->tweaks, "");
-        row
-            ->setSize(GuiElement::GuiSizeMax, 30.0f)
-            ->setAttribute("layout", "horizontal");
-        auto label = new GuiLabel(row, "", tr("tweak-text", "Position Y:"), 20.0f);
-        label
-            ->setAlignment(sp::Alignment::CenterRight)
-            ->setSize(GuiElement::GuiSizeMax, 30.0f);
-        auto ui = new GuiTextTweak(row);
-        ui->update_func = [this]() -> string {
-            if (auto t = entity.getComponent<sp::Transform>())
-                return string(t->getPosition().y, 1);
-
-            return "";
+                t->setPosition(value);
         };
-        ui->callback([this](string text) {
-            if (auto t = entity.getComponent<sp::Transform>())
-                t->setPosition(glm::vec2(t->getPosition().x, text.toFloat()));
+        // Register apply function to initialize from UI when component is created
+        new_page->apply_functions.push_back([this, ui]() {
+            string x_text = ui->x_input->getText();
+            string y_text = ui->y_input->getText();
+            if (!x_text.empty() || !y_text.empty()) {
+                if (auto t = entity.getComponent<sp::Transform>()) {
+                    glm::vec2 pos = t->getPosition();
+                    if (!x_text.empty()) pos.x = x_text.toFloat();
+                    if (!y_text.empty()) pos.y = y_text.toFloat();
+                    t->setPosition(pos);
+                }
+            }
         });
     }
     {
@@ -3299,20 +3293,32 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
         label
             ->setAlignment(sp::Alignment::CenterRight)
             ->setSize(GuiElement::GuiSizeMax, 30.0f);
-        auto ui = new GuiSliderTweak(row, "", -180.0f, 180.0f, 0.0f,
+        auto ui = new GuiSliderTweak(row, "", 0.0f, 360.0f, 0.0f,
             [this](float value)
             {
                 if (auto t = entity.getComponent<sp::Transform>())
-                    t->setRotation(value);
+                    t->setRotation(normalizeAngle(value));
             }
         );
-        ui->addOverlay(1u, 20.0f);
-        ui->update_func = [this]() -> float {
+        ui->update_func = [this, ui]() -> float {
             if (auto t = entity.getComponent<sp::Transform>())
-                return t->getRotation();
-
-            return 0.0f;
+            {
+                float rotation = normalizeAngle(t->getRotation());
+                if (rotation != t->getRotation())
+                    t->setRotation(rotation);
+                return rotation;
+            }
+            // Component doesn't exist, return current widget value to preserve user input
+            return normalizeAngle(ui->value_entry->getText().toFloat());
         };
+        // Register apply function to initialize from UI when component is created
+        new_page->apply_functions.push_back([this, ui]() {
+            string rot_text = ui->value_entry->getText();
+            if (!rot_text.empty()) {
+                if (auto t = entity.getComponent<sp::Transform>())
+                    t->setRotation(normalizeAngle(rot_text.toFloat()));
+            }
+        });
     }
 
     // Physics component
