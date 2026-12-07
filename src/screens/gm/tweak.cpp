@@ -4003,6 +4003,18 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     // NebulaRenderer component, nebula cloud rendering
     ADD_PAGE(tr("tweak-tab", "Nebula renderer"), NebulaRenderer);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Render range:"), NebulaRenderer, render_range);
+    // Determine whether individual cloud editing is useful or desired. Probably not
+
+    // PlanetRender component, planet rendering
+    ADD_PAGE(tr("tweak-tab", "Planet renderer"), PlanetRender);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Size:"), PlanetRender, size);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Cloud size:"), PlanetRender, cloud_size);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Atmosphere size:"), PlanetRender, atmosphere_size);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Distance from movement plane:"), PlanetRender, distance_from_movement_plane);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Texture:"), PlanetRender, texture);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Cloud texture:"), PlanetRender, cloud_texture);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Atmosphere texture:"), PlanetRender, atmosphere_texture);
+    ADD_VEC3_COLOR_TWEAK(tr("tweak-text", "Atmosphere color:"), PlanetRender, atmosphere_color);
 
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
