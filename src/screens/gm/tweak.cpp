@@ -1752,6 +1752,154 @@ private:
     int selected_index = -1;
 };
 
+
+// GM tweak for editing ship rooms (std::vector<InternalRooms::Room>)
+// Includes X/Y/W/H editing fields for rects
+// TODO: Any more visual way of doing this would be way, way better
+class GuiRoomVectorTweak : public GuiElement
+{
+public:
+    GuiRoomVectorTweak(GuiContainer* owner) : GuiElement(owner, "")
+    {
+        setSize(GuiElement::GuiSizeMax, 150.0f);
+        setAttribute("layout", "vertical");
+
+        item_list = new GuiListbox(this, "",
+            [this](int index, string value)
+            {
+                selected_index = index;
+            }
+        );
+        item_list
+            ->setTextSize(18.0f)
+            ->setButtonHeight(20.0f)
+            ->setSize(GuiElement::GuiSizeMax, 90.0f);
+
+        auto pos_size_row = new GuiElement(this, "");
+        pos_size_row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        auto px_label = new GuiLabel(pos_size_row, "", "X:", 16.0f);
+        px_label->setSize(20.0f, 30.0f);
+        pos_x_entry = new GuiTextEntry(pos_size_row, "", "");
+        pos_x_entry
+            ->setTextSize(18.0f)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        auto py_label = new GuiLabel(pos_size_row, "", "Y:", 16.0f);
+        py_label->setSize(20.0f, 30.0f);
+
+        pos_y_entry = new GuiTextEntry(pos_size_row, "", "");
+        pos_y_entry
+            ->setTextSize(18.0f)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        auto sw_label = new GuiLabel(pos_size_row, "", "W:", 16.0f);
+        sw_label->setSize(20.0f, 30.0f);
+
+        size_x_entry = new GuiTextEntry(pos_size_row, "", "");
+        size_x_entry
+            ->setTextSize(18.0f)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        auto sh_label = new GuiLabel(pos_size_row, "", "H:", 16.0f);
+        sh_label->setSize(20.0f, 30.0f);
+
+        size_y_entry = new GuiTextEntry(pos_size_row, "", "");
+        size_y_entry
+            ->setTextSize(18.0f)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        auto sys_row = new GuiElement(this, "");
+        sys_row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        system_selector = new GuiSelector(sys_row, "ROOM_SYSTEM_SEL", nullptr);
+        system_selector->addEntry(tr("tweak-room", "None"), "-1");
+
+        for (int i = 0; i < ShipSystem::COUNT; i++)
+            system_selector->addEntry(getLocaleSystemName(static_cast<ShipSystem::Type>(i)), string(i));
+
+        system_selector
+            ->setTextSize(18.0f)
+            ->setSelectionIndex(0)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        auto add_button = new GuiButton(sys_row, "", tr("tweak-button", "Add"),
+            [this]()
+            {
+                if (on_add)
+                {
+                    InternalRooms::Room room;
+                    room.position = glm::ivec2(pos_x_entry->getText().toInt(), pos_y_entry->getText().toInt());
+                    room.size = glm::ivec2(size_x_entry->getText().toInt(), size_y_entry->getText().toInt());
+                    room.system = static_cast<ShipSystem::Type>(system_selector->getSelectionIndex() - 1);
+                    on_add(room);
+                }
+            }
+        );
+        add_button
+            ->setTextSize(18.0f)
+            ->setSize(60.0f, 30.0f);
+
+        auto del_button = new GuiButton(sys_row, "", tr("tweak-button", "Delete"),
+            [this]()
+            {
+                if (selected_index >= 0 && selected_index < item_list->entryCount() && on_remove)
+                {
+                    on_remove(selected_index);
+                    selected_index = -1;
+                }
+            }
+        );
+        del_button
+            ->setTextSize(18.0f)
+            ->setSize(60.0f, 30.0f);
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        // Update if rooms are added/removed
+        if (update_func)
+        {
+            auto current_vector = update_func();
+            if (current_vector.size() != static_cast<size_t>(item_list->entryCount()))
+            {
+                item_list->setOptions({});
+                for (size_t i = 0; i < current_vector.size(); i++)
+                {
+                    const auto& room = current_vector[i];
+                    const string display = tr("tweak-room", "({position_x},{position_y} {size_w}x{size_h}) {system_name}").format({
+                        {"position_x", string(room.position.x)},
+                        {"position_y", string(room.position.y)},
+                        {"size_w", string(room.size.x)},
+                        {"size_h", string(room.size.y)},
+                        {"system_name", room.system == ShipSystem::Type::None ? "-" : getLocaleSystemName(room.system)}
+                    });
+                    item_list->addEntry(display, string(static_cast<int>(i)));
+                }
+            }
+        }
+
+        GuiElement::onDraw(target);
+    }
+
+    std::function<std::vector<InternalRooms::Room>()> update_func;
+    std::function<void(const InternalRooms::Room&)> on_add;
+    std::function<void(int)> on_remove;
+
+private:
+    GuiListbox* item_list;
+    GuiTextEntry* pos_x_entry;
+    GuiTextEntry* pos_y_entry;
+    GuiTextEntry* size_x_entry;
+    GuiTextEntry* size_y_entry;
+    GuiSelector* system_selector;
+    int selected_index = -1;
+};
+
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
     new_page->has_component = [](sp::ecs::Entity e) { return e.hasComponent<COMPONENT>(); }; \
