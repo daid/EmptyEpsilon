@@ -3861,6 +3861,140 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_VEC3_COLOR_TWEAK(tr("tweak-text", "Start color:"), ConstantParticleEmitter, start_color);
     ADD_VEC3_COLOR_TWEAK(tr("tweak-text", "End color:"), ConstantParticleEmitter, end_color);
 
+    // MeshRenderComponent, 3D mesh rendering
+    ADD_PAGE(tr("tweak-tab", "Mesh render"), MeshRenderComponent);
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Mesh:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto ui = new GuiTextTweak(row);
+        ui->update_func = [this]() -> string {
+            if (auto v = entity.getComponent<MeshRenderComponent>())
+                return v->mesh.name;
+
+            return "";
+        };
+        ui->callback([this](string text)
+            {
+                if (auto v = entity.getComponent<MeshRenderComponent>())
+                    v->mesh.name = text;
+            }
+        );
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Texture:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto ui = new GuiTextTweak(row);
+        ui->update_func = [this]() -> string {
+            if (auto v = entity.getComponent<MeshRenderComponent>())
+                return v->texture.name;
+
+            return "";
+        };
+        ui->callback([this](string text)
+            {
+                if (auto v = entity.getComponent<MeshRenderComponent>())
+                    v->texture.name = text;
+            }
+        );
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Specular texture:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto ui = new GuiTextTweak(row);
+        ui->update_func = [this]() -> string {
+            if (auto v = entity.getComponent<MeshRenderComponent>())
+                return v->specular_texture.name;
+
+            return "";
+        };
+        ui->callback([this](string text)
+            {
+                if (auto v = entity.getComponent<MeshRenderComponent>())
+                    v->specular_texture.name = text;
+            }
+        );
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Illumination texture:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto ui = new GuiTextTweak(row);
+        ui->update_func = [this]() -> string {
+            if (auto v = entity.getComponent<MeshRenderComponent>())
+                return v->illumination_texture.name;
+
+            return "";
+        };
+        ui->callback([this](string text)
+            {
+                if (auto v = entity.getComponent<MeshRenderComponent>())
+                    v->illumination_texture.name = text;
+            }
+        );
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Normal texture:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto ui = new GuiTextTweak(row);
+        ui->update_func = [this]() -> string {
+            if (auto v = entity.getComponent<MeshRenderComponent>())
+                return v->normal_texture.name;
+
+            return "";
+        };
+        ui->callback([this](string text)
+            { auto v = entity.getComponent<MeshRenderComponent>(); if (v) v->normal_texture.name = text; });
+    }
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Scale:"), MeshRenderComponent, scale);
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Mesh offset:"), 20);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+        auto x_ui = new GuiTextTweak(row);
+        x_ui->update_func = [this]() -> string { auto v = entity.getComponent<MeshRenderComponent>(); if (v) return string(v->mesh_offset.x, 1); return ""; };
+        x_ui->callback([this](string t) { auto v = entity.getComponent<MeshRenderComponent>(); if (v) v->mesh_offset.x = t.toFloat(); });
+        auto y_ui = new GuiTextTweak(row);
+        y_ui->update_func = [this]() -> string { auto v = entity.getComponent<MeshRenderComponent>(); if (v) return string(v->mesh_offset.y, 1); return ""; };
+        y_ui->callback([this](string t) { auto v = entity.getComponent<MeshRenderComponent>(); if (v) v->mesh_offset.y = t.toFloat(); });
+        auto z_ui = new GuiTextTweak(row);
+        z_ui->update_func = [this]() -> string { auto v = entity.getComponent<MeshRenderComponent>(); if (v) return string(v->mesh_offset.z, 1); return ""; };
+        z_ui->callback([this](string t) { auto v = entity.getComponent<MeshRenderComponent>(); if (v) v->mesh_offset.z = t.toFloat(); });
+    }
+
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
     ADD_LABEL(tr("tweak-text", "Entity will be fully scanned from the start, unless a Scan State component is added"));
