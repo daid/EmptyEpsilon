@@ -4021,9 +4021,9 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_LABEL(tr("tweak-text", "Reactor system"));
     ADD_SHIP_SYSTEM_TWEAK(Reactor);
 
-    ADD_PAGE(tr("tweak-tab", "Radar"), LongRangeRadar);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Short-range radar range:"), LongRangeRadar, short_range);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Long-range radar range:"), LongRangeRadar, long_range);
+    ADD_PAGE(tr("tweak-tab", "Radar range"), LongRangeRadar);
+    ADD_NUM_SLIDER_TWEAK_SCALED(tr("tweak-text", "Short-range radar range (U):"), LongRangeRadar, 0.0f, 50000.0f, short_range, 0.001f, 3);
+    ADD_NUM_SLIDER_TWEAK_SCALED(tr("tweak-text", "Long-range radar range (U):"), LongRangeRadar, 0.0f, 100000.0f, long_range, 0.001f, 3);
 
     ADD_PAGE(tr("tweak-tab", "Scanner"), ScienceScanner);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Countdown delay:"), ScienceScanner, delay);
