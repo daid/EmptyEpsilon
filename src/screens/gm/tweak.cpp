@@ -3465,6 +3465,11 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Description:"), Database, description);
     ADD_TEXT_TWEAK(tr("tweak-text", "Image:"), Database, image);
 
+    // MoveTo component, move entity to target location at fixed speed
+    ADD_PAGE(tr("tweak-tab", "Move to"), MoveTo);
+    ADD_NUM_SLIDER_TWEAK_SCALED(tr("tweak-text", "Speed (U/sec):"), MoveTo, 0.0f, 50000.0f, speed, 0.001f, 3);
+    ADD_VECTOR2_TWEAK(tr("tweak-text", "Target position:"), MoveTo, target);
+
     // This fails, so there's no way to remove the AI component from a CPU ship,
     // which makes it difficult to convert a CPU ship to a player ship.
     // ADD_PAGE(tr("tweak-tab", "AI ship"), AIController);
