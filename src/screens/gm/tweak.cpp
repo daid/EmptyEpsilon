@@ -1049,6 +1049,27 @@ public:
     GuiSliderTweak* b_slider;
 };
 
+
+// GM tweak for editing multiline text
+class GuiMultilineTextTweak : public GuiScrollText
+{
+public:
+    GuiMultilineTextTweak(GuiContainer* owner, int lines = 5)
+    : GuiScrollText(owner, "", "")
+    {
+        setSize(GuiElement::GuiSizeMax, lines * 30.0f);
+        setTextSize(18.0f);
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        if (update_func) setText(update_func());
+        GuiScrollText::onDraw(target);
+    }
+
+    std::function<string()> update_func;
+};
+
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
     new_page->has_component = [](sp::ecs::Entity e) { return e.hasComponent<COMPONENT>(); }; \
