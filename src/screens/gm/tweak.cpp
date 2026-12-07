@@ -3479,6 +3479,10 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Activation delay (seconds):"), DelayedAvoidObject, delay);
     ADD_NUM_SLIDER_TWEAK_GS_SCALED(tr("tweak-text", "Avoidance range (U):"), DelayedAvoidObject, 0.0f, 50000.0f, getRange, setRange, 0.001f, 3);
 
+    // Target component, entity reference for targeting systems
+    ADD_PAGE(tr("tweak-tab", "Target"), Target);
+    ADD_ENTITY_TWEAK(tr("tweak-text", "Target entity:"), Target, entity);
+
     // This fails, so there's no way to remove the AI component from a CPU ship,
     // which makes it difficult to convert a CPU ship to a player ship.
     // ADD_PAGE(tr("tweak-tab", "AI ship"), AIController);
