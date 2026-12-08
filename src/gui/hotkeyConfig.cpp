@@ -256,6 +256,13 @@ Keys::Keys() :
     science_prev_target("SCIENCE_TARGET_PREV"),
     science_enemy_next_target("SCIENCE_TARGET_NEXT_ENEMY"),
     science_enemy_prev_target("SCIENCE_TARGET_PREV_ENEMY"),
+    science_open_radar("SCIENCE_OPEN_RADAR"),
+    science_open_database("SCIENCE_OPEN_DATABASE"),
+    science_open_database_target("SCIENCE_OPEN_DATABASE_TARGET"),
+    science_sidebar_prev("SCIENCE_SIDEBAR_PREV"),
+    science_sidebar_next("SCIENCE_SIDEBAR_NEXT"),
+    science_sidebar_pager_prev("SCIENCE_SIDEBAR_PAGER_PREV"),
+    science_sidebar_pager_next("SCIENCE_SIDEBAR_PAGER_NEXT"),
     science_scan_param_increase{{
         {"SCIENCE_SCAN_PARAM_INCREASE_1"},
         {"SCIENCE_SCAN_PARAM_INCREASE_2"},
@@ -274,13 +281,6 @@ Keys::Keys() :
         {"SCIENCE_SCAN_PARAM_SET_3"},
         {"SCIENCE_SCAN_PARAM_SET_4"},
     }},
-    science_open_radar("SCIENCE_OPEN_RADAR"),
-    science_open_database("SCIENCE_OPEN_DATABASE"),
-    science_open_database_target("SCIENCE_OPEN_DATABASE_TARGET"),
-    science_sidebar_prev("SCIENCE_SIDEBAR_PREV"),
-    science_sidebar_next("SCIENCE_SIDEBAR_NEXT"),
-    science_sidebar_pager_prev("SCIENCE_SIDEBAR_PAGER_PREV"),
-    science_sidebar_pager_next("SCIENCE_SIDEBAR_PAGER_NEXT"),
 
     // Engineering crew screen
     engineering_select_system{
