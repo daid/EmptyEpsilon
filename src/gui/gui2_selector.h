@@ -20,7 +20,9 @@ protected:
     const GuiThemeStyle* front_style;
 public:
     GuiSelector(GuiContainer* owner, string id, func_t func);
+    ~GuiSelector();
 
+    virtual void onUpdate() override;
     virtual void onDraw(sp::RenderTarget& renderer) override;
     virtual bool onMouseDown(sp::io::Pointer::Button button, glm::vec2 position, sp::io::Pointer::ID id) override;
     virtual void onMouseUp(glm::vec2 position, sp::io::Pointer::ID id) override;

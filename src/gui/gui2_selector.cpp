@@ -33,6 +33,16 @@ GuiSelector::GuiSelector(GuiContainer* owner, string id, func_t func)
     popup->hide();
 }
 
+GuiSelector::~GuiSelector()
+{
+    popup->destroy();
+}
+
+void GuiSelector::onUpdate()
+{
+    if (!isVisible()) popup->hide();
+}
+
 void GuiSelector::onDraw(sp::RenderTarget& renderer)
 {
     left->setEnable(enabled);
