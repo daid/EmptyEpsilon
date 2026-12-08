@@ -57,7 +57,7 @@ void PathFindingSystem::update(float delta)
         case AvoidObject::InternalState::BigEntity:
             // The avoidance range might've changed since this entity was
             // classified.
-            if (ao.range <= small_object_max_size) {
+            if (ao.getRange() <= small_object_max_size) {
                 big_entities.erase(std::remove_if(big_entities.begin(), big_entities.end(), [oe=entity](sp::ecs::Entity e) { return e == oe; } ), big_entities.end());
                 ao.position_hash = hashPosition(transform.getPosition());
                 small_entities[ao.position_hash].push_back(entity);
@@ -67,7 +67,7 @@ void PathFindingSystem::update(float delta)
         case AvoidObject::InternalState::SmallEntity:
             // The avoidance range might've changed since this entity was
             // classified.
-            if (ao.range > small_object_max_size) {
+            if (ao.getRange() > small_object_max_size) {
                 auto& so = small_entities[ao.position_hash];
                 so.erase(std::remove_if(so.begin(), so.end(), [oe=entity](sp::ecs::Entity e) { return e == oe; } ), so.end());
                 big_entities.push_back(entity);
@@ -124,7 +124,7 @@ void PathPlanner::plan(float my_radius, glm::vec2 start, glm::vec2 end)
                 auto transform = e.getComponent<sp::Transform>();
                 if (!ao || !transform)
                     return;
-                float r = ao->range + my_size + 1.0f;
+                float r = ao->getRange() + my_size + 1.0f;
                 glm::vec2 center = transform->getPosition();
                 glm::vec2 offset = point - center;
                 float offset_length = glm::length(offset);
@@ -224,7 +224,7 @@ bool PathPlanner::checkToAvoid(glm::vec2 start, glm::vec2 end, glm::vec2& new_po
         auto ao = e.getComponent<AvoidObject>();
         auto transform = e.getComponent<sp::Transform>();
         if (!ao || !transform) return false;
-        float r = ao->range + my_size;
+        float r = ao->getRange() + my_size;
         return glm::length2(point - transform->getPosition()) < r * r;
     };
 
@@ -242,7 +242,7 @@ bool PathPlanner::checkToAvoid(glm::vec2 start, glm::vec2 end, glm::vec2& new_po
         if (!ao || !transform) return;
 
         const glm::vec2 position = transform->getPosition();
-        const float radius = ao->range + my_size;
+        const float radius = ao->getRange() + my_size;
         const float radius2 = radius * radius;
 
         // Skip if an endpoint's already in the effective radius.
@@ -350,7 +350,7 @@ bool PathPlanner::checkToAvoid(glm::vec2 start, glm::vec2 end, glm::vec2& new_po
                     auto other_transform = other.getComponent<sp::Transform>();
                     if (!other_ao || !other_transform) continue;
 
-                    float overlap = ao->range + other_ao->range;
+                    float overlap = ao->getRange() + other_ao->getRange();
                     if (glm::length2(transform->getPosition() - other_transform->getPosition()) < overlap * overlap)
                     {
                         cluster.push_back(e);
@@ -372,10 +372,10 @@ bool PathPlanner::checkToAvoid(glm::vec2 start, glm::vec2 end, glm::vec2& new_po
             if (!ao || !transform) continue;
 
             glm::vec2 p = transform->getPosition();
-            min_x = std::min(min_x, p.x - ao->range);
-            max_x = std::max(max_x, p.x + ao->range);
-            min_y = std::min(min_y, p.y - ao->range);
-            max_y = std::max(max_y, p.y + ao->range);
+            min_x = std::min(min_x, p.x - ao->getRange());
+            max_x = std::max(max_x, p.x + ao->getRange());
+            min_y = std::min(min_y, p.y - ao->getRange());
+            max_y = std::max(max_y, p.y + ao->getRange());
         }
         position = glm::vec2((min_x + max_x) * 0.5f, (min_y + max_y) * 0.5f);
 
@@ -386,7 +386,7 @@ bool PathPlanner::checkToAvoid(glm::vec2 start, glm::vec2 end, glm::vec2& new_po
             auto transform = e.getComponent<sp::Transform>();
             if (!ao || !transform) continue;
 
-            merged_radius = std::max(merged_radius, glm::length(transform->getPosition() - position) + ao->range);
+            merged_radius = std::max(merged_radius, glm::length(transform->getPosition() - position) + ao->getRange());
         }
         radius = merged_radius + my_size;
 
@@ -407,7 +407,7 @@ bool PathPlanner::checkToAvoid(glm::vec2 start, glm::vec2 end, glm::vec2& new_po
             auto transform = e.getComponent<sp::Transform>();
             if (!ao || !transform) return false;
 
-            float r = (ao->range + my_size) * 1.05f;
+            float r = (ao->getRange() + my_size) * 1.05f;
             return glm::length2(point - transform->getPosition()) < r * r;
         };
 
