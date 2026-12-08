@@ -92,6 +92,24 @@
         }
     }
 
+    # Lights Out, used by the hacking minigame.
+    [lightsout] {
+        # Off button background. Defaults match GuiToggleButton in the off state.
+        [lightsout.off.back] {
+            image: gui/widget/ButtonBackground.png
+            image.hover: gui/widget/ButtonBackground.hover.png
+            image.disabled: gui/widget/ButtonBackground.disabled.png
+            color: #FFFFFF
+        }
+        # On button background. Defaults match GuiToggleButton in the on state.
+        [lightsout.on.back] {
+            image: gui/widget/ButtonBackground.active.png
+            image.hover: gui/widget/ButtonBackground.active.png
+            image.disabled: gui/widget/ButtonBackground.active.png
+            color: #FFFFFF
+        }
+    }
+
     [radar] {
         font: gui/fonts/BigShouldersDisplay-ExtraBold.ttf
 
