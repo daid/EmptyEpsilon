@@ -24,6 +24,14 @@ function Entity:setTemplate(template_name)
     for key, value in next, template, nil do
         if string.sub(key, 1, 2) ~= "__" then
             comp[key] = value
+            -- Validate turret directions after assigning mounts.
+            if key == "beam_weapons" then
+                for i = 1, #value do
+                    if value[i].turret_direction ~= nil then
+                        comp.beam_weapons[i].turret_direction = value[i].turret_direction
+                    end
+                end
+            end
         end
     end
     if template.__type == "station" then
