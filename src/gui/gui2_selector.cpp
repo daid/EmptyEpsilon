@@ -47,6 +47,13 @@ void GuiSelector::onDraw(sp::RenderTarget& renderer)
 
     if (!focus)
         popup->hide();
+
+    // Synchronize popup button state with selection.
+    if (popup->isVisible())
+    {
+        for (unsigned int n = 0; n < popup_buttons.size(); n++)
+            popup_buttons[n]->setValue(static_cast<int>(n) == selection_index);
+    }
     float top = rect.position.y;
     float height = entries.size() * 50;
     if (selection_index >= 0)
