@@ -33,15 +33,22 @@
 #include "components/spin.h"
 #include "components/warpdrive.h"
 
-
-#include "gui/gui2_listbox.h"
 #include "gui/gui2_keyvaluedisplay.h"
 #include "gui/gui2_label.h"
-#include "gui/gui2_textentry.h"
+#include "gui/gui2_listbox.h"
 #include "gui/gui2_selector.h"
 #include "gui/gui2_slider.h"
+#include "gui/gui2_rotationdial.h"
+#include "gui/gui2_textentry.h"
 #include "gui/gui2_togglebutton.h"
 
+// Normalize angles to 0-360 (#2990)
+static float normalizeAngle(float angle)
+{
+    angle = fmodf(angle, 360.0f);
+    if (angle < 0.0f) angle += 360.0f;
+    return angle;
+}
 
 class GuiTextTweak : public GuiTextEntry {
 public:
@@ -116,7 +123,64 @@ public:
     }
     std::function<int()> update_func;
 };
+// A GuiElement that tweaks a float value between 0-360 using a rotation dial.
+// Unlike most tweak elements, this takes up two row heights.
+class GuiRotationDialTweak : public GuiElement
+{
+public:
+    GuiRotationDialTweak(GuiContainer* owner)
+    : GuiElement(owner, "")
+    {
+        setSize(GuiElement::GuiSizeMax, 60.0f);
+        setAttribute("layout", "horizontal");
 
+        dial = new GuiRotationDial(this, "", 0.0f, 360.0f, 0.0f, 0.0f, 20.0f,
+            [this](float value)
+            {
+                value_entry->setText(string(value, 1));
+                if (callback) callback(value);
+            }
+        );
+        dial
+            ->setSize(60.0f, GuiElement::GuiSizeMax);
+
+        value_entry = new GuiTextEntry(this, "", "");
+        value_entry
+            ->setTextSize(18.0f)
+            ->callback(
+                [this](string text)
+                {
+                    float val = fmodf(text.toFloat() + 360.0f, 360.0f);
+                    dial->setValue(val);
+                    if (callback) callback(val);
+                }
+            )
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        if (update_func)
+        {
+            float val = fmodf(update_func() + 360.0f, 360.0f);
+            if (val != last_value)
+            {
+                last_value = val;
+                dial->setValue(val);
+                value_entry->setText(string(val, 1));
+            }
+        }
+
+        GuiElement::onDraw(target);
+    }
+
+    std::function<float()> update_func;
+    std::function<void(float)> callback;
+    GuiRotationDial* dial;
+    GuiTextEntry* value_entry;
+private:
+    float last_value = std::numeric_limits<float>::quiet_NaN();
+};
 
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
@@ -178,6 +242,42 @@ public:
             ui->addSnapValue(i, 0.5f); \
         ui->addOverlay(0u, 20.0f); \
         ui->update_func = [this]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return 0u; }; \
+    } while(0)
+// Add a rotation dial to tweak a 0-360 float value for the given component.
+#define ADD_ROTATION_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 60.0f)->setAttribute("layout", "horizontal"); \
+        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        auto ui = new GuiRotationDialTweak(row); \
+        ui->update_func = [this, ui]() -> float { \
+            if (auto v = entity.getComponent<COMPONENT>()) { \
+                auto& value = v->VALUE; \
+                float normalized = normalizeAngle(value); \
+                if (normalized != value) value = static_cast<std::remove_reference_t<decltype(v->VALUE)>>(normalized); \
+                return normalized; \
+            } \
+            return normalizeAngle(ui->value_entry->getText().toFloat()); \
+        }; \
+        ui->callback = [this](float val) { if (auto v = entity.getComponent<COMPONENT>()) v->VALUE = static_cast<std::remove_reference_t<decltype(v->VALUE)>>(normalizeAngle(val)); }; \
+    } while(0)
+// Add a rotation dial to tweak a 0-360 float value in a vector of the given
+// component.
+#define ADD_VECTOR_ROTATION_TWEAK(LABEL, COMPONENT, VECTOR, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 60.0f)->setAttribute("layout", "horizontal"); \
+        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        auto ui = new GuiRotationDialTweak(row); \
+        ui->update_func = [this, vector_selector, ui]() -> float { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < static_cast<int>(v->VECTOR.size())) { \
+                auto& value = v->VECTOR[vector_selector->getSelectionIndex()].VALUE; \
+                float normalized = normalizeAngle(value); \
+                if (normalized != value) value = static_cast<std::remove_reference_t<decltype(v->VECTOR[0].VALUE)>>(normalized); \
+                return normalized; \
+            } \
+            return normalizeAngle(ui->value_entry->getText().toFloat()); }; \
+        ui->callback = [this, vector_selector](float val) { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < static_cast<int>(v->VECTOR.size())) \
+                v->VECTOR[vector_selector->getSelectionIndex()].VALUE = static_cast<std::remove_reference_t<decltype(v->VECTOR[0].VALUE)>>(normalizeAngle(val)); }; \
     } while(0)
 #define ADD_BOOL_TWEAK(LABEL, COMPONENT, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
@@ -372,28 +472,29 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
         });
     }
     {
-        // Rotation slider
+        // Heading dial. The transform stores rotation, where 0 points east,
+        // while headings are measured with 0 pointing north. So display
+        // rotation + 90 and convert back when writing the value.
         auto row = new GuiElement(new_page->tweaks, "");
         row
-            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setSize(GuiElement::GuiSizeMax, 60.0f)
             ->setAttribute("layout", "horizontal");
-        auto label = new GuiLabel(row, "", tr("tweak-text", "Rotation:"), 20.0f);
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Heading:"), 20.0f);
         label
             ->setAlignment(sp::Alignment::CenterRight)
             ->setSize(GuiElement::GuiSizeMax, 30.0f);
-        auto ui = new GuiSliderTweak(row, "", -180.0f, 180.0f, 0.0f,
-            [this](float value)
-            {
-                if (auto t = entity.getComponent<sp::Transform>())
-                    t->setRotation(value);
-            }
-        );
-        ui->addOverlay(1u, 20.0f);
-        ui->update_func = [this]() -> float {
+        auto ui = new GuiRotationDialTweak(row);
+        ui->update_func = [this, ui]() -> float
+        {
             if (auto t = entity.getComponent<sp::Transform>())
-                return t->getRotation();
+                return normalizeAngle(t->getRotation() + 90.0f);
 
-            return 0.0f;
+            return normalizeAngle(ui->value_entry->getText().toFloat());
+        };
+        ui->callback = [this](float heading)
+        {
+            if (auto t = entity.getComponent<sp::Transform>())
+                t->setRotation(normalizeAngle(heading - 90.0f));
         };
     }
 
@@ -443,12 +544,12 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_PAGE(tr("tweak-tab", "Beam mounts"), BeamWeaponSys);
     ADD_VECTOR(tr("tweak-vector", "Mounts"), BeamWeaponSys, mounts);
     ADD_VECTOR_NUM_SLIDER_TWEAK(tr("tweak-text", "Arc:"), BeamWeaponSys, mounts, 0.0f, 360.0f, arc);
-    ADD_VECTOR_NUM_SLIDER_TWEAK(tr("tweak-text", "Direction:"), BeamWeaponSys, mounts, 0.0f, 360.0f, direction);
+    ADD_VECTOR_ROTATION_TWEAK(tr("tweak-text", "Direction:"), BeamWeaponSys, mounts, direction);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Range:"), BeamWeaponSys, mounts, range);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Cycle time:"), BeamWeaponSys, mounts, cycle_time);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Damage:"), BeamWeaponSys, mounts, damage);
     ADD_VECTOR_NUM_SLIDER_TWEAK(tr("tweak-text", "Turret arc:"), BeamWeaponSys, mounts, 0.0f, 360.0f, turret_arc);
-    ADD_VECTOR_NUM_SLIDER_TWEAK(tr("tweak-text", "Turret direction:"), BeamWeaponSys, mounts, 0.0f, 360.0f, turret_direction);
+    ADD_VECTOR_ROTATION_TWEAK(tr("tweak-text", "Turret direction:"), BeamWeaponSys, mounts, turret_direction);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Turret rotation rate:"), BeamWeaponSys, mounts, turret_rotation_rate);
 
     ADD_PAGE(tr("tweak-tab", "Missile system"), MissileTubes);
@@ -467,7 +568,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 
     ADD_PAGE(tr("tweak-tab", "Missile mounts"), MissileTubes);
     ADD_VECTOR(tr("tweak-vector", "Mounts"), MissileTubes, mounts);
-    ADD_VECTOR_NUM_SLIDER_TWEAK(tr("tweak-text", "Direction:"), MissileTubes, mounts, 0.0f, 360.0f, direction);
+    ADD_VECTOR_ROTATION_TWEAK(tr("tweak-text", "Direction:"), MissileTubes, mounts, direction);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Load time:"), MissileTubes, mounts, load_time);
     ADD_VECTOR_ENUM_TWEAK(tr("tweak-text", "Size:"), MissileTubes, mounts, size, MS_Small, MS_Large, getMissileSizeString);
     ADD_VECTOR_TOGGLE_MASK_TWEAK(tr("tweak-text", "Allow homing:"), MissileTubes, mounts, type_allowed_mask, 1 << MW_Homing);
