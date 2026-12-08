@@ -3,6 +3,7 @@
 #include "random.h"
 #include "miniGame.h"
 #include "hackingDialog.h"
+#include "gui/theme.h"
 #include "gui/gui2_togglebutton.h"
 #include "gui/gui2_label.h"
 #include "gui/gui2_progressbar.h"
@@ -13,6 +14,16 @@ MineSweeper::MineSweeper(GuiPanel* owner, GuiHackingDialog* parent, int difficul
 {
     field_size = difficulty * 2 + 6;
     bomb_count = difficulty * 2 + 6;
+
+    // Theme elements
+    string flag_texture = GuiTheme::getImage("minesweeper.flag");
+    glm::u8vec4 flag_color = GuiTheme::getColor("minesweeper.flag");
+    string uncleared_back = GuiTheme::getImage("minesweeper.uncleared.back");
+    glm::u8vec4 uncleared_back_color = GuiTheme::getColor("minesweeper.uncleared.back");
+    glm::u8vec4 uncleared_front_color = GuiTheme::getColor("minesweeper.uncleared.front");
+    string cleared_back = GuiTheme::getImage("minesweeper.cleared.back");
+    glm::u8vec4 cleared_back_color = GuiTheme::getColor("minesweeper.cleared.back");
+    glm::u8vec4 cleared_front_color = GuiTheme::getColor("minesweeper.cleared.front");
 
     // Create attempts remaining label
     attempts_label = new GuiLabel(owner, "MINESWEEPER_ATTEMPTS_COUNT", "", 25.0f);
@@ -29,7 +40,8 @@ MineSweeper::MineSweeper(GuiPanel* owner, GuiHackingDialog* parent, int difficul
         }
     );
     flag_mode_toggle
-        ->setIcon("waypoint.png", sp::Alignment::Center)
+        ->setIcon(flag_texture, sp::Alignment::Center)
+        ->setIconColor(flag_color)
         ->setPosition(185.0f, -25.0f, sp::Alignment::BottomLeft)
         ->setSize(50.0f, 50.0f);
 
@@ -38,7 +50,9 @@ MineSweeper::MineSweeper(GuiPanel* owner, GuiHackingDialog* parent, int difficul
         for(int y=0; y<field_size; y++)
         {
             FieldItem* item = new FieldItem(
-                owner, "", "",
+                owner, "", "", flag_texture, flag_color,
+                uncleared_back, uncleared_back_color, uncleared_front_color,
+                cleared_back, cleared_back_color, cleared_front_color,
                 [this, x, y](bool value)
                 {
                     if (flag_mode) onFieldRightClick(x, y);
@@ -74,10 +88,10 @@ void MineSweeper::disable()
         for(int y=0; y < field_size; y++)
         {
             FieldItem* item = getFieldItem(x, y);
+            item->setFlagged(false);
             item
                 ->setValue(false)
                 ->setText("")
-                ->setIcon("")
                 ->disable();
         }
     }
@@ -93,10 +107,10 @@ void MineSweeper::reset()
         for(int y=0; y < field_size; y++)
         {
             FieldItem* item = getFieldItem(x, y);
+            item->setFlagged(false);
             item
                 ->setValue(false)
                 ->setText("")
-                ->setIcon("")
                 ->enable();
             item->bomb = false;
         }
@@ -143,7 +157,7 @@ void MineSweeper::onFieldClick(int x, int y)
 {
     FieldItem* item = getFieldItem(x, y);
 
-    if (item->getValue() || item->getText() == "X" || item->getIcon() == "waypoint.png" || error_count > 1 || correct_count == (field_size * field_size - bomb_count))
+    if (item->getValue() || item->getText() == "X" || item->isFlagged() || error_count > 1 || correct_count == (field_size * field_size - bomb_count))
     {
         //Unpressing an already pressed button, or flagged tile, or game over.
         return;
@@ -212,8 +226,7 @@ void MineSweeper::onFieldRightClick(int x, int y)
     if (error_count > 1 || correct_count == (field_size * field_size - bomb_count)) return;
 
     // Toggle flag
-    if (item->getIcon() == "waypoint.png") item->setIcon("");
-    else item->setIcon("waypoint.png", sp::Alignment::Center);
+    item->setFlagged(!item->isFlagged());
 }
 
 void MineSweeper::updateAttemptsLabel()
@@ -230,9 +243,39 @@ MineSweeper::FieldItem* MineSweeper::getFieldItem(int x, int y)
     return dynamic_cast<MineSweeper::FieldItem*>(board[x * field_size + y]);
 }
 
-MineSweeper::FieldItem::FieldItem(GuiContainer* owner, string id, string text, func_t left_func, func_t right_func)
-: GuiToggleButton(owner, id, text, nullptr), bomb(false), left_click_func(left_func), right_click_func(right_func), last_button(sp::io::Pointer::Button::Unknown)
+MineSweeper::FieldItem::FieldItem(GuiContainer* owner, string id, string text, string flag_texture, glm::u8vec4 flag_color, string uncleared_back, glm::u8vec4 uncleared_back_color, glm::u8vec4 uncleared_front_color, string cleared_back, glm::u8vec4 cleared_back_color, glm::u8vec4 cleared_front_color, func_t left_func, func_t right_func)
+: GuiToggleButton(owner, id, text, nullptr), bomb(false), flag_texture(flag_texture), uncleared_back(uncleared_back), uncleared_back_color(uncleared_back_color), uncleared_front_color(uncleared_front_color), cleared_back(cleared_back), cleared_back_color(cleared_back_color), cleared_front_color(cleared_front_color), left_click_func(left_func), right_click_func(right_func), last_button(sp::io::Pointer::Button::Unknown)
 {
+    back_style = theme->getStyle("minesweeper.uncleared.back");
+    front_style = theme->getStyle("minesweeper.uncleared.front");
+    back_on_style = theme->getStyle("minesweeper.cleared.back");
+    front_on_style = theme->getStyle("minesweeper.cleared.front");
+    setIconColor(flag_color);
+}
+
+void MineSweeper::FieldItem::onDraw(sp::RenderTarget& renderer)
+{
+    const auto& back = value ? back_on_style->get(getState()) : back_style->get(getState());
+    const auto& front = value ? front_on_style->get(getState()) : front_style->get(getState());
+
+    if (getState() == GuiElement::State::Normal)
+        renderer.drawStretched(rect, value ? cleared_back : uncleared_back, value ? cleared_back_color : uncleared_back_color);
+    else
+        renderer.drawStretched(rect, back.texture, back.color);
+
+    if (icon_name != "")
+        renderer.drawRotatedSprite(icon_name, getCenterPoint(), rect.size.y * 0.8f, icon_rotation, icon_color_set ? icon_color : (front.icon_color_set ? front.icon_color : front.color));
+
+    glm::u8vec4 text_color = front.color;
+    if (getState() == GuiElement::State::Normal)
+        text_color = value ? cleared_front_color : uncleared_front_color;
+    renderer.drawText(rect, text, sp::Alignment::Center, text_size > 0 ? text_size : front.size, front.font, text_color);
+}
+
+void MineSweeper::FieldItem::setFlagged(bool flagged)
+{
+    this->flagged = flagged;
+    setIcon(flagged ? flag_texture : "", sp::Alignment::Center);
 }
 
 bool MineSweeper::FieldItem::onMouseDown(sp::io::Pointer::Button button, glm::vec2 position, sp::io::Pointer::ID id)
