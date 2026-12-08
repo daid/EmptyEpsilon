@@ -59,6 +59,39 @@
         }
     }
 
+    # Minesweeper, used by the hacking minigame.
+    [minesweeper] {
+        # Flag marker.
+        [minesweeper.flag] {
+            image: waypoint.png
+            color: #FFFFFF
+        }
+        # Unrevealed cell background.
+        # Defaults match GuiToggleButton in the off state.
+        [minesweeper.uncleared.back] {
+            image: gui/widget/ButtonBackground.png
+            image.hover: gui/widget/ButtonBackground.hover.png
+            image.disabled: gui/widget/ButtonBackground.disabled.png
+            color: #FFFFFF
+        }
+        # Unrevealed cell foreground, for the mine hit X indicator.
+        [minesweeper.uncleared.front] {
+            color: #FFFFFF
+        }
+        # Revealed cell background and number text color.
+        # Defaults match GuiToggleButton in the on state.
+        [minesweeper.cleared.back] {
+            image: gui/widget/ButtonBackground.active.png
+            image.hover: gui/widget/ButtonBackground.active.png
+            image.disabled: gui/widget/ButtonBackground.active.png
+            color: #FFFFFF
+        }
+        # Revealed cell text color, for nearby mine count.
+        [minesweeper.cleared.front] {
+            color: #120A00
+        }
+    }
+
     [radar] {
         font: gui/fonts/BigShouldersDisplay-ExtraBold.ttf
 
@@ -161,6 +194,9 @@
         }
         [button.front] {
             color.disabled: #FFFFFF4D
+            # Optional icon tint, independent of the text color. Defaults to color.
+            # Supports icon_color.hover, icon_color.focus, and icon_color.disabled.
+            # icon_color: #FFFFFF
 
             [button.selfdestruct.front] {
                 color: #FF0000
