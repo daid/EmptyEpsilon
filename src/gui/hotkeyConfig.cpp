@@ -10,6 +10,7 @@ Keys::CinematicKeys::CinematicKeys() :
     toggle_ui("CINEMATIC_TOGGLE_UI", "H"),
     toggle_callsigns("CINEMATIC_TOGGLE_CALLSIGNS", "G"),
     lock_camera("CINEMATIC_LOCK_CAMERA", "L"),
+    lock_camera_on_target("CINEMATIC_LOCK_CAMERA_ON_TARGET", "T"),
     cycle_camera("CINEMATIC_CYCLE_CAMERA", "C"),
     previous_player_ship("CINEMATIC_PREVIOUS_PLAYER_SHIP", "J"),
     next_player_ship("CINEMATIC_NEXT_PLAYER_SHIP", "K"),
@@ -31,6 +32,7 @@ void Keys::CinematicKeys::init()
     toggle_ui.setLabel(localized_category, tr("hotkey_Cinematic", "Toggle UI"));
     toggle_callsigns.setLabel(localized_category, tr("hotkey_Cinematic", "Toggle callsigns"));
     lock_camera.setLabel(localized_category, tr("hotkey_Cinematic", "Camera lock"));
+    lock_camera_on_target.setLabel(localized_category, tr("hotkey_Cinematic", "Camera lock on target"));
     cycle_camera.setLabel(localized_category, tr("hotkey_Cinematic", "Camera cycle"));
     previous_player_ship.setLabel(localized_category, tr("hotkey_Cinematic", "Cycle previous player ship"));
     next_player_ship.setLabel(localized_category, tr("hotkey_Cinematic", "Cycle next player ship"));

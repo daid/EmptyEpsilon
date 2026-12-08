@@ -115,6 +115,11 @@ void CinematicViewScreen::update(float delta)
         camera_lock_toggle->setValue(!camera_lock_toggle->getValue());
     }
 
+    if (keys.cinematic.lock_camera_on_target.getDown())
+    {
+        camera_lock_tot_toggle->setValue(!camera_lock_tot_toggle->getValue());
+    }
+
     if (keys.cinematic.cycle_camera.getDown())
     {
         camera_lock_cycle_toggle->setValue(!camera_lock_cycle_toggle->getValue());
