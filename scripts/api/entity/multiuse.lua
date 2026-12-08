@@ -34,9 +34,12 @@ function Entity:setDescription(description)
     return self
 end
 
---- Sets this entity's radius.
---- Default sizes vary by entity type. Asteroids default to random values between 110 and 130. Explosions default to 1.0.
---- If the entity has an AvoidObject component, this also sets that radius to 2x the given value.
+--- Sets this entity's radius. This includes the radius of its physics, mesh,
+--- avoidance, and explosion effects, but only if those components are present.
+--- Default sizes vary by entity type. Asteroids default to random values
+--- between 110 and 130. Explosions default to 1.0.
+--- If the entity has an AvoidObject component, this also sets that radius to
+--- 2x the given value.
 --- Examples: obj:setSize(150) -- sets the entity's size to 150
 ---           explosion:setSize(1000) -- sets the explosion radius to 1U
 function Entity:setSize(radius)
@@ -47,6 +50,28 @@ function Entity:setSize(radius)
     if comp.explosion_effect then comp.explosion_effect.size=radius end
     if comp.explode_on_touch then comp.explode_on_touch.blast_range=radius end
     return self
+end
+
+--- Sets this entity's avoidance radius from its center. AI ships use this
+--- radius for pathfinding around entities.
+--- Avoidance distance is a radius regardless of the entity's physics shape.
+--- Other functions, such as setSize() or type-specific sizing functions, might
+--- also set this radius.
+--- Example: obj:setAvoidanceRadius(500) -- AI ships will keep at least 0.5U distance
+function Entity:setAvoidanceRadius(radius)
+    if self.components.avoid_object then
+        self.components.avoid_object.range=radius
+    end
+    return self
+end
+
+--- Returns this entity's avoidance radius from its center.
+--- Example: obj:getAvoidanceRadius() -- returns 500 if the radius is 0.5U
+function Entity:getAvoidanceRadius()
+    if self.components.avoid_object then
+        return self.components.avoid_object.range
+    end
+    return 0
 end
 
 --- Returns this entity's radius.
