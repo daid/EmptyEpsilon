@@ -752,6 +752,20 @@ void GameMasterScreen::onMouseUp(glm::vec2 position)
 
     switch (click_and_drag_state)
     {
+    case ClickAndDragState::DragView:
+        {
+            for (auto entity : targets.getTargets())
+            {
+                // Set wormhole destination.
+                // TODO: Divorce teleportation from gravity as unrelated functions.
+                if (auto gravity = entity.getComponent<Gravity>())
+                {
+                    if (gravity->teleport)
+                        gravity->wormhole_target = position;
+                }
+            }
+        }
+        break;
     case ClickAndDragState::DragViewOrOrder:
         {
             // Right-click, with or without modifier
@@ -817,11 +831,6 @@ void GameMasterScreen::onMouseUp(glm::vec2 position)
                         else
                             ai->order_target_location = position;
                     }
-                }
-                if (auto gravity = entity.getComponent<Gravity>())
-                {
-                    if (gravity->wormhole_target.x || gravity->wormhole_target.y)
-                        gravity->wormhole_target = position;
                 }
             }
 

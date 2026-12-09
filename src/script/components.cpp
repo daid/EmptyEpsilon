@@ -719,6 +719,7 @@ void initComponentScriptBindings()
     BIND_MEMBER(Gravity, range);
     BIND_MEMBER(Gravity, force);
     BIND_MEMBER(Gravity, damage);
+    BIND_MEMBER(Gravity, teleport);
     BIND_MEMBER(Gravity, wormhole_target);
     BIND_MEMBER(Gravity, on_teleportation);
 

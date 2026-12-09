@@ -31,7 +31,7 @@ function WormHole()
     e.components = {
         transform = {},
         never_radar_blocked = {},
-        gravity = {range=radius, damage=false},
+        gravity = {range=radius, damage=false, teleport=true},
         avoid_object = {range=radius*1.2},
         radar_signature = {gravity=0.9},
         radar_trace = {icon="radar/wormHole.png", min_size=0, max_size=2048, radius=radius},
