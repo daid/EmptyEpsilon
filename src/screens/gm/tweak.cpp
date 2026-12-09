@@ -549,7 +549,10 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_PAGE(tr("tweak-tab", "Gravity"), Gravity);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Radius:"), Gravity, range);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Force:"), Gravity, force);
-    ADD_BOOL_TWEAK(tr("tweak-text", "Black hole damage:"), Gravity, damage);
+    ADD_BOOL_TWEAK(tr("tweak-text", "Black hole damage"), Gravity, damage);
+    ADD_BOOL_TWEAK(tr("tweak-text", "Wormhole teleportation"), Gravity, teleport);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Wormhole target X:"), Gravity, wormhole_target.x);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Wormhole target Y:"), Gravity, wormhole_target.y);
 
     for(GuiTweakPage* page : pages)
     {
