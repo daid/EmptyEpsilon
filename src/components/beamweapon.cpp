@@ -1,9 +1,27 @@
 #include "beamweapon.h"
 #include "tween.h"
-#ifdef _WIN32
-// Avoid missing M_PI errors by using our own
 #include "vectorUtils.h"
-#endif
+
+void BeamWeaponSys::MountPoint::setTurretDirection(float value)
+{
+    // A beam with no arc can't fire, so don't constrain its turret direction.
+    // This also allows bulk component assignment to set turret_direction
+    // before arc and direction are set.
+    if (arc <= 0.0f)
+    {
+        turret_direction = value;
+        return;
+    }
+
+    // The turret's center must stay within the beam's firing arc.
+    const float half_arc = arc * 0.5f;
+    const float diff = angleDifference(direction, value);
+
+    if (diff > half_arc) value = direction + half_arc;
+    else if (diff < -half_arc) value = direction - half_arc;
+
+    turret_direction = value;
+}
 
 float frequencyVsFrequencyDamageFactor(int beam_frequency, int shield_frequency)
 {

@@ -31,6 +31,10 @@ public:
         //Beam runtime state
         float cooldown = 0.0f;
         string texture = "texture/beam_orange.png";
+
+        // Keep the turret's center direction within the beam's firing arc.
+        float getTurretDirection() const { return turret_direction; }
+        void setTurretDirection(float value);
     };
 
     constexpr static int max_frequency = 20;
