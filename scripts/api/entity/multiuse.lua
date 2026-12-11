@@ -83,6 +83,28 @@ function Entity:setSize(radius)
     return self
 end
 
+--- Sets this entity's avoidance radius from its center. AI ships use this
+--- radius for pathfinding around entities.
+--- Avoidance distance is a radius regardless of the entity's physics shape.
+--- Other functions, such as setSize() or type-specific sizing functions, might
+--- also set this radius.
+--- Example: obj:setAvoidanceRadius(500) -- AI ships will keep at least 0.5U distance
+function Entity:setAvoidanceRadius(radius)
+    if self.components.avoid_object then
+        self.components.avoid_object.range=radius
+    end
+    return self
+end
+
+--- Returns this entity's avoidance radius from its center.
+--- Example: obj:getAvoidanceRadius() -- returns 500 if the radius is 0.5U
+function Entity:getAvoidanceRadius()
+    if self.components.avoid_object then
+        return self.components.avoid_object.range
+    end
+    return 0
+end
+
 --- Returns this entity's radius.
 --- If the entity has a Physics component, this returns that value.
 --- If not, this returns its MeshRender scale, which is a radius for meshes modeled at unit scale, or 100 by default.

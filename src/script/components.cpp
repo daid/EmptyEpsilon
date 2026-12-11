@@ -137,6 +137,18 @@
             t->A[n].MEMBER = sp::script::Convert<decltype(t->A[n].MEMBER)>::fromLua(L, -1); \
         } \
     };
+// Bind an array member using getter and setter functions for validation.
+// The getter must be const.
+#define BIND_ARRAY_MEMBER_GS(T, A, NAME, GET, SET) \
+    sp::script::ComponentHandler<T>::indexed_members[NAME] = { \
+        [](lua_State* L, const void* ptr, int n) { \
+            auto t = reinterpret_cast<const T*>(ptr); \
+            return sp::script::Convert<decltype(std::declval<T>().A[0].GET())>::toLua(L, t->A[n].GET()); \
+        }, [](lua_State* L, void* ptr, int n) { \
+            auto t = reinterpret_cast<T*>(ptr); \
+            t->A[n].SET(sp::script::Convert<decltype(std::declval<T>().A[0].GET())>::fromLua(L, -1)); \
+        } \
+    };
 #define BIND_ARRAY_DIRTY_FLAG(T, A, DIRTY) \
     sp::script::ComponentHandler<T>::array_count_func = [](const T& t) -> int { return t.A.size(); }; \
     sp::script::ComponentHandler<T>::array_resize_func = [](T& t, int new_size) { t.A.resize(new_size); t.DIRTY = true; };
@@ -511,7 +523,7 @@ void initComponentScriptBindings()
     BIND_ARRAY_MEMBER(BeamWeaponSys, mounts, direction);
     BIND_ARRAY_MEMBER(BeamWeaponSys, mounts, range);
     BIND_ARRAY_MEMBER(BeamWeaponSys, mounts, turret_arc);
-    BIND_ARRAY_MEMBER(BeamWeaponSys, mounts, turret_direction);
+    BIND_ARRAY_MEMBER_GS(BeamWeaponSys, mounts, "turret_direction", getTurretDirection, setTurretDirection);
     BIND_ARRAY_MEMBER(BeamWeaponSys, mounts, turret_rotation_rate);
     BIND_ARRAY_MEMBER(BeamWeaponSys, mounts, cycle_time);
     BIND_ARRAY_MEMBER(BeamWeaponSys, mounts, damage);
