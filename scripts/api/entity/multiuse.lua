@@ -34,24 +34,80 @@ function Entity:setDescription(description)
     return self
 end
 
---- Sets this entity's radius.
+--- Sets this entity's radius across multiple components.
 --- Default sizes vary by entity type. Asteroids default to random values between 110 and 130. Explosions default to 1.0.
---- If the entity has an AvoidObject component, this also sets that radius to 2x the given value.
+--- This also sets radius values on other components:
+--- - physics.size: Sets a circular collider to the given radius.
+--- - avoid_object.range: Sets the avoidance range to 1.2x the given radius.
+--- - mesh_render.scale: Attempts to convert the given radius to a mesh scale value that results in that world-space radius.
+--- - billboard_render.size, gravity.range, radar_trace.radius, explosion_effect.size, explode_on_touch.blast_range: Sets to the given radius.
+--- - planet_renderer: Equivalent to Entity:setPlanetRadius(radius)
+--- To change the radius of only a specific component, instead modify its component member directly.
 --- Examples: obj:setSize(150) -- sets the entity's size to 150
 ---           explosion:setSize(1000) -- sets the explosion radius to 1U
 function Entity:setSize(radius)
     local comp = self.components
-    if comp.physics then comp.physics.size=radius end
-    if comp.mesh_render then comp.mesh_render.scale=radius end
-    if comp.avoid_object then comp.avoid_object.range=radius*2 end
-    if comp.explosion_effect then comp.explosion_effect.size=radius end
-    if comp.explode_on_touch then comp.explode_on_touch.blast_range=radius end
+
+    -- Use Planet scale function
+    if comp.planet_render then
+        self:setPlanetRadius(radius)
+        return self
+    end
+
+    -- Scale MeshRender radius by the same factor as the collision radius.
+    local current_radius
+    if comp.physics then
+        if type(comp.physics.size) == "table" then
+            current_radius = math.max(comp.physics.size[1], comp.physics.size[2]) * 0.5
+        else
+            current_radius = comp.physics.size
+        end
+    end
+
+    if comp.mesh_render then
+        if current_radius and current_radius > 0 then
+            comp.mesh_render.scale = comp.mesh_render.scale * radius / current_radius
+        else
+            comp.mesh_render.scale = radius
+        end
+    end
+
+    if comp.billboard_render then comp.billboard_render.size = radius end
+    if comp.gravity then comp.gravity.range = radius end
+    if comp.radar_trace then comp.radar_trace.radius = radius end
+    if comp.physics then comp.physics.size = radius end
+    if comp.avoid_object then comp.avoid_object.range = radius * 1.2 end
+    if comp.explosion_effect then comp.explosion_effect.size = radius end
+    if comp.explode_on_touch then comp.explode_on_touch.blast_range = radius end
+
     return self
+end
+
+--- Sets this entity's avoidance radius from its center. AI ships use this
+--- radius for pathfinding around entities.
+--- Avoidance distance is a radius regardless of the entity's physics shape.
+--- Other functions, such as setSize() or type-specific sizing functions, might
+--- also set this radius.
+--- Example: obj:setAvoidanceRadius(500) -- AI ships will keep at least 0.5U distance
+function Entity:setAvoidanceRadius(radius)
+    if self.components.avoid_object then
+        self.components.avoid_object.range=radius
+    end
+    return self
+end
+
+--- Returns this entity's avoidance radius from its center.
+--- Example: obj:getAvoidanceRadius() -- returns 500 if the radius is 0.5U
+function Entity:getAvoidanceRadius()
+    if self.components.avoid_object then
+        return self.components.avoid_object.range
+    end
+    return 0
 end
 
 --- Returns this entity's radius.
 --- If the entity has a Physics component, this returns that value.
---- If not, this returns the radius of its 3D mesh, or 100 by default.
+--- If not, this returns its MeshRender scale, which is a radius for meshes modeled at unit scale, or 100 by default.
 --- Example: obj:getSize()
 function Entity:getSize()
     local comp = self.components

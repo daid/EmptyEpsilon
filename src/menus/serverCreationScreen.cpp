@@ -35,26 +35,26 @@ ServerSetupScreen::ServerSetupScreen()
     column->setAttribute("alignment", "topcenter");
 
     // Server configuration section.
-    (new GuiLabel(column, "CONFIG_LABEL", tr("Server configuration"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50.0f);
+    (new GuiLabel(column, "CONFIG_LABEL", tr("serverConfig", "Server configuration"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50.0f);
 
     // Server name row.
     GuiElement* row = new GuiElement(column, "");
     row->setSize(GuiElement::GuiSizeMax, 50)->setAttribute("layout", "horizontal");
-    (new GuiLabel(row, "NAME_LABEL", tr("Server name: "), 30))->setAlignment(sp::Alignment::CenterRight)->setSize(250, GuiElement::GuiSizeMax);
+    (new GuiLabel(row, "NAME_LABEL", tr("serverConfig", "Server name: "), 30))->setAlignment(sp::Alignment::CenterRight)->setSize(250, GuiElement::GuiSizeMax);
     server_name = new GuiTextEntry(row, "SERVER_NAME", "server");
     server_name->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
     // Server password row.
     row = new GuiElement(column, "");
     row->setSize(GuiElement::GuiSizeMax, 50)->setAttribute("layout", "horizontal");
-    (new GuiLabel(row, "PASSWORD_LABEL", tr("Server password: "), 30))->setAlignment(sp::Alignment::CenterRight)->setSize(250, GuiElement::GuiSizeMax);
+    (new GuiLabel(row, "PASSWORD_LABEL", tr("serverConfig", "Server password: "), 30))->setAlignment(sp::Alignment::CenterRight)->setSize(250, GuiElement::GuiSizeMax);
     server_password = new GuiTextEntry(row, "SERVER_PASSWORD", "");
     server_password->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
     // GM control code row.
     row = new GuiElement(column, "");
     row->setSize(GuiElement::GuiSizeMax, 50)->setAttribute("layout", "horizontal");
-    (new GuiLabel(row, "GM_CONTROL_CODE_LABEL", tr("GM control code: "), 30))->setAlignment(sp::Alignment::CenterRight)->setSize(250, GuiElement::GuiSizeMax);
+    (new GuiLabel(row, "GM_CONTROL_CODE_LABEL", tr("serverConfig", "GM control code: "), 30))->setAlignment(sp::Alignment::CenterRight)->setSize(250, GuiElement::GuiSizeMax);
     gm_password = new GuiTextEntry(row, "GM_CONTROL_CODE", "");
     gm_password->callback(
         [this](string text)
@@ -67,18 +67,18 @@ ServerSetupScreen::ServerSetupScreen()
     // LAN/Internet row.
     row = new GuiElement(column, "");
     row->setSize(GuiElement::GuiSizeMax, 50)->setAttribute("layout", "horizontal");
-    (new GuiLabel(row, "LAN_INTERNET_LABEL", tr("List on master server: "), 30))->setAlignment(sp::Alignment::CenterRight)->setSize(250, GuiElement::GuiSizeMax);
+    (new GuiLabel(row, "LAN_INTERNET_LABEL", tr("serverConfig", "List on master server: "), 30))->setAlignment(sp::Alignment::CenterRight)->setSize(250, GuiElement::GuiSizeMax);
     server_visibility = new GuiSelector(row, "LAN_INTERNET_SELECT", [](int index, string value) { });
-    server_visibility->setOptions({tr("No"), tr("Yes")})->setSelectionIndex(0)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+    server_visibility->setOptions({tr("serverConfig", "No"), tr("serverConfig", "Yes")})->setSelectionIndex(0)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
     row = new GuiElement(column, "");
     row->setSize(GuiElement::GuiSizeMax, 50)->setAttribute("layout", "horizontal");
-    (new GuiLabel(row, "SERVER_PORT", tr("Server port: "), 30))->setAlignment(sp::Alignment::CenterRight)->setSize(250, GuiElement::GuiSizeMax);
+    (new GuiLabel(row, "SERVER_PORT", tr("serverConfig", "Server port: "), 30))->setAlignment(sp::Alignment::CenterRight)->setSize(250, GuiElement::GuiSizeMax);
     server_port = new GuiTextEntry(row, "SERVER_PORT", string(defaultServerPort));
     server_port->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
     // Server info section.
-    (new GuiLabel(column, "INFO_LABEL", tr("Server info"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50);
+    (new GuiLabel(column, "INFO_LABEL", tr("serverConfig", "Server info"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50);
 
     // Reverse proxy server IP row.
     string reverse_proxy_value = PreferencesManager::get("serverproxy");
@@ -88,7 +88,7 @@ ServerSetupScreen::ServerSetupScreen()
         ->setVisible(reverse_proxy_value != "");
     // Serverproxy (reverse proxy) is directly configured in options or command
     // line
-    (new GuiLabel(server_proxy_panel, "PROXY_LABEL", tr("Server was configured to connect to reverse proxy:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
+    (new GuiLabel(server_proxy_panel, "PROXY_LABEL", tr("serverConfig", "Server was configured to connect to reverse proxy:"), 30))->setSize(GuiElement::GuiSizeMax, 50);
     string proxy_ips;
     string sep="";
     for (auto proxy_ip : reverse_proxy_value.split(":"))
@@ -101,7 +101,7 @@ ServerSetupScreen::ServerSetupScreen()
     // Server IP row.
     row = new GuiElement(column, "");
     row->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->setAttribute("layout", "horizontal");
-    (new GuiLabel(row, "SERVER_IP_LABEL", tr("Server IP: "), 30))->setAlignment(sp::Alignment::TopRight)->setSize(250, GuiElement::GuiSizeMax);
+    (new GuiLabel(row, "SERVER_IP_LABEL", tr("serverConfig", "Server IP: "), 30))->setAlignment(sp::Alignment::TopRight)->setSize(250, GuiElement::GuiSizeMax);
 
     auto server_ips = new GuiListbox(row, "SERVER_IPS", [](int index, string value){});
     server_ips->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
@@ -129,7 +129,7 @@ ServerSetupScreen::ServerSetupScreen()
     start_error->setAlignment(sp::Alignment::Center)->setPosition(0.0f, -50.0f, sp::Alignment::BottomCenter)->setSize(GuiElement::GuiSizeMax, 50.0f)->hide();
 
     // Start server button.
-    (new GuiButton(row, "START_SERVER", tr("Start server"), [this]() {
+    (new GuiButton(row, "START_SERVER", tr("serverConfig", "Start server"), [this]() {
         int port = server_port->getText().toInt();
         if (port < 1)
             port = defaultServerPort;
@@ -137,7 +137,7 @@ ServerSetupScreen::ServerSetupScreen()
         if (!game_server)
         {
             LOG(Error, "Failed to start server on port " + string(port));
-            start_error->setText(tr("Failed to start server on port {port}. Is it already in use?").format({{"port", string(port)}}))->show();
+            start_error->setText(tr("serverConfig", "Failed to start server on port {port}. Is it already in use?").format({{"port", string(port)}}))->show();
             return;
         }
         game_server->setServerName(server_name->getText());
@@ -172,7 +172,7 @@ ServerSetupMasterServerRegistrationScreen::ServerSetupMasterServerRegistrationSc
     }))->setPosition(-250, -50, sp::Alignment::BottomCenter)->setSize(300, 50);
 
     // Start server button.
-    continue_button = new GuiButton(this, "CONTINUE", tr("Continue"), [this]() {
+    continue_button = new GuiButton(this, "CONTINUE", tr("serverConfig", "Continue"), [this]() {
         new ServerScenarioSelectionScreen();
         destroy();
     });
@@ -184,23 +184,23 @@ void ServerSetupMasterServerRegistrationScreen::update(float delta)
     switch(game_server->getMasterServerState())
     {
     case GameServer::MasterServerState::Disabled:
-        info_label->setText("Not connecting to masterserver?");
+        info_label->setText(tr("serverConfig", "Not connecting to masterserver?"));
         continue_button->enable();
         break;
     case GameServer::MasterServerState::Registering:
-        info_label->setText("Connecting to master server");
+        info_label->setText(tr("serverConfig", "Connecting to master server"));
         continue_button->disable();
         break;
     case GameServer::MasterServerState::Success:
-        info_label->setText("Master server connection successful");
+        info_label->setText(tr("serverConfig", "Master server connection successful"));
         continue_button->enable();
         break;
     case GameServer::MasterServerState::FailedToReachMasterServer:
-        info_label->setText("Failed to reach the master server.");
+        info_label->setText(tr("serverConfig", "Failed to reach the master server."));
         continue_button->disable();
         break;
     case GameServer::MasterServerState::FailedPortForwarding:
-        info_label->setText("Port forwarding check failed.");
+        info_label->setText(tr("serverConfig", "Port forwarding check failed."));
         continue_button->disable();
         break;
     }
@@ -234,14 +234,14 @@ ServerScenarioSelectionScreen::ServerScenarioSelectionScreen()
          ->setAttribute("layout", "vertical");
 
     // Scenario categories.
-    (new GuiLabel(left, "CATEGORY_LABEL", tr("Category"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50);
+    (new GuiLabel(left, "CATEGORY_LABEL", tr("scenarioScreen", "Category"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50);
     category_list = new GuiListbox(left, "SCENARIO_CATEGORY", [this](int index, string value) {
         loadScenarioList(value);
     });
     category_list->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
     // Scenario list.
-    (new GuiLabel(middle, "LIST_LABEL", tr("Scenario"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50);
+    (new GuiLabel(middle, "LIST_LABEL", tr("scenarioScreen", "Scenario"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50);
     scenario_list = new GuiListbox(middle, "SCENARIO_LIST", [this](int index, string value)
     {
         ScenarioInfo info(value);
@@ -251,8 +251,8 @@ ServerScenarioSelectionScreen::ServerScenarioSelectionScreen()
     scenario_list->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
     // Scenario description.
-    (new GuiLabel(right, "DESCRIPTION_LABEL", tr("Description"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50);
-    description_text = new GuiScrollFormattedText(right, "SCENARIO_DESCRIPTION", tr("Select a scenario..."));
+    (new GuiLabel(right, "DESCRIPTION_LABEL", tr("scenarioScreen", "Description"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50);
+    description_text = new GuiScrollFormattedText(right, "SCENARIO_DESCRIPTION", tr("scenarioScreen", "Select a scenario..."));
     description_text->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
     for(const auto& category : ScenarioInfo::getCategories())
@@ -272,7 +272,7 @@ ServerScenarioSelectionScreen::ServerScenarioSelectionScreen()
        ->setSize(300.0f, GuiElement::GuiSizeMax);
 
     // Start server button.
-    start_button = new GuiButton(row, "START_SCENARIO", tr("Start scenario"), [this]() {
+    start_button = new GuiButton(row, "START_SCENARIO", tr("scenarioScreen", "Start scenario"), [this]() {
         if (scenario_list->getSelectionIndex() == -1)
             return;
         auto filename = scenario_list->getEntryValue(scenario_list->getSelectionIndex());
@@ -332,7 +332,7 @@ void ServerScenarioSelectionScreen::loadScenarioList(const string& category)
     for(const auto& info : ScenarioInfo::getScenarios(category))
         scenario_list->addEntry(info.name, info.filename);
     start_button->disable();
-    description_text->setText(tr("Select a scenario..."));
+    description_text->setText(tr("scenarioScreen", "Select a scenario..."));
 }
 
 ServerScenarioOptionsScreen::ServerScenarioOptionsScreen(string filename)
@@ -436,7 +436,7 @@ ServerScenarioOptionsScreen::ServerScenarioOptionsScreen(string filename)
        ->setSize(300.0f, GuiElement::GuiSizeMax);
 
     // Start server button.
-    start_button = new GuiButton(row, "START_SCENARIO", tr("Start scenario"), [this, info, filename]() {
+    start_button = new GuiButton(row, "START_SCENARIO", tr("scenarioScreen", "Start scenario"), [this, info, filename]() {
         // Start the selected scenario.
         gameGlobalInfo->scenario = info.name;
         gameGlobalInfo->startScenario(filename, this->scenario_settings);

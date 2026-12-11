@@ -292,9 +292,9 @@ variation:setJumpDrive(true)
 
 local var2 = variation:copy("Stalker R5"):setLocaleName(_("ship", "Stalker R5"))
 var2:setDescription(_([[The stalker R5 predates the Stalker R7. Like the R7, the R5 is designed to swoop into battle, deal damage quickly and retreat. Compared to the R7, the R5 has weaker shields and hull, but a faster turn speed]]))
-variation:setHull(45)
-variation:setShields(50,50)
-variation:setSpeed(70, 15, 12)
+var2:setHull(45)
+var2:setShields(50,50)
+var2:setSpeed(70, 15, 12)
 
 template = ShipTemplate():setName("Ranus U"):setLocaleName(_("ship", "Ranus U")):setClass(_("class", "Frigate"), _("subclass", "Cruiser: Sniper")):setModel("MissileCorvetteGreen")
 template:setRadarTrace("cruiser.png")

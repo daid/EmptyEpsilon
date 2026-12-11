@@ -121,17 +121,23 @@ void MissileSystem::update(float delta)
 void MissileSystem::collision(sp::ecs::Entity a, sp::ecs::Entity b, float force)
 {
     if (!game_server) return;
+
+    // Missiles should detonate on anything solid they hit, including planets.
+    // Planets have no Hull and can't take damage, but the missile should still
+    // collide with them instead of passing through.
+    auto is_collidable = [](sp::ecs::Entity e) {
+        return e.hasComponent<Hull>() || e.hasComponent<PlanetRender>();
+    };
+
     auto deot = a.getComponent<DelayedExplodeOnTouch>();
     if (deot && deot->trigger_holdoff_delay <= 0.0f) {
-        auto hull = b.getComponent<Hull>();
-        if (!hull) return;
+        if (!is_collidable(b)) return;
         deot->triggered = true;
     }
     auto eot = a.getComponent<ExplodeOnTouch>();
     if (!eot) return;
     if (eot->owner == b) return;
-    auto hull = b.getComponent<Hull>();
-    if (!hull) return;
+    if (!is_collidable(b)) return;
 
     explode(a, b, *eot);
 }

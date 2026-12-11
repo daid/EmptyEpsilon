@@ -10,6 +10,7 @@ Keys::CinematicKeys::CinematicKeys() :
     toggle_ui("CINEMATIC_TOGGLE_UI", "H"),
     toggle_callsigns("CINEMATIC_TOGGLE_CALLSIGNS", "G"),
     lock_camera("CINEMATIC_LOCK_CAMERA", "L"),
+    lock_camera_on_target("CINEMATIC_LOCK_CAMERA_ON_TARGET", "T"),
     cycle_camera("CINEMATIC_CYCLE_CAMERA", "C"),
     previous_player_ship("CINEMATIC_PREVIOUS_PLAYER_SHIP", "J"),
     next_player_ship("CINEMATIC_NEXT_PLAYER_SHIP", "K"),
@@ -31,6 +32,7 @@ void Keys::CinematicKeys::init()
     toggle_ui.setLabel(localized_category, tr("hotkey_Cinematic", "Toggle UI"));
     toggle_callsigns.setLabel(localized_category, tr("hotkey_Cinematic", "Toggle callsigns"));
     lock_camera.setLabel(localized_category, tr("hotkey_Cinematic", "Camera lock"));
+    lock_camera_on_target.setLabel(localized_category, tr("hotkey_Cinematic", "Camera lock on target"));
     cycle_camera.setLabel(localized_category, tr("hotkey_Cinematic", "Camera cycle"));
     previous_player_ship.setLabel(localized_category, tr("hotkey_Cinematic", "Cycle previous player ship"));
     next_player_ship.setLabel(localized_category, tr("hotkey_Cinematic", "Cycle next player ship"));
@@ -256,6 +258,13 @@ Keys::Keys() :
     science_prev_target("SCIENCE_TARGET_PREV"),
     science_enemy_next_target("SCIENCE_TARGET_NEXT_ENEMY"),
     science_enemy_prev_target("SCIENCE_TARGET_PREV_ENEMY"),
+    science_open_radar("SCIENCE_OPEN_RADAR"),
+    science_open_database("SCIENCE_OPEN_DATABASE"),
+    science_open_database_target("SCIENCE_OPEN_DATABASE_TARGET"),
+    science_sidebar_prev("SCIENCE_SIDEBAR_PREV"),
+    science_sidebar_next("SCIENCE_SIDEBAR_NEXT"),
+    science_sidebar_pager_prev("SCIENCE_SIDEBAR_PAGER_PREV"),
+    science_sidebar_pager_next("SCIENCE_SIDEBAR_PAGER_NEXT"),
     science_scan_param_increase{{
         {"SCIENCE_SCAN_PARAM_INCREASE_1"},
         {"SCIENCE_SCAN_PARAM_INCREASE_2"},
@@ -274,13 +283,6 @@ Keys::Keys() :
         {"SCIENCE_SCAN_PARAM_SET_3"},
         {"SCIENCE_SCAN_PARAM_SET_4"},
     }},
-    science_open_radar("SCIENCE_OPEN_RADAR"),
-    science_open_database("SCIENCE_OPEN_DATABASE"),
-    science_open_database_target("SCIENCE_OPEN_DATABASE_TARGET"),
-    science_sidebar_prev("SCIENCE_SIDEBAR_PREV"),
-    science_sidebar_next("SCIENCE_SIDEBAR_NEXT"),
-    science_sidebar_pager_prev("SCIENCE_SIDEBAR_PAGER_PREV"),
-    science_sidebar_pager_next("SCIENCE_SIDEBAR_PAGER_NEXT"),
 
     // Engineering crew screen
     engineering_select_system{
