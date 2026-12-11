@@ -80,6 +80,7 @@ GuiHackingDialog::GuiHackingDialog(GuiContainer* owner, string id)
 
     target_help = new GuiScrollText(target_selection_box, "MINIGAME_HELP", tr("Select a system in the targeted ship to begin a remote intrusion attempt, or hack. If successful, you reduce that system's effectiveness for a short period of time. Continue hacking systems on hostile targets to give your crew and allies a tactical advantage against it."));
     target_help
+        ->setTextSize(24.0f)
         ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)
         ->hide();
 

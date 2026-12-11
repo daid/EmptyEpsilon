@@ -12,6 +12,8 @@ public:
     public:
         string texture;
         glm::u8vec4 color;
+        glm::u8vec4 icon_color;
+        bool icon_color_set = false;
         float size; // General size parameter, depends on the widget type what it means.
         sp::Font* font;
         float font_offset = 0.0f;
@@ -32,6 +34,7 @@ public:
     Each element describes the following properties:
     - texture
     - color
+    - icon_color (optional icon tint; defaults to color)
     - font
     - offset
     - size
@@ -60,6 +63,8 @@ public:
     static string getImage(const string& element, GuiElement::State state = GuiElement::State::Normal);
     // Returns the element's theme color, with optionally defined state.
     static glm::u8vec4 getColor(const string& element, GuiElement::State state = GuiElement::State::Normal);
+    // Returns the element's theme icon color, with optionally defined state.
+    static glm::u8vec4 getIconColor(const string& element, GuiElement::State state = GuiElement::State::Normal);
     // Returns the element's theme font, with optionally defined state.
     static sp::Font* getFont(const string& element, GuiElement::State state = GuiElement::State::Normal);
     // Returns the element's theme size, with optionally defined state.
