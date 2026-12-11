@@ -46,7 +46,7 @@ public:
 
         auto entry_box = new GuiPanel(this, "PASSWORD_ENTRY_BOX");
         entry_box->setPosition(0, 350, sp::Alignment::TopCenter)->setSize(600, 200);
-        label = new GuiLabel(entry_box, "PASSWORD_LABEL", tr("Enter this ship's control code:"), 30);
+        label = new GuiLabel(entry_box, "PASSWORD_LABEL", tr("passwordScreen", "Enter this ship's control code:"), 30);
         label->setPosition(0, 40, sp::Alignment::TopCenter);
         entry = new GuiTextEntry(entry_box, "PASSWORD_ENTRY", "");
         entry->setPosition(20, 0, sp::Alignment::CenterLeft)->setSize(400, 50);
@@ -71,14 +71,14 @@ public:
         });
         cancel->setPosition(0, -20, sp::Alignment::BottomCenter)->setSize(300, 50);
 
-        entry_ok = new GuiButton(entry_box, "PASSWORD_ENTRY_OK", tr("Ok"), [this]()
+        entry_ok = new GuiButton(entry_box, "PASSWORD_ENTRY_OK", tr("passwordScreen", "Ok"), [this]()
         {
             checkPassword();
         });
         entry_ok->setPosition(420, 0, sp::Alignment::CenterLeft)->setSize(160, 50);
 
         // Control code confirmation button
-        confirmation = new GuiButton(entry_box, "PASSWORD_CONFIRMATION_BUTTON", tr("OK"), [this]() {
+        confirmation = new GuiButton(entry_box, "PASSWORD_CONFIRMATION_BUTTON", tr("passwordScreen", "Ok"), [this]() {
             // Hide the dialog.
             hide();
             on_ready();
@@ -110,7 +110,7 @@ private:
         if (this->on_password_check(password))
         {
             // Notify the player.
-            label->setText(tr("Control code accepted.\nGranting access."));
+            label->setText(tr("passwordScreen", "Control code accepted.\nGranting access."));
             // Reset and hide the password field.
             entry->setText("");
             entry->hide();
@@ -119,7 +119,7 @@ private:
             // Show a confirmation button.
             confirmation->show();
         } else {
-            label->setText(tr("Incorrect control code. Re-enter code:"));
+            label->setText(tr("passwordScreen", "Incorrect control code. Re-enter code:"));
             entry->setText("");
         }
     }
@@ -182,7 +182,7 @@ ShipSelectionScreen::ShipSelectionScreen()
                 {
                     LOG(Info, "Player selected game master mode, which has a control code.");
                     focus(password_dialog->entry);
-                    password_dialog->open(tr("Enter the GM control code:"), "",
+                    password_dialog->open(tr("passwordScreen", "Enter the GM control code:"), "",
                         [](string code)
                         {
                             return code == gameGlobalInfo->gm_control_code;
@@ -221,7 +221,7 @@ ShipSelectionScreen::ShipSelectionScreen()
             {
                 LOG(Info, "Player selected spectate mode, which has a control code.");
                 focus(password_dialog->entry);
-                password_dialog->open(tr("Enter the GM control code:"), "",
+                password_dialog->open(tr("passwordScreen", "Enter the GM control code:"), "",
                     [](string code)
                     {
                         return code == gameGlobalInfo->gm_control_code;
@@ -259,7 +259,7 @@ ShipSelectionScreen::ShipSelectionScreen()
             {
                 LOG(Info, "Player selected cinematic view mode, which has a control code.");
                 focus(password_dialog->entry);
-                password_dialog->open(tr("Enter the GM control code:"), "",
+                password_dialog->open(tr("passwordScreen", "Enter the GM control code:"), "",
                     [](string code)
                     {
                         return code == gameGlobalInfo->gm_control_code;
@@ -297,7 +297,7 @@ ShipSelectionScreen::ShipSelectionScreen()
             {
                 LOG(Info, "Player selected top-down 3D view mode, which has a control code.");
                 focus(password_dialog->entry);
-                password_dialog->open(tr("Enter the GM control code:"), "",
+                password_dialog->open(tr("passwordScreen", "Enter the GM control code:"), "",
                     [](string code)
                     {
                         return code == gameGlobalInfo->gm_control_code;
@@ -677,7 +677,7 @@ void ShipSelectionScreen::joinPlayerShip(string entity_string)
             right_container->hide();
             // Show the control code entry dialog.
             focus(password_dialog->entry);
-            password_dialog->open(tr("Enter this ship's control code:"), my_player_info->last_ship_password, [ship, pc](string code) {
+            password_dialog->open(tr("passwordScreen", "Enter this ship's control code:"), my_player_info->last_ship_password, [ship, pc](string code) {
                 return ship && pc->control_code == code;
             }, [this, ship, pc](){
                 my_player_info->commandSetShip(ship);
