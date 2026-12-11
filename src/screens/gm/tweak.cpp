@@ -39,6 +39,7 @@
 #include "gui/gui2_label.h"
 #include "gui/gui2_textentry.h"
 #include "gui/gui2_selector.h"
+#include "gui/gui2_scrollbar.h"
 #include "gui/gui2_slider.h"
 #include "gui/gui2_togglebutton.h"
 
@@ -117,6 +118,75 @@ public:
     std::function<int()> update_func;
 };
 
+// Scrollable container for tweak rows.
+class GuiTweakScrollArea : public GuiElement
+{
+public:
+    GuiTweakScrollArea(GuiContainer* owner, string id)
+    : GuiElement(owner, id)
+    {
+        scrollbar = new GuiScrollbar(this, id + "_SCROLL", 0, 0, 0, [](int value) {});
+        scrollbar
+            ->setClickChange(30)
+            ->setPosition(0.0f, 0.0f, sp::Alignment::TopRight)
+            ->setSize(30.0f, GuiElement::GuiSizeMax)
+            ->hide();
+    }
+
+    virtual void onUpdate() override
+    {
+        float total_height = 0.0f;
+        for (GuiElement* child : children)
+        {
+            if (child == scrollbar || child->isDestroyed())
+                continue;
+            total_height += child->layout.size.y + child->layout.margin.top + child->layout.margin.bottom;
+        }
+
+        int content_height = static_cast<int>(std::ceil(total_height));
+        int viewport_height = static_cast<int>(rect.size.y);
+        // Do not decide scrollbar visibility before the first layout pass has
+        // given this container its real viewport size.
+        bool needs_scrolling = rect.size.y > 1.0f && content_height > viewport_height;
+
+        scrollbar
+            ->setRange(0, content_height)
+            ->setValueSize(std::max(1, viewport_height))
+            ->setVisible(needs_scrolling);
+        if (!needs_scrolling)
+            scrollbar->setValue(0);
+
+        int scroll = scrollbar->getValue();
+        float scrollbar_width = needs_scrolling ? scrollbar->getSize().x : 0.0f;
+        float y = 0.0f;
+        for (GuiElement* child : children)
+        {
+            if (child == scrollbar || child->isDestroyed())
+                continue;
+
+            float height = child->layout.size.y + child->layout.margin.top + child->layout.margin.bottom;
+            child->layout.margin.right = scrollbar_width;
+
+            bool visible = !needs_scrolling || (y >= scroll && y + height <= scroll + viewport_height);
+            child->setVisible(visible);
+            if (visible)
+                child->layout.position.y = y - scroll;
+
+            y += height;
+        }
+    }
+
+    virtual bool onMouseWheelScroll(glm::vec2 position, float value) override
+    {
+        if (!scrollbar->isVisible())
+            return false;
+        scrollbar->setValue(scrollbar->getValue() - static_cast<int>(value * 60.0f));
+        return true;
+    }
+
+private:
+    GuiScrollbar* scrollbar;
+};
 
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
@@ -601,9 +671,11 @@ GuiTweakPage::GuiTweakPage(GuiContainer* owner)
     });
     add_remove_button->setSize(300, 50)->setAttribute("alignment", "topcenter");
 
-    tweaks = new GuiElement(this, "TWEAKS");
-    tweaks->setPosition(0, 75, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
-    tweaks->setMargins(30, 0);
+    tweaks = new GuiTweakScrollArea(this, "TWEAKS");
+    tweaks
+        ->setPosition(0.0f, 75.0f, sp::Alignment::TopLeft)
+        ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+    tweaks->setMargins(20.0f, 0.0f, 0.0f, 0.0f);
 }
 
 void GuiTweakPage::open(sp::ecs::Entity e)
