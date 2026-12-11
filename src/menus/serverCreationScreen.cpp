@@ -56,6 +56,12 @@ ServerSetupScreen::ServerSetupScreen()
     row->setSize(GuiElement::GuiSizeMax, 50)->setAttribute("layout", "horizontal");
     (new GuiLabel(row, "GM_CONTROL_CODE_LABEL", tr("serverConfig", "GM control code: "), 30))->setAlignment(sp::Alignment::CenterRight)->setSize(250, GuiElement::GuiSizeMax);
     gm_password = new GuiTextEntry(row, "GM_CONTROL_CODE", "");
+    gm_password->callback(
+        [this](string text)
+        {
+            gm_password->setText(text.upper());
+        }
+    );
     gm_password->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
     // LAN/Internet row.

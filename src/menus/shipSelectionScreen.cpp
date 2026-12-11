@@ -185,7 +185,7 @@ ShipSelectionScreen::ShipSelectionScreen()
                     password_dialog->open(tr("passwordScreen", "Enter the GM control code:"), "",
                         [](string code)
                         {
-                            return code == gameGlobalInfo->gm_control_code;
+                            return code == gameGlobalInfo->gm_control_code.upper();
                         },
                         [this]()
                         {
@@ -224,7 +224,7 @@ ShipSelectionScreen::ShipSelectionScreen()
                 password_dialog->open(tr("passwordScreen", "Enter the GM control code:"), "",
                     [](string code)
                     {
-                        return code == gameGlobalInfo->gm_control_code;
+                        return code == gameGlobalInfo->gm_control_code.upper();
                     },
                     [this]()
                     {
@@ -262,7 +262,7 @@ ShipSelectionScreen::ShipSelectionScreen()
                 password_dialog->open(tr("passwordScreen", "Enter the GM control code:"), "",
                     [](string code)
                     {
-                        return code == gameGlobalInfo->gm_control_code;
+                        return code == gameGlobalInfo->gm_control_code.upper();
                     },
                     [this]()
                     {
@@ -300,7 +300,7 @@ ShipSelectionScreen::ShipSelectionScreen()
                 password_dialog->open(tr("passwordScreen", "Enter the GM control code:"), "",
                     [](string code)
                     {
-                        return code == gameGlobalInfo->gm_control_code;
+                        return code == gameGlobalInfo->gm_control_code.upper();
                     },
                     [this]()
                     {
@@ -678,11 +678,11 @@ void ShipSelectionScreen::joinPlayerShip(string entity_string)
             // Show the control code entry dialog.
             focus(password_dialog->entry);
             password_dialog->open(tr("passwordScreen", "Enter this ship's control code:"), my_player_info->last_ship_password, [ship, pc](string code) {
-                return ship && pc->control_code == code;
+                return ship && pc->control_code.upper() == code.upper();
             }, [this, ship, pc](){
                 my_player_info->commandSetShip(ship);
                 crew_position_selection_overlay->show();
-                my_player_info->last_ship_password = pc->control_code;
+                my_player_info->last_ship_password = pc->control_code.upper();
                 left_container->show();
                 right_container->show();
             }, [this](){

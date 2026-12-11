@@ -210,6 +210,15 @@ private:
         ui->update_func = [this]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return ""; }; \
         ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text; }); \
     } while(0)
+#define ADD_UPPER_TEXT_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        auto ui = new GuiTextTweak(row); \
+        ui->update_func = [this]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return ""; }; \
+        ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text.upper(); }); \
+    } while(0)
 #define ADD_MULTILINE_TEXT_TWEAK(LABEL, COMPONENT, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 120)->setAttribute("layout", "horizontal"); \
@@ -596,7 +605,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     // ADD_PAGE(tr("tweak-tab", "AI ship"), AIController);
 
     ADD_PAGE(tr("tweak-tab", "Player ship"), PlayerControl);
-    ADD_TEXT_TWEAK(tr("tweak-text", "Control code:"), PlayerControl, control_code);
+    ADD_UPPER_TEXT_TWEAK(tr("tweak-text", "Control code:"), PlayerControl, control_code);
 
     ADD_PAGE(tr("tweak-tab", "Reactor"), Reactor);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy:"), Reactor, energy);
