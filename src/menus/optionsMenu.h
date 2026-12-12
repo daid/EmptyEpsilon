@@ -36,6 +36,7 @@ private:
     GuiLabel* sound_volume_overlay_label;
     GuiLabel* music_volume_overlay_label;
 
+    GuiToggleButton* fullscreen_toggle;
     GuiBasicSlider* graphics_fov_slider{};
     GuiLabel* graphics_fov_overlay_label{};
 
