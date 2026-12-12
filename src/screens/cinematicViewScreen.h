@@ -21,6 +21,9 @@ private:
     GuiToggleButton* camera_lock_toggle;
     GuiToggleButton* camera_lock_tot_toggle;
     GuiToggleButton* camera_lock_cycle_toggle;
+#ifdef DEBUG
+    GuiSelector* debug_base_selector;
+#endif
     GuiHelpOverlay* keyboard_help;
     float min_camera_distance;
     float max_camera_distance;
@@ -54,6 +57,10 @@ private:
 
 public:
     explicit CinematicViewScreen(RenderLayer* render_layer);
+
+#ifdef DEBUG
+    ~CinematicViewScreen() override;
+#endif
 
     virtual void update(float delta) override;
 };

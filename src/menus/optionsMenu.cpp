@@ -7,6 +7,8 @@
 #include "soundManager.h"
 #include "windowManager.h"
 #include "scenarioInfo.h"
+#include "init/textureFiltering.h"
+#include "graphics/opengl.h"
 
 #include "gui/theme.h"
 #include "gui/gui2_overlay.h"
@@ -364,6 +366,36 @@ void OptionsMenu::setupGraphicsOptions()
 
     (new GuiLabel(graphics_page, "THEME_APPLICATION_LABEL", tr("Restart EmptyEpsilon to apply FSAA change"), 20.0f))
         ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+    // Texture filtering selector, offering only the anisotropic levels the
+    // driver supports.
+    std::vector<string> filtering_labels;
+    std::vector<string> filtering_values;
+    for (const auto& mode : textureFilteringModes())
+    {
+        if (mode.anisotropy > sp::gl::maxTextureAnisotropy)
+            break;
+        filtering_labels.push_back(tr("Textures: {filtering}").format({{"filtering", textureFilteringModeLabel(mode)}}));
+        filtering_values.push_back(mode.key);
+    }
+    // A saved level above the driver maximum is clamped at load, which is the
+    // last offered level.
+    const auto filtering_index = std::min(savedTextureFilteringIndex(), filtering_values.size() - 1);
+    (new GuiSelector(graphics_page, "TEXTURE_FILTERING", [](int index, string value) {
+        PreferencesManager::set("texture_filtering", value);
+    }))
+        ->setOptions(filtering_labels, filtering_values)
+        ->setSelectionIndex(static_cast<int>(filtering_index))
+        ->setSize(GuiElement::GuiSizeMax, 50.0f);
+
+    (new GuiLabel(graphics_page, "TEXTURE_FILTERING_APPLICATION_LABEL", tr("Restart EmptyEpsilon to apply texture filtering change"), 20.0f))
+        ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+    // A saved mode above the driver maximum is applied at the highest
+    // supported level; say so instead of silently downgrading.
+    if (textureFilteringReduced())
+        (new GuiLabel(graphics_page, "TEXTURE_FILTERING_REDUCED_LABEL", tr("Texture filtering reduced to {filtering} by your graphics driver").format({{"filtering", textureFilteringModeLabel(textureFilteringAppliedMode())}}), 20.0f))
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
 
     // FoV slider.
     auto initial_fov = PreferencesManager::get("main_screen_camera_fov", "60").toFloat();

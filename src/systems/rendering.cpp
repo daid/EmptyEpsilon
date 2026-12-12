@@ -1,6 +1,9 @@
 #include "systems/rendering.h"
 #include "components/rendering.h"
 #include "textureManager.h"
+#ifdef DEBUG
+#include "debugTextures.h"
+#endif
 #include "vectorUtils.h"
 #include "shaderRegistry.h"
 #include <graphics/opengl.h>
@@ -82,8 +85,14 @@ ShaderRegistry::ScopedShader lookUpShader(MeshRenderComponent& mrc)
 
 void activateAndBindMeshTextures(MeshRenderComponent& mrc)
 {
+#ifdef DEBUG
+    // The cinematic view's debug override replaces the model's own base map.
+    if (auto base = mrc.getTexture())
+        debugBaseTexture(base)->bind();
+#else
     if (mrc.getTexture())
         mrc.getTexture()->bind();
+#endif
 
     if (mrc.getSpecularTexture())
     {
