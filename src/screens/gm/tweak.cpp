@@ -424,6 +424,46 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
         {world_group, {}}
     };
 
+    search_filter = new GuiTextEntry(component_column, "COMPONENT_SEARCH", "");
+    search_filter
+        ->callback(
+            [this](string value)
+            {
+                if (value.empty())
+                    showGroups();
+                else
+                    showSearchResults(value);
+            }
+        )
+        ->setTextSize(20.0f)
+        ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+    show_existing_toggle = new GuiButton(component_column, "SHOW_ASSIGNED_TOGGLE", tr("tweak-text", "Show only assigned components"),
+        [this]()
+        {
+            show_only_existing = !show_only_existing;
+            show_existing_toggle
+                ->setStyle(show_only_existing ? "button.toggle.on" : "button.toggle.off");
+
+            switch (nav_mode)
+            {
+            case NavMode::Search:
+                showSearchResults(search_filter->getText());
+                break;
+            case NavMode::GroupComponents:
+                showGroupComponents(current_group_index);
+                break;
+            case NavMode::Groups:
+                showGroups();
+                break;
+            }
+        }
+    );
+    show_existing_toggle
+        ->setTextSize(20.0f)
+        ->setStyle("button.toggle.off")
+        ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
     const string component_groups_text = tr("tweak-text", "Component groups");
     component_label = new GuiLabel(component_column, "", component_groups_text, 30.0f);
     component_label
@@ -431,21 +471,29 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
         ->setSize(GuiElement::GuiSizeMax, 50.0f);
 
     component_list = new GuiListbox(component_column, "",
-        [this, component_groups_text](int index, string value)
+        [this](int index, string value)
         {
-            // Navigation is by group, then by group members.
-            if (nav_mode == NavMode::Groups)
+            // Navigation is by group, then by group members, or directly
+            // to a page from the search results.
+            if (nav_mode == NavMode::Search)
+            {
+                if (index >= 0 && index < static_cast<int>(search_result_indices.size()))
+                {
+                    const int page_index = search_result_indices[index];
+                    for (GuiTweakPage* page : pages) page->hide();
+                    pages[page_index]->show();
+                }
+            }
+            else if (nav_mode == NavMode::Groups)
             {
                 if (index >= 0 && index < static_cast<int>(filtered_group_indices.size()))
                 {
                     showGroupComponents(filtered_group_indices[index]);
-                    component_label->setText(component_groups[filtered_group_indices[index]].name);
                 }
             }
             else if (index == 0)
             {
                 showGroups();
-                component_label->setText(component_groups_text);
             }
             else if (index >= 1 && index - 1 < static_cast<int>(filtered_indices.size()))
             {
@@ -803,6 +851,10 @@ void GuiEntityTweak::open(sp::ecs::Entity e)
 
     for (auto page : pages) page->open(e);
 
+    // Reset the text filter on every open. The enabled-components toggle
+    // intentionally keeps its last state.
+    search_filter->setText("");
+
     showGroups();
     show();
 }
@@ -810,6 +862,8 @@ void GuiEntityTweak::open(sp::ecs::Entity e)
 void GuiEntityTweak::showGroups()
 {
     nav_mode = NavMode::Groups;
+    current_group_index = -1;
+    component_label->setText(tr("tweak-text", "Component groups"));
 
     // Hide pages to start
     for (GuiTweakPage* page : pages) page->hide();
@@ -819,7 +873,23 @@ void GuiEntityTweak::showGroups()
     filtered_group_indices.clear();
     for (int group_index = 0; group_index < static_cast<int>(component_groups.size()); group_index++)
     {
-        if (component_groups[group_index].page_indices.empty()) continue;
+        auto& group = component_groups[group_index];
+        if (group.page_indices.empty()) continue;
+
+        if (show_only_existing)
+        {
+            bool has_present_page = false;
+            for (int page_index : group.page_indices)
+            {
+                if (page_index < 0 || page_index >= static_cast<int>(pages.size())) continue;
+                if (pages[page_index]->has_component(entity))
+                {
+                    has_present_page = true;
+                    break;
+                }
+            }
+            if (!has_present_page) continue;
+        }
 
         filtered_group_indices.push_back(group_index);
     }
@@ -844,6 +914,8 @@ void GuiEntityTweak::showGroupComponents(int group_index)
     }
 
     nav_mode = NavMode::GroupComponents;
+    current_group_index = group_index;
+    component_label->setText(component_groups[group_index].name);
     for (GuiTweakPage* page : pages) page->hide();
 
     // Back button at the top of each list.
@@ -858,6 +930,7 @@ void GuiEntityTweak::showGroupComponents(int group_index)
             LOG(Error, "[gm-tweak] Invalid tweak page index in group: ", page_index);
             continue;
         }
+        if (show_only_existing && !pages[page_index]->has_component(entity)) continue;
         filtered_indices.push_back(page_index);
     }
 
@@ -872,6 +945,47 @@ void GuiEntityTweak::showGroupComponents(int group_index)
     {
         component_list->setSelectionIndex(1);
         pages[filtered_indices[0]]->show();
+    }
+}
+
+void GuiEntityTweak::showSearchResults(const string& query)
+{
+    if (query.empty())
+    {
+        showGroups();
+        return;
+    }
+
+    nav_mode = NavMode::Search;
+    current_group_index = -1;
+    component_label->setText(tr("tweak-text", "Search results"));
+
+    for (GuiTweakPage* page : pages) page->hide();
+
+    search_result_indices.clear();
+    component_list->clear();
+
+    // Search tweak page labels only, case-insensitively.
+    const string lower_query = query.lower();
+    for (int page_index = 0; page_index < static_cast<int>(page_labels.size()); page_index++)
+    {
+        if (page_labels[page_index].lower().find(lower_query) == -1) continue;
+        if (show_only_existing && !pages[page_index]->has_component(entity)) continue;
+
+        search_result_indices.push_back(page_index);
+    }
+
+    // List search results alphabetically, like the other views.
+    std::sort(search_result_indices.begin(), search_result_indices.end(),
+        [this](int a, int b) { return page_labels[a].lower() < page_labels[b].lower(); });
+
+    for (int page_index : search_result_indices)
+        component_list->addEntry(page_labels[page_index], "");
+
+    if (!search_result_indices.empty())
+    {
+        component_list->setSelectionIndex(0);
+        pages[search_result_indices[0]]->show();
     }
 }
 
