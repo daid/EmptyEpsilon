@@ -5,12 +5,14 @@
 #include "ecs/query.h"
 #include "components/collision.h"
 #include "components/faction.h"
+#include "components/rendering.h"
 #include "gui/gui2_button.h"
 #include "gui/gui2_panel.h"
 #include "gui/gui2_selector.h"
 #include "gui/gui2_listbox.h"
 #include "gui/gui2_scrolltext.h"
 #include "gui/gui2_textentry.h"
+#include "screenComponents/rotatingModelView.h"
 #include "menus/luaConsole.h"
 #include <unordered_set>
 
@@ -39,11 +41,28 @@ GuiObjectCreationView::GuiObjectCreationView(GuiContainer* owner)
     col3->setAttribute("stretch", "true");
     col3->setAttribute("layout", "vertical");
 
-    faction_selector = new GuiSelector(col1, "FACTION_SELECTOR", nullptr);
-    for(auto [entity, info] : sp::ecs::Query<FactionInfo>())
+    faction_selector = new GuiSelector(col1, "FACTION_SELECTOR",
+        [this](int, string)
+        {
+            for (auto [entity, info] : sp::ecs::Query<FactionInfo>())
+            {
+                if (info.name == faction_selector->getSelectionValue())
+                    gameGlobalInfo->on_gm_preview_faction_color = info.gm_color;
+            }
+        }
+    );
+
+    for (auto [entity, info] : sp::ecs::Query<FactionInfo>())
         faction_selector->addEntry(info.locale_name, info.name);
-    faction_selector->setSelectionIndex(0);
-    faction_selector->setSize(GuiElement::GuiSizeMax, 50);
+
+    // Seed the initial faction color.
+    for (auto [entity, info] : sp::ecs::Query<FactionInfo>())
+        if (info.name == faction_selector->getSelectionValue())
+            gameGlobalInfo->on_gm_preview_faction_color = info.gm_color;
+
+    faction_selector
+        ->setSelectionIndex(0)
+        ->setSize(GuiElement::GuiSizeMax, 50.0f);
 
     category_selector = new GuiListbox(col1, "CATEGORY_SELECTOR", [this](int index, string)
     {
@@ -88,15 +107,38 @@ GuiObjectCreationView::GuiObjectCreationView(GuiContainer* owner)
                         gameGlobalInfo->on_gm_click_cursor = gameGlobalInfo->DEFAULT_ON_GM_CLICK_CURSOR;
                     else
                         gameGlobalInfo->on_gm_click_cursor = info.icon;
-                    gameGlobalInfo->on_gm_click = [&info, this] (glm::vec2 position)
+
+                    // Create a temporary entity to read its RadarTrace for the
+                    // hover preview, then immediately destroy it.
+                    {
+                        auto temp_res = info.create_callback.call<sp::ecs::Entity>();
+                        if (temp_res.isOk())
+                        {
+                            auto temp_e = temp_res.value();
+                            if (auto trace = temp_e.getComponent<RadarTrace>())
+                                gameGlobalInfo->on_gm_preview_trace = *trace;
+                            else
+                                gameGlobalInfo->on_gm_preview_trace = std::nullopt;
+                            temp_e.destroy();
+                        }
+                        else
+                        {
+                            gameGlobalInfo->on_gm_preview_trace = std::nullopt;
+                        }
+                    }
+
+                    gameGlobalInfo->on_gm_click = [&info, this] (glm::vec2 position, std::optional<float> rotation)
                     {
                         auto res = info.create_callback.call<sp::ecs::Entity>();
                         LuaConsole::checkResult(res);
                         if (res.isOk()) {
                             auto e = res.value();
-                            auto transform = e.getComponent<sp::Transform>();
-                            if (transform)
+                            if (auto transform = e.getComponent<sp::Transform>())
+                            {
                                 transform->setPosition(position);
+                                if (rotation)
+                                    transform->setRotation(*rotation);
+                            }
                             if (auto faction = e.getComponent<Faction>()) {
                                 for(auto [entity, info] : sp::ecs::Query<FactionInfo>()) {
                                     if (info.name == faction_selector->getSelectionValue())
@@ -108,6 +150,24 @@ GuiObjectCreationView::GuiObjectCreationView(GuiContainer* owner)
                 } else {
                     gameGlobalInfo->on_gm_click_cursor = gameGlobalInfo->DEFAULT_ON_GM_CLICK_CURSOR;
                     description->setText(info.description);
+
+                    // Update the 3D preview. Create a full entity to read its
+                    // MeshRenderComponent, copy it to a display-only entity,
+                    // then immediately destroy the full one so it has no effect
+                    // on the simulation.
+                    if (preview_entity)
+                        preview_entity.destroy();
+                    preview_entity = {};
+
+                    auto prev_res = info.create_callback.call<sp::ecs::Entity>();
+                    if (prev_res.isOk()) {
+                        auto full = prev_res.value();
+                        if (auto* mrc = full.getComponent<MeshRenderComponent>()) {
+                            preview_entity = sp::ecs::Entity::create();
+                            preview_entity.addComponent<MeshRenderComponent>() = *mrc;
+                        }
+                        full.destroy();
+                    }
                 }
             }
         }
@@ -121,10 +181,18 @@ GuiObjectCreationView::GuiObjectCreationView(GuiContainer* owner)
         }
     }
 
+    model_area = new GuiElement(col3, "MODEL_PREVIEW_AREA");
+    model_area->setSize(GuiElement::GuiSizeMax, 250.f);
+    model_view = new GuiRotatingModelView(model_area, "MODEL_PREVIEW", preview_entity);
+    model_view->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+
     description = new GuiScrollText(col3, "DESCRIPTION", "");
     description->setAttribute("stretch", "true");
 
     (new GuiButton(col1, "CLOSE_BUTTON", tr("button", "Cancel"), [this]() {
+        if (preview_entity)
+            preview_entity.destroy();
+        preview_entity = {};
         this->hide();
     }))->setSize(300, 50);
 }

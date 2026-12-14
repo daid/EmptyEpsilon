@@ -11,6 +11,9 @@ endif()
 
 cmake_minimum_required(VERSION 3.12 FATAL_ERROR)
 
+# Force C++17 across all compilers
+set(CMAKE_CXX_STANDARD 17)
+
 set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake" ${CMAKE_MODULE_PATH})
 
 # Set a default version.
@@ -140,7 +143,6 @@ if(NOT meshoptimizer_POPULATED)
 endif()
 
 set(GUI_LIB_SOURCES
-    src/gui/colorConfig.cpp
     src/gui/hotkeyBinder.cpp
     src/gui/hotkeyConfig.cpp
     src/gui/joystickConfig.cpp
@@ -175,7 +177,6 @@ set(GUI_LIB_SOURCES
     src/gui/layout/horizontal.cpp
     src/gui/layout/vertical.cpp
 
-    src/gui/colorConfig.h
     src/gui/debugRenderer.h
     src/gui/gui2_advancedscrolltext.h
     src/gui/gui2_arrowbutton.h
@@ -299,6 +300,7 @@ set(MAIN_SOURCES
     src/screenComponents/shipInternalView.cpp
     src/screenComponents/beamFrequencySelector.cpp
     src/screenComponents/radarView.cpp
+    src/screenComponents/radarZoomSlider.cpp
     src/screenComponents/rawScannerDataRadarOverlay.cpp
     src/screenComponents/scanTargetButton.cpp
     src/screenComponents/snapSlider.cpp
@@ -374,6 +376,7 @@ set(MAIN_SOURCES
     src/components/zone.cpp
     src/components/moveto.h
     src/components/lifetime.h
+    src/components/destroy.h
     src/systems/ai.h
     src/systems/ai.cpp
     src/systems/docking.h
@@ -390,6 +393,8 @@ set(MAIN_SOURCES
     src/systems/maneuvering.cpp
     src/systems/beamweapon.h
     src/systems/beamweapon.cpp
+    src/systems/lifetimesystem.h
+    src/systems/lifetimesystem.cpp
     src/systems/missilesystem.h
     src/systems/missilesystem.cpp
     src/systems/warpsystem.h
@@ -404,6 +409,8 @@ set(MAIN_SOURCES
     src/systems/damage.cpp
     src/systems/selfdestruct.h
     src/systems/selfdestruct.cpp
+    src/systems/probe.h
+    src/systems/probe.cpp
     src/systems/pickup.h
     src/systems/pickup.cpp
     src/systems/basicmovement.h
@@ -432,6 +439,8 @@ set(MAIN_SOURCES
     src/systems/zone.cpp
     src/systems/debugrender.h
     src/systems/debugrender.cpp
+    src/systems/destroy.h
+    src/systems/destroy.cpp
     src/multiplayer/beamweapon.h
     src/multiplayer/beamweapon.cpp
     src/multiplayer/shields.h
@@ -594,6 +603,7 @@ set(MAIN_SOURCES
     src/screenComponents/openCommsButton.h
     src/screenComponents/powerDamageIndicator.h
     src/screenComponents/radarView.h
+    src/screenComponents/radarZoomSlider.h
     src/screenComponents/rawScannerDataRadarOverlay.h
     src/screenComponents/rotatingModelView.h
     src/screenComponents/scanningDialog.h
@@ -701,6 +711,11 @@ if(WIN32)
     endif()
 endif()
 
+if(MSVC)
+    # tweak.cpp exceeds the default COFF section limit
+    set_source_files_properties(src/screens/gm/tweak.cpp PROPERTIES COMPILE_FLAGS "/bigobj")
+endif()
+
 set_target_properties(${PROJECT_NAME}
     PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/osx/MacOSXBundleInfo.plist.in
@@ -744,10 +759,17 @@ endif()
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)
     set(SCRIPT_REFERENCE_HTML "${PROJECT_BINARY_DIR}/script_reference.html")
+    file(GLOB_RECURSE SCRIPT_REFERENCE_SOURCES
+        "${CMAKE_SOURCE_DIR}/src/script.cpp"
+        "${CMAKE_SOURCE_DIR}/src/script/*.cpp"
+        "${CMAKE_SOURCE_DIR}/scripts/api/*.lua"
+        "${CMAKE_SOURCE_DIR}/script_docs/*.py"
+        "${CMAKE_SOURCE_DIR}/script_docs/template.html")
     add_custom_command(
         OUTPUT "${SCRIPT_REFERENCE_HTML}"
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/script_docs/main.py "${SCRIPT_REFERENCE_HTML}"
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+        DEPENDS ${SCRIPT_REFERENCE_SOURCES}
         COMMENT "Building script reference documentation.")
     add_custom_target(script_reference ALL DEPENDS "${SCRIPT_REFERENCE_HTML}")
   
@@ -763,7 +785,7 @@ if(Python3_Interpreter_FOUND)
 endif()
 
 add_custom_target(update_locale
-    COMMAND xgettext --keyword=tr:1c,2 --keyword=tr:1 --keyword=trMark:1c,2 --keyword=trMark:1 --add-comments=TRANSLATORS --omit-header -d resources/locale/main.en ${MAIN_SOURCES} ${GUI_LIB_SOURCES}
+    COMMAND xgettext --keyword=tr:1c,2 --keyword=tr:1 --keyword=trn:2c,3,4 --keyword=trn:2,3 --keyword=trMark:1c,2 --keyword=trMark:1 --add-comments=TRANSLATORS --omit-header -d resources/locale/main.en ${MAIN_SOURCES} ${GUI_LIB_SOURCES}
     COMMAND python3 update_locale.py
     WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
 
@@ -872,6 +894,6 @@ configure_file(io.github.daid.EmptyEpsilon.metainfo.xml.in io.github.daid.EmptyE
 
 if(UNIX AND NOT APPLE AND NOT STEAMSDK)
   install(FILES io.github.daid.EmptyEpsilon.desktop DESTINATION "share/applications")
-  install(FILES logo512.png DESTINATION "share/icons/hicolor/512x512/apps" RENAME "io.github.daid.EmptyEpsilon.png")
+  install(FILES resources/logo_icon.png DESTINATION "share/icons/hicolor/512x512/apps" RENAME "io.github.daid.EmptyEpsilon.png")
   install(FILES ${CMAKE_CURRENT_BINARY_DIR}/io.github.daid.EmptyEpsilon.metainfo.xml DESTINATION "share/metainfo")
 endif()

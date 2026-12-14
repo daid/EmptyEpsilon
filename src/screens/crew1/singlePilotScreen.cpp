@@ -1,9 +1,9 @@
+#include "singlePilotScreen.h"
 #include "main.h"
-#include "i18n.h"
+#include <i18n.h>
 #include "featureDefs.h"
 #include "playerInfo.h"
 #include "gameGlobalInfo.h"
-#include "singlePilotScreen.h"
 #include "preferenceManager.h"
 
 #include "components/reactor.h"
@@ -11,46 +11,45 @@
 #include "components/jumpdrive.h"
 #include "components/collision.h"
 #include "components/maneuveringthrusters.h"
+#include "components/beamweapon.h"
+#include "components/missiletubes.h"
 #include "components/shields.h"
 #include "components/target.h"
 #include "components/radar.h"
 
-#include "screenComponents/viewport3d.h"
-
-#include "screenComponents/alertOverlay.h"
-#include "screenComponents/combatManeuver.h"
-#include "screenComponents/radarView.h"
-#include "screenComponents/impulseControls.h"
-#include "screenComponents/warpControls.h"
-#include "screenComponents/jumpControls.h"
-#include "screenComponents/dockingButton.h"
-
-#include "screenComponents/missileTubeControls.h"
 #include "screenComponents/aimLock.h"
-#include "screenComponents/shieldsEnableButton.h"
+#include "screenComponents/alertOverlay.h"
 #include "screenComponents/beamFrequencySelector.h"
 #include "screenComponents/beamTargetSelector.h"
-#include "screenComponents/powerDamageIndicator.h"
-#include "screenComponents/infoDisplay.h"
-
-#include "screenComponents/openCommsButton.h"
+#include "screenComponents/combatManeuver.h"
 #include "screenComponents/commsOverlay.h"
-
 #include "screenComponents/customShipFunctions.h"
+#include "screenComponents/dockingButton.h"
+#include "screenComponents/impulseControls.h"
+#include "screenComponents/infoDisplay.h"
+#include "screenComponents/jumpControls.h"
+#include "screenComponents/missileTubeControls.h"
+#include "screenComponents/openCommsButton.h"
+#include "screenComponents/powerDamageIndicator.h"
+#include "screenComponents/radarView.h"
+#include "screenComponents/shieldsEnableButton.h"
+#include "screenComponents/viewport3d.h"
+#include "screenComponents/warpControls.h"
 
-#include "gui/gui2_keyvaluedisplay.h"
-#include "gui/gui2_rotationdial.h"
+#include "gui/theme.h"
 #include "gui/gui2_image.h"
+#include "gui/gui2_keyvaluedisplay.h"
 #include "gui/gui2_label.h"
 
 SinglePilotScreen::SinglePilotScreen(GuiContainer* owner)
-: GuiOverlay(owner, "SINGLEPILOT_SCREEN", colorConfig.background)
+: GuiOverlay(owner, "SINGLEPILOT_SCREEN", GuiTheme::getColor("background"))
 {
+    // setColor(GuiTheme::getColor("background"));
     // Render the radar shadow and background decorations.
-    (new GuiImage(this, "BACKGROUND_GRADIENT", "gui/background/gradientSingle.png"))->setPosition(glm::vec2(0, 0), sp::Alignment::Center)->setSize(1200, 900);
+    (new GuiImage(this, "BACKGROUND_GRADIENT", ""))->setTextureThemed("background.gradient_single")->setPosition(glm::vec2(0, 0), sp::Alignment::Center)->setSize(1200, 900);
 
     background_crosses = new GuiOverlay(this, "BACKGROUND_CROSSES", glm::u8vec4{255,255,255,255});
-    background_crosses->setTextureTiled("gui/background/crosses.png");
+    background_crosses->setTextureTiledThemed("background.crosses");
 
     // Render the alert level color overlay.
     (new AlertLevelOverlay(this));
@@ -79,7 +78,7 @@ SinglePilotScreen::SinglePilotScreen(GuiContainer* owner)
         },
         [this](glm::vec2 position) {
            drag_rotate=false;
-        }
+        }, nullptr
     );
     radar->setAutoRotating(PreferencesManager::get("single_pilot_radar_lock","0")=="1");
 
@@ -109,11 +108,16 @@ SinglePilotScreen::SinglePilotScreen(GuiContainer* owner)
     tube_controls->setPosition(20, -20, sp::Alignment::BottomLeft);
     radar->enableTargetProjections(tube_controls);
 
+    beam_info_box = new GuiElement(this, "BEAM_INFO_BOX");
+    beam_info_box
+        ->setPosition(0.0f, -20.0f, sp::Alignment::BottomCenter)
+        ->setSize(500.0f, 50.0f)
+        ->hide();
+
     // Beam controls beneath the radar.
     if (gameGlobalInfo->use_beam_shield_frequencies || gameGlobalInfo->use_system_damage)
     {
-        GuiElement* beam_info_box = new GuiElement(this, "BEAM_INFO_BOX");
-        beam_info_box->setPosition(0, -20, sp::Alignment::BottomCenter)->setSize(500, 50);
+        beam_info_box->show();
         (new GuiLabel(beam_info_box, "BEAM_INFO_LABEL", tr("Beams"), 30))->addBackground()->setPosition(0, 0, sp::Alignment::BottomLeft)->setSize(80, 50);
         (new GuiBeamFrequencySelector(beam_info_box, "BEAM_FREQUENCY_SELECTOR"))->setPosition(80, 0, sp::Alignment::BottomLeft)->setSize(132, 50);
         (new GuiPowerDamageIndicator(beam_info_box, "", ShipSystem::Type::BeamWeapons, sp::Alignment::CenterLeft))->setPosition(0, 0, sp::Alignment::BottomLeft)->setSize(212, 50);
@@ -122,14 +126,14 @@ SinglePilotScreen::SinglePilotScreen(GuiContainer* owner)
 
     // Engine layout in top left corner of left panel.
     auto engine_layout = new GuiElement(this, "ENGINE_LAYOUT");
-    engine_layout->setPosition(20, 80, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, 250)->setAttribute("layout", "horizontal");
+    engine_layout->setPosition(20, 110, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, 250)->setAttribute("layout", "horizontal");
     (new GuiImpulseControls(engine_layout, "IMPULSE"))->setSize(100, GuiElement::GuiSizeMax);
     warp_controls = (new GuiWarpControls(engine_layout, "WARP"))->setSize(100, GuiElement::GuiSizeMax);
     jump_controls = (new GuiJumpControls(engine_layout, "JUMP"))->setSize(100, GuiElement::GuiSizeMax);
 
     // Docking, comms, and shields buttons across top.
     (new GuiDockingButton(this, "DOCKING"))->setPosition(20, 20, sp::Alignment::TopLeft)->setSize(250, 50);
-    (new GuiOpenCommsButton(this, "OPEN_COMMS_BUTTON", tr("Open Comms"), &targets))->setPosition(270, 20, sp::Alignment::TopLeft)->setSize(250, 50);
+    (new GuiOpenCommsButton(this, "OPEN_COMMS_BUTTON", tr("Open comms"), &targets))->setPosition(270, 20, sp::Alignment::TopLeft)->setSize(250, 50);
     (new GuiCommsOverlay(this))->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
     (new GuiShieldsEnableButton(this, "SHIELDS_ENABLE"))->setPosition(520, 20, sp::Alignment::TopLeft)->setSize(250, 50);
 
@@ -146,51 +150,97 @@ void SinglePilotScreen::onDraw(sp::RenderTarget& renderer)
     {
         warp_controls->setVisible(my_spaceship.hasComponent<WarpDrive>());
         jump_controls->setVisible(my_spaceship.hasComponent<JumpDrive>());
+        beam_info_box->setVisible(my_spaceship.hasComponent<BeamWeaponSys>() && (gameGlobalInfo->use_beam_shield_frequencies || gameGlobalInfo->use_system_damage));
 
-        missile_aim->setVisible(tube_controls->getManualAim());
+        const bool has_tubes = my_spaceship.hasComponent<MissileTubes>();
+        lock_aim->setVisible(has_tubes);
+        missile_aim->setVisible(has_tubes && tube_controls->getManualAim());
 
         auto target = my_spaceship.getComponent<Target>();
-        if (target)
-            targets.set(target->entity);
-        else
-            targets.set(sp::ecs::Entity{});
+        targets.set(target ? target->entity : sp::ecs::Entity{});
     }
     GuiOverlay::onDraw(renderer);
 }
 
 void SinglePilotScreen::onUpdate()
 {
-    if (my_spaceship && isVisible())
+    if (!my_spaceship || !isVisible()) return;
+
+    // Copied and pasted from Helms screen.
+    auto angle = (keys.helms_turn_right.getValue() - keys.helms_turn_left.getValue()) * 5.0f;
+    if (angle != 0.0f)
     {
-        auto angle = (keys.helms_turn_right.getValue() - keys.helms_turn_left.getValue()) * 5.0f;
-        if (angle != 0.0f)
-        {
-            if (auto transform = my_spaceship.getComponent<sp::Transform>())
-                my_player_info->commandTargetRotation(transform->getRotation() + angle);
-        }
+        if (auto transform = my_spaceship.getComponent<sp::Transform>())
+            my_player_info->commandTargetRotation(transform->getRotation() + angle);
+    }
 
-        if (keys.weapons_enemy_next_target.getDown())
+    // Copied and pasted from Weapons screen.
+    // Target selection cycle keybinds.
+    // Select hostile targets.
+    if (keys.weapons_enemy_next_target.getDown())
+    {
+        if (auto transform = my_spaceship.getComponent<sp::Transform>())
         {
-            if (auto transform = my_spaceship.getComponent<sp::Transform>()) {
-                auto lrr = my_spaceship.getComponent<LongRangeRadar>();
-                targets.setNext(transform->getPosition(), lrr ? lrr->short_range : 5000.0f, TargetsContainer::Targetable, FactionRelation::Enemy);
-                my_player_info->commandSetTarget(targets.get());
-            }
+            auto lrr = my_spaceship.getComponent<LongRangeRadar>();
+            targets.setNext(
+                transform->getPosition(),
+                lrr ? lrr->short_range : 5000.0f,
+                TargetsContainer::ESelectionType::Targetable,
+                TargetsContainer::KnownFriendOrFoe::KnownHostile
+            );
+            my_player_info->commandSetTarget(targets.get());
         }
-        if (keys.weapons_next_target.getDown())
+    }
+    if (keys.weapons_enemy_prev_target.getDown())
+    {
+        if (auto transform = my_spaceship.getComponent<sp::Transform>())
         {
-            if (auto transform = my_spaceship.getComponent<sp::Transform>()) {
-                auto lrr = my_spaceship.getComponent<LongRangeRadar>();
-                targets.setNext(transform->getPosition(), lrr ? lrr->short_range : 5000.0f, TargetsContainer::Targetable);
-                my_player_info->commandSetTarget(targets.get());
-            }
+            auto lrr = my_spaceship.getComponent<LongRangeRadar>();
+            targets.setPrev(
+                transform->getPosition(),
+                lrr ? lrr->short_range : 5000.0f,
+                TargetsContainer::ESelectionType::Targetable,
+                TargetsContainer::KnownFriendOrFoe::KnownHostile
+            );
+            my_player_info->commandSetTarget(targets.get());
         }
+    }
 
-        auto aim_adjust = keys.weapons_aim_left.getValue() - keys.weapons_aim_right.getValue();
-        if (aim_adjust != 0.0f)
+    // Select any non-friendly target.
+    if (keys.weapons_next_target.getDown())
+    {
+        if (auto transform = my_spaceship.getComponent<sp::Transform>())
         {
-            missile_aim->setValue(missile_aim->getValue() - 5.0f * aim_adjust);
-            tube_controls->setMissileTargetAngle(missile_aim->getValue());
+            auto lrr = my_spaceship.getComponent<LongRangeRadar>();
+            targets.setNext(
+                transform->getPosition(),
+                lrr ? lrr->short_range : 5000.0f,
+                TargetsContainer::ESelectionType::Targetable,
+                TargetsContainer::KnownFriendOrFoe::NotKnownFriendly
+            );
+            my_player_info->commandSetTarget(targets.get());
         }
+    }
+    if (keys.weapons_prev_target.getDown())
+    {
+        if (auto transform = my_spaceship.getComponent<sp::Transform>())
+        {
+            auto lrr = my_spaceship.getComponent<LongRangeRadar>();
+            targets.setPrev(
+                transform->getPosition(),
+                lrr ? lrr->short_range : 5000.0f,
+                TargetsContainer::ESelectionType::Targetable,
+                TargetsContainer::KnownFriendOrFoe::NotKnownFriendly
+            );
+            my_player_info->commandSetTarget(targets.get());
+        }
+    }
+
+    // Manual missile aiming keybinds.
+    auto aim_adjust = keys.weapons_aim_left.getValue() - keys.weapons_aim_right.getValue();
+    if (aim_adjust != 0.0f)
+    {
+        missile_aim->setValue(missile_aim->getValue() - 5.0f * aim_adjust);
+        tube_controls->setMissileTargetAngle(missile_aim->getValue());
     }
 }

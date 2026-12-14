@@ -1,9 +1,7 @@
-#ifndef GUI2_ELEMENT_H
-#define GUI2_ELEMENT_H
+#pragma once
 
 #include <functional>
 #include "stringImproved.h"
-#include "colorConfig.h"
 #include "hotkeyConfig.h"
 #include "gui2_container.h"
 #include "gui/layout/layout.h"
@@ -71,6 +69,7 @@ public:
     GuiElement* enable();
     GuiElement* disable();
     bool isEnabled() const;
+    bool hasFocus() const { return focus; }
 
     void moveToFront();
     void moveToBack();
@@ -90,8 +89,5 @@ public:
     friend class GuiCanvas;
 
 protected:
-    glm::u8vec4 selectColor(const ColorSet& color_set) const;
     State getState() const;
 };
-
-#endif//GUI2_ELEMENT_H

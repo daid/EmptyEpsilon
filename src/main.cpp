@@ -77,10 +77,19 @@ int runProxyServer()
     if (parts.size() > 2) password = parts[2].upper();
     if (parts.size() > 3) listenPort = parts[3].toInt();
     if (parts.size() > 4) proxyName = parts[4];
+    P<GameServerProxy> proxy;
     if (host == "listen")
-        new GameServerProxy(password, listenPort, proxyName);
+        proxy = new GameServerProxy(password, listenPort, proxyName);
     else
-        new GameServerProxy(host, port, password, listenPort, proxyName);
+        proxy = new GameServerProxy(host, port, password, listenPort, proxyName);
+    if (!proxy->isListening())
+    {
+        // Without a listener nobody can ever connect through this proxy, so exit
+        // with an error rather than keep running uselessly (e.g. port in use).
+        LOG(Error, "Proxy server failed to listen on port ", listenPort, ", exiting.");
+        proxy->destroy();
+        return 1;
+    }
     engine->runMainLoop();
     return 0;
 }
@@ -145,8 +154,6 @@ int main(int argc, char** argv)
     textureManager.setDefaultRepeated(true);
     i18n::load("locale/main." + PreferencesManager::get("language", "en") + ".po");
     keys.init();
-    colorConfig.load();
-
     if (PreferencesManager::get("httpserver").toInt() != 0)
     {
         int port_nr = PreferencesManager::get("httpserver").toInt();
@@ -158,13 +165,13 @@ int main(int argc, char** argv)
     }
 
     string theme_name = PreferencesManager::get("guitheme", "default");
-    if (!GuiTheme::loadTheme(theme_name, "gui/"+theme_name+".theme.txt"))
+    if (!GuiTheme::loadTheme(theme_name, "gui/" + theme_name + ".theme.txt"))
     {
-        LOG(ERROR, "Failed to load "+ theme_name + " theme, trying default. Resources missing or contains errors ? Check gui/" + theme_name + ".theme.txt");
+        LOG(Error, "Failed to load " + theme_name + " theme, trying default. Resources missing or contains errors? Check gui/" + theme_name + ".theme.txt");
         if (!GuiTheme::loadTheme("default", "gui/default.theme.txt"))
         {
-            LOG(ERROR, "Failed to load default theme, exiting. Check gui/default.theme.txt"); //Yes, we may try to load twice default theme but this should be a rare error case which always finish in exit
-            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", "Failed to load gui theme, resources missing or contains errors ? Check gui/default.theme.txt", nullptr);
+            LOG(Error, "Failed to load default theme, exiting. Check gui/default.theme.txt"); //Yes, we may try to load twice default theme but this should be a rare error case which always finish in exit
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", "Failed to load gui theme, resources missing or contains errors? Check gui/default.theme.txt", nullptr);
             return 1;
         }
         GuiTheme::setCurrentTheme("default");
@@ -185,8 +192,9 @@ int main(int argc, char** argv)
     soundManager->setMusicVolume(PreferencesManager::get("music_volume", "50").toFloat());
     soundManager->setMasterSoundVolume(PreferencesManager::get("sound_volume", "50").toFloat());
 
-    main_font = GuiTheme::getCurrentTheme()->getStyle("base")->states[0].font;
-    bold_font = GuiTheme::getCurrentTheme()->getStyle("bold")->states[0].font;
+    const auto& active_theme = GuiTheme::getCurrentTheme();
+    main_font = active_theme->getStyle("base")->get(GuiElement::State::Normal).font;
+    bold_font = active_theme->getStyle("bold")->get(GuiElement::State::Normal).font;
     if (!main_font || !bold_font)
     {
         LOG(ERROR, "Missing font or bold font.");
@@ -195,6 +203,11 @@ int main(int argc, char** argv)
     }
 
     sp::RenderTarget::setDefaultFont(main_font);
+
+    // Apply baseline offset adjustments to fonts
+    // Positive values move text down, negative values move text up
+    main_font->setBaselineOffset(active_theme->getStyle("base")->get(GuiElement::State::Normal).font_offset);
+    bold_font->setBaselineOffset(active_theme->getStyle("bold")->get(GuiElement::State::Normal).font_offset);
 
     // On Android, this requires the 'record audio' permissions,
     // which is always a scary thing for users.
@@ -326,6 +339,12 @@ void returnToMainMenu(RenderLayer* render_layer)
 
         LOG(Info, "Launching headless scenario " + headless + " on port " + string(headless_port));
         new EpsilonServer(headless_port);
+
+        if (!game_server) // => failed to start server (for example: port already in use)
+        {
+            LOG(Error, "Failed to start headless server on port " + string(headless_port));
+            exit(1);
+        }
 
         if (PreferencesManager::get("headless_name") != "") game_server->setServerName(PreferencesManager::get("headless_name"));
         if (PreferencesManager::get("headless_password") != "") game_server->setPassword(PreferencesManager::get("headless_password").upper());

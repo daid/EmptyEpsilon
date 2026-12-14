@@ -49,6 +49,7 @@
 #include "systems/shieldsystem.h"
 #include "systems/shipsystemssystem.h"
 #include "systems/coolantsystem.h"
+#include "systems/lifetimesystem.h"
 #include "systems/missilesystem.h"
 #include "systems/maneuvering.h"
 #include "systems/energysystem.h"
@@ -66,6 +67,7 @@
 #include "systems/zone.h"
 #include "systems/gm.h"
 #include "systems/pickup.h"
+#include "systems/destroy.h"
 #include "systems/debugrender.h"
 
 
@@ -132,6 +134,8 @@ void initSystemsAndComponents()
     sp::ecs::MultiplayerReplication::registerComponentReplication<sp::multiplayer::TransformReplication>();
     sp::ecs::MultiplayerReplication::registerComponentReplication<sp::multiplayer::PhysicsReplication>();
 
+    sp::ecs::Entity::setPreDestroyCallback(OnDestroySystem::destroyCallback);
+
     engine->registerSystem<AISystem>();
     engine->registerSystem<DamageSystem>();
     engine->registerSystem<EnergySystem>();
@@ -142,6 +146,7 @@ void initSystemsAndComponents()
     engine->registerSystem<ManeuveringSystem>();
     engine->registerSystem<WarpSystem>();
     engine->registerSystem<BeamWeaponSystem>();
+    engine->registerSystem<LifeTimeSystem>();
     engine->registerSystem<MissileSystem>();
     engine->registerSystem<ShieldSystem>();
     engine->registerSystem<CoolantSystem>();

@@ -4375,7 +4375,7 @@ function handleDockedState()
 				for good, goodData in pairs(ctd.goods) do
 					addCommsReply(string.format(_("trade-comms","Trade luxury for %s"),good), function()
 						local goodTransactionMessage = string.format(_("trade-comms","Type: %s,  Quantity: %i"),good,goodData["quantity"])
-						if goodData[quantity] < 1 then
+						if goodData["quantity"] < 1 then
 							goodTransactionMessage = goodTransactionMessage .. _("trade-comms","\nInsufficient station inventory")
 						else
 							goodData["quantity"] = goodData["quantity"] - 1
@@ -6105,7 +6105,7 @@ function healthCheck(delta)
 						crewFate(p,fatalityChance)
 					end
 				else	--no repair crew left
-					if random(1,100) <= (4 - dificulty) then
+					if random(1,100) <= (4 - difficulty) then
 						p:setRepairCrewCount(1)
 						if p:hasPlayerAtPosition("Engineering") then
 							local repairCrewRecovery = "repairCrewRecovery"
@@ -6427,7 +6427,7 @@ function checkOrbitingArtifactEvents(delta)
 					p:addCustomButton("Relay",sensor_data_timer_button,_("Polly-buttonRelay","Polly Scan Time"),function()
 						string.format("")
 						if getScenarioTime() > artifactSensorReadingTimer then
-							p:addToShipLog(_("Polly-shipLog","Scan complete","Yellow"))
+							p:addToShipLog(_("Polly-shipLog","Scan complete"),"Yellow")
 						else
 							p:addToShipLog(string.format(_("Polly-shipLog","%.1f seconds remain to be scanned"),remaining_scan_time),"Yellow")
 						end
@@ -6709,9 +6709,9 @@ function checkTransportPrimusResearcherEvents(delta)
 					plot1 = nil
 					mission_complete_count = mission_complete_count + 1
 					plotChoiceStation = primusStation
-					p:addToShipLog(_("planetologist-shipLog","Enrique Flogistan profusely thanked you as he dashed to his observation laboratory. He discussed his research on some unique properties of dilithium with your engineer before he left. Consequently, engineering has improved battery efficiency by ten percent"),"Magenta")
-					p:setMaxEnergy(p:getMaxEnergy()*1.1)
-					p:addReputationPoints(50)
+					player_ship_with_planetologist:addToShipLog(_("planetologist-shipLog","Enrique Flogistan profusely thanked you as he dashed to his observation laboratory. He discussed his research on some unique properties of dilithium with your engineer before he left. Consequently, engineering has improved battery efficiency by ten percent"),"Magenta")
+					player_ship_with_planetologist:setMaxEnergy(player_ship_with_planetologist:getMaxEnergy()*1.1)
+					player_ship_with_planetologist:addReputationPoints(50)
 				end
 			else
 				--player ship with planetologist aboard was destroyed
@@ -7591,7 +7591,7 @@ function checkSurviveEvents(delta)
 					enemy:orderAttack(p)
 				end
 				if random(1,100) < 50 then
-					WarpJammer():setRange(8000):setLocation(plx+3000,ply-3000):setFaction("Exuari")
+					WarpJammer():setRange(8000):setPosition(plx+3000,ply-3000):setFaction("Exuari")
 				end
 			end
 			survive_timer = getScenarioTime() + survive_interval

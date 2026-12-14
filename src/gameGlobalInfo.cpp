@@ -33,6 +33,7 @@ GameGlobalInfo::GameGlobalInfo()
     use_system_damage = true;
     allow_main_screen_tactical_radar = true;
     allow_main_screen_long_range_radar = true;
+    allow_main_screen_strategic_map = true;
     gm_control_code = "";
     elapsed_time = 0.0f;
 
@@ -49,6 +50,7 @@ GameGlobalInfo::GameGlobalInfo()
     registerMemberReplication(&use_system_damage);
     registerMemberReplication(&allow_main_screen_tactical_radar);
     registerMemberReplication(&allow_main_screen_long_range_radar);
+    registerMemberReplication(&allow_main_screen_strategic_map);
     registerMemberReplication(&gm_control_code);
     registerMemberReplication(&elapsed_time, 0.1);
     registerMemberReplication(&default_skybox);
@@ -165,13 +167,23 @@ string GameGlobalInfo::getNextShipCallsign()
 
 void GameGlobalInfo::execScriptCode(const string& code)
 {
-    if (main_scenario_script) {
+    if (main_scenario_script)
+    {
         auto res = main_scenario_script->run<sp::script::CaptureAllResults>("return " + code);
-        if (res.isErr() && res.error().find('\n') < 0) // Errors without a traceback are parse errors, so we can try without the return.
+
+        // Errors without a traceback are parse errors, so we can try without the return.
+        if (res.isErr() && res.error().find('\n') < 0)
             res = main_scenario_script->run<sp::script::CaptureAllResults>(code);
+
         LuaConsole::checkResult(res);
-        for(const auto& s : res.value().result)
-            LuaConsole::addLog(s);
+
+        for (const auto& s : res.value().result)
+        {
+            if (PreferencesManager::get("headless").empty())
+                LuaConsole::addLog(s);
+            else
+                printf("%s\n", s.c_str());
+        }
     }
 }
 
@@ -361,12 +373,27 @@ void GameGlobalInfo::startScenario(string filename, std::unordered_map<string, s
 
     auto res = main_scenario_script->runFile<void>(filename);
     LuaConsole::checkResult(res);
-    if (res.isOk() && main_scenario_script->isFunction("init")) {
+    if (res.isOk() && main_scenario_script->isFunction("init"))
+    {
+        bool is_headless = !PreferencesManager::get("headless").empty();
         res = main_scenario_script->call<void>("init");
         LuaConsole::checkResult(res);
-        if (res.isErr()) {
+        if (res.isErr())
+        {
             main_script_error_count = max_repeated_script_errors;
-            LuaConsole::addLog("init() function failed, not going to call update()");
+            const string error_message = "init() function failed, not going to call update()";
+            if (is_headless)
+                printf("%s", error_message.c_str());
+            else
+                LuaConsole::addLog(error_message);
+        }
+
+        // Announce StdinLuaConsole() on headless mode.
+        if (is_headless)
+        {
+            LOG(Info, "\n=== EmptyEpsilon version ", string(VERSION_NUMBER), " - headless mode detected ===\nStandard input serves as the Lua console in headless mode.\nEnter Lua code in this running process to execute it. Enter !help for commands.\nFor line editing and history navigation on Linux, run EmptyEpsilon with rlwrap --remember EmptyEpsilon headless=...\n===\n\n");
+            printf("EE> ");
+            fflush(stdout);
         }
     }
 }

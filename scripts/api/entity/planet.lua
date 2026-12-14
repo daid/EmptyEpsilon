@@ -1,4 +1,4 @@
---- A Planet is a spherical piece of space terrain that can orbit other SpaceObjects.
+--- A Planet is a spherical piece of space terrain that can orbit other entities.
 --- Each Planet has separate textures for its surface, atmosphere, and cloud layers.
 --- Several planetary textures are included in the resources/planets/ directory.
 --- Planets can collide with objects and run callback functions upon collisions.
@@ -7,6 +7,7 @@
 --- sun = Planet():setPosition(5000, 15000):setPlanetRadius(1000):setPlanetAtmosphereTexture("planets/star-1.png"):setPlanetAtmosphereColor(1.0, 1.0, 1.0)
 --- planet = Planet():setPosition(5000, 5000):setPlanetRadius(3000):setPlanetSurfaceTexture("planets/planet-1.png")
 --- planet:setPlanetCloudTexture("planets/clouds-1.png"):setPlanetAtmosphereTexture("planets/atmosphere.png"):setPlanetAtmosphereColor(0.2, 0.2, 1.0):setOrbit(sun,40)
+--- planet:onCollision(function(self, collider) collider:takeDamage(5, "kinetic", self:getPosition()) end)
 --- moon = Planet():setPosition(5000, 0):setPlanetRadius(1000):setPlanetSurfaceTexture("planets/moon-1.png"):setAxialRotationTime(20.0):setOrbit(planet,20)
 --- @type creation
 function Planet()
@@ -16,9 +17,10 @@ function Planet()
         radar_signature = {gravity=0.5, biological=0.3},
         planet_render = {
             size=5000,
-            cloud_size = 5200,
+            cloud_size=5200,
         },
         physics = {type="static", size=5000},
+        avoid_object = {range=5500},
         never_radar_blocked = {}
     }
     return e
@@ -35,7 +37,7 @@ end
 --- Valid values are filenames of PNG files relative to the resources/ directory.
 --- Optional; if defined, atmosphere textures should be transparent or translucent.
 --- For stars, you can set an atmosphere texture such as planets/star-1.png with no surface texture.
---- Example: planet:setPlanetSurfaceTexture("planets/atmosphere.png")
+--- Example: planet:setPlanetAtmosphereTexture("planets/atmosphere.png")
 function Entity:setPlanetAtmosphereTexture(texture)
     if self.components.planet_render then self.components.planet_render.atmosphere_texture = texture end
     return self
@@ -64,30 +66,56 @@ function Entity:getPlanetRadius()
     end
     return 1000.0
 end
+--- Updates this Planet's collision and AI avoidance radii based on its size
+--- and distance from the movement plane. A planet entirely outside the
+--- movement plane has no collision or avoidance radius.
+--- This is automatically called by setPlanetRadius() and
+--- setDistanceFromMovementPlane(). Call this manually only when modifying the
+--- radius or distance outside of these functions.
+--- Example: planet:updatePlanetCollision()
+function Entity:updatePlanetCollision()
+    local pr = self.components.planet_render
+    if not pr then
+        return self
+    end
+
+    local size_sq = pr.size * pr.size
+    local dist_sq = pr.distance_from_movement_plane * pr.distance_from_movement_plane
+    if (size_sq) > (dist_sq)
+    then
+        local collision_size = math.sqrt(size_sq - dist_sq) * 1.1
+        self.components.physics = {type="static", size=collision_size}
+        self.components.avoid_object = {range=collision_size * 1.1}
+    else
+        self.components.physics = nil
+        self.components.avoid_object = nil
+    end
+
+    return self
+end
 --- Sets this Planet's radius, which also sets:
 --- - its cloud radius to 1.05x this value
 --- - its atmosphere radius to 1.2x this value
---- - its collision size to a function of this value and the planet's z-position
+--- - its collision radius to 1.1x the radius of the part of the planet that
+---   intersects the movement plane
+--- - its avoidance radius to 1.1x its collision radius
+--- The avoidance radius can be overridden with setAvoidanceRadius() after
+--- calling this, but any later call to setPlanetRadius() or
+--- setDistanceFromMovementPlane() recomputes it. A planet entirely outside the
+--- movement plane has no avoidance radius to override.
 --- Defaults to 5000 (5U).
---- Example: planet:setPlanetRadius(2000)
+--- Example: planet:setPlanetRadius(2000) -- sets the planet's radius to 2U
 function Entity:setPlanetRadius(size)
     local pr = self.components.planet_render
     if pr then
         pr.size = size
-        pr.cloud_size = size*1.05
-        pr.atmosphere_size = size*1.2
-        if (pr.size * pr.size) > (pr.distance_from_movement_plane * pr.distance_from_movement_plane) then
-            local collision_size = math.sqrt((pr.size * pr.size) - (pr.distance_from_movement_plane * pr.distance_from_movement_plane)) * 1.1;
-            self.components.physics = {type="static", size=collision_size}
-        else
-            self.components.physics = nil
-        end
+        pr.cloud_size = size * 1.05
+        pr.atmosphere_size = size * 1.2
+        self:updatePlanetCollision()
     end
     return self
 end
---- Sets this Planet's collision radius.
---- Defaults to a function of the Planet's radius and its z-position.
---- AI behaviors use this size to plot routes that try to avoid colliding with this Planet.
+--- Returns this entity's physics collision radius.
 --- Example: planet:getCollisionSize()
 function Entity:getCollisionSize()
     if self.components.physics then
@@ -96,43 +124,42 @@ function Entity:getCollisionSize()
     return 0.0
 end
 --- Sets this Planet's cloud radius, overriding Planet:setPlanetRadius().
---- Defaults to 1.05x this Planet's radius.
---- If this value isn't larger than the Planet's radius, the cloud layer won't be visible.
+--- Defaults to 1.05x this Planet's radius and doesn't affect collision or avoidance.
+--- If this value isn't larger than the Planet's radius, the cloud layer won't
+--- be visible.
 --- Example: planet:setPlanetCloudRadius(2500) -- sets this Planet's cloud radius to 2.5U
 function Entity:setPlanetCloudRadius(radius)
-    if self.planet_render then self.components.planet_render.cloud_size = radius end
+    if self.components.planet_render then self.components.planet_render.cloud_size = radius end
     return self
 end
---- Sets the z-position of this Planet, the distance by which it's offset above (positive) or below (negative) the movement plane.
---- This value also modifies the Planet's collision radius.
+--- Sets the z-position of this Planet, the distance by which it's offset above
+--- (positive) or below (negative) the movement plane.
+--- Setting the radius using this function also modifies the Planet's collision
+--- and avoidance radii.
 --- Defaults to 0.
 --- Example: planet:setDistanceFromMovementPlane(-500) -- sets the planet 0.5U below the movement plane
 function Entity:setDistanceFromMovementPlane(z)
     local pr = self.components.planet_render
     if pr then
         pr.distance_from_movement_plane = z
-        if (pr.size * pr.size) > (pr.distance_from_movement_plane * pr.distance_from_movement_plane) then
-            local collision_size = math.sqrt((pr.size * pr.size) - (pr.distance_from_movement_plane * pr.distance_from_movement_plane)) * 1.1;
-            self.components.physics = {type="static", size=collision_size}
-        else
-            self.components.physics = nil
-        end
+        self:updatePlanetCollision()
     end
     return self
 end
---- Sets this Planet's axial rotation time, seconds per full rotation.
+--- Sets this entity's axial rotation time, in seconds per full rotation.
+--- This uses the Spin component.
 --- Defaults to 0.
---- Example: planet:setAxialRotationTime(20)
+--- Example: entity:setAxialRotationTime(20)
 function Entity:setAxialRotationTime(rotation_time)
-    if spin ~= 0.0 then
+    if rotation_time ~= 0.0 then
         self.components.spin = {rate=360.0/rotation_time}
     else
         self.components.spin = nil
     end
     return self
 end
---- Sets a SpaceObject around which this SpaceObject orbits, as well as its orbital period in seconds. Setting time to 0 will stop movement, while still being locked in orbit.
---- An orbit can be cancelled by setting the target to nil
+--- Sets an entity around which this entity orbits, as well as its orbital period in seconds. Setting time to 0 will stop movement, while still being locked in orbit.
+--- An orbit can be cancelled by setting the target to nil.
 --- Example:
 --- moon:setOrbit(planet, 20)
 --- moon:setOrbit(nil) -- undo orbiting

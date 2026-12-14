@@ -487,6 +487,11 @@ void ShipAI::runOrders()
             if (auto ot = owner.getComponent<sp::Transform>()) {
                 auto target_position = tt->getPosition();
                 float circle_distance = 3000.0f;
+                auto target_physics = ai->order_target.getComponent<sp::Physics>();
+                if (target_physics){
+                    auto size = target_physics->getSize();
+                    circle_distance += glm::max(size.x, size.y);
+                }
                 target_position += vec2FromAngle(vec2ToAngle(target_position - ot->getPosition()) + 170.0f) * circle_distance;
                 flyTowards(target_position);
             }
@@ -931,7 +936,6 @@ float ShipAI::calculateFiringSolution(sp::ecs::Entity target, const MissileTubes
     auto target_position = tt->getPosition();
     const float target_distance = glm::length(ot->getPosition() - target_position);
     const float search_distance = std::min(short_range, target_distance + 500.0f);
-    const float target_angle = vec2ToAngle(target_position - ot->getPosition());
     const float fire_angle = ot->getRotation() + tube.direction;
     const float search_angle = 5.0f;
 
