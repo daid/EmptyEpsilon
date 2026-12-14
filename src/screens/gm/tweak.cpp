@@ -627,7 +627,8 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     } while(0);
 
     ADD_PAGE(tr("tweak-tab", "Lifetime"), LifeTime);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Remaining:"), LifeTime, lifetime);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Maximum (seconds):"), LifeTime, maximum);
+    // alive_for is public but just a counter, needs a read-only tweak
 
     ADD_PAGE(tr("tweak-tab", "Shields"), Shields);
     // Unsure how to access the shield component's front/rear systems
