@@ -15,11 +15,13 @@ public:
         BigEntity,
         SmallEntity,
     } state = InternalState::New;
-    uint32_t position_hash = 0;
 
-    void setRange(float range) { this->range = std::max(0.0f, range); }
+    uint32_t getPositionHash() const { return position_hash; }
+    void setPositionHash(uint32_t value) { this->position_hash = value; }
     float getRange() const { return this->range; }
+    void setRange(float range) { this->range = std::max(0.0f, range); }
 private:
+    uint32_t position_hash = 0;
     float range = 100.0f;
 };
 
@@ -31,8 +33,10 @@ public:
 
     float delay = 10.0f;
 
-    void setRange(float range) { this->range = std::max(0.0f, range); }
+    float getDelay() const { return delay; }
+    void setDelay(float value) { this->delay = std::max(0.0f, value); }
     float getRange() const { return this->range; }
+    void setRange(float range) { this->range = std::max(0.0f, range); }
 private:
     float range = 100.0f;
 };
