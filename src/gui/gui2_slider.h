@@ -12,6 +12,7 @@ protected:
     float min_value;
     float max_value;
     float value;
+    bool dragging = false;
     func_t func;
 
     const GuiThemeStyle* front_style;
@@ -23,8 +24,12 @@ public:
     virtual bool onMouseDown(sp::io::Pointer::Button button, glm::vec2 position, sp::io::Pointer::ID id) override;
     virtual void onMouseDrag(glm::vec2 position, sp::io::Pointer::ID id) override;
     virtual void onMouseUp(glm::vec2 position, sp::io::Pointer::ID id) override;
+    virtual void onFocusLost() override;
 
     GuiBasicSlider* setValue(float value);
+    // Detect drag state to prevent user interaction from being overridden by
+    // replication or other external value changes.
+    bool isDragging() const { return dragging; }
     GuiBasicSlider* setRange(float min, float max);
     float getValue() const;
     float getRangeMin() const { return min_value; }

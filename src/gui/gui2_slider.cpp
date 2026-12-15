@@ -35,6 +35,7 @@ void GuiBasicSlider::onDraw(sp::RenderTarget& renderer)
 
 bool GuiBasicSlider::onMouseDown(sp::io::Pointer::Button button, glm::vec2 position, sp::io::Pointer::ID id)
 {
+    dragging = true;
     onMouseDrag(position, id);
     return true;
 }
@@ -65,17 +66,30 @@ void GuiBasicSlider::onMouseDrag(glm::vec2 position, sp::io::Pointer::ID id)
         if (func)
         {
             func_t f = func;
+            // Allow the callback itself to adjust the value (e.g. snap or round it) while dragging.
+            bool was_dragging = dragging;
+            dragging = false;
             f(value);
+            dragging = was_dragging;
         }
     }
 }
 
 void GuiBasicSlider::onMouseUp(glm::vec2 position, sp::io::Pointer::ID id)
 {
+    dragging = false;
+}
+
+void GuiBasicSlider::onFocusLost()
+{
+    dragging = false;
 }
 
 GuiBasicSlider* GuiBasicSlider::setValue(float value)
 {
+    // Don't update while dragging.
+    if (dragging) return this;
+
     if (min_value < max_value)
     {
         if (value < min_value)
@@ -172,6 +186,7 @@ void GuiSlider::onDraw(sp::RenderTarget& renderer)
 
 bool GuiSlider::onMouseDown(sp::io::Pointer::Button button, glm::vec2 position, sp::io::Pointer::ID id)
 {
+    dragging = true;
     onMouseDrag(position, id);
     return true;
 }
@@ -207,13 +222,18 @@ void GuiSlider::onMouseDrag(glm::vec2 position, sp::io::Pointer::ID id)
         if (func)
         {
             func_t f = func;
+            // Allow the callback to override dragging.
+            bool was_dragging = dragging;
+            dragging = false;
             f(value);
+            dragging = was_dragging;
         }
     }
 }
 
 void GuiSlider::onMouseUp(glm::vec2 position, sp::io::Pointer::ID id)
 {
+    dragging = false;
 }
 
 GuiSlider* GuiSlider::clearSnapValues()
