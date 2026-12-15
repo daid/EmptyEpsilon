@@ -24,6 +24,7 @@ public:
     GuiLabel* setAlignment(sp::Alignment alignment);
     GuiLabel* addBackground();
     GuiLabel* setVertical();
+    GuiLabel* setHorizontal();
     GuiLabel* setWrapped();
     GuiLabel* setClipped();
 };
