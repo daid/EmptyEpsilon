@@ -201,6 +201,12 @@ private:
         auto label = new GuiLabel(row, "", LABEL, 20); \
         label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
     } while(0)
+#define ADD_LABEL_BG(LABEL) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label->addBackground()->setAlignment(sp::Alignment::Center)->setSize(GuiElement::GuiSizeMax, 30); \
+    } while(0)
 #define ADD_TEXT_TWEAK(LABEL, COMPONENT, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
@@ -529,12 +535,13 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Speed reverse:"), ImpulseEngine, max_speed_reverse);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Acceleration forward:"), ImpulseEngine, acceleration_forward);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Acceleration reverse:"), ImpulseEngine, acceleration_reverse);
-    ADD_LABEL(tr("tweak-text", "Impulse engine system"));
+    ADD_LABEL(tr("tweak-text", "Speed/acceleration of 1 = 0.06U/min, 20 = 1.2U/min"));
+    ADD_LABEL_BG(tr("tweak-text", "Impulse engine system"));
     ADD_SHIP_SYSTEM_TWEAK(ImpulseEngine);
 
     ADD_PAGE(tr("tweak-tab", "Maneuvering thrusters"), ManeuveringThrusters);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Rotational speed:"), ManeuveringThrusters, speed);
-    ADD_LABEL(tr("tweak-text", "Maneuvering thrusters system"));
+    ADD_LABEL_BG(tr("tweak-text", "Maneuvering thrusters system"));
     ADD_SHIP_SYSTEM_TWEAK(ManeuveringThrusters);
 
     ADD_PAGE(tr("tweak-tab", "Combat thrusters"), CombatManeuveringThrusters);
@@ -543,7 +550,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 
     ADD_PAGE(tr("tweak-tab", "Beam system"), BeamWeaponSys);
     ADD_INT_SLIDER_TWEAK(tr("tweak-text", "Frequency:"), BeamWeaponSys, 0u, BeamWeaponSys::max_frequency, frequency);
-    ADD_LABEL(tr("tweak-text", "Beam weapons system"));
+    ADD_LABEL_BG(tr("tweak-text", "Beam weapons system"));
     ADD_SHIP_SYSTEM_TWEAK(BeamWeaponSys);
 
     ADD_PAGE(tr("tweak-tab", "Beam mounts"), BeamWeaponSys);
@@ -556,6 +563,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_VECTOR_NUM_SLIDER_TWEAK(tr("tweak-text", "Turret arc:"), BeamWeaponSys, mounts, 0.0f, 360.0f, turret_arc);
     ADD_VECTOR_NUM_SLIDER_TWEAK_GS(tr("tweak-text", "Turret direction:"), BeamWeaponSys, mounts, 0.0f, 360.0f, getTurretDirection, setTurretDirection);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Turret rotation rate:"), BeamWeaponSys, mounts, turret_rotation_rate);
+    ADD_LABEL(tr("tweak-text", "Rotation rate of 0.1 = 6 deg./sec., 1.0 = 60 deg./sec."));
 
     ADD_PAGE(tr("tweak-tab", "Missile system"), MissileTubes);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Homing missiles:"), MissileTubes, storage[MW_Homing]);
@@ -568,7 +576,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "HVLI capacity:"), MissileTubes, storage_max[MW_HVLI]);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Mines:"), MissileTubes, storage[MW_Mine]);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Mines capacity:"), MissileTubes, storage_max[MW_Mine]);
-    ADD_LABEL(tr("tweak-text", "Missile weapons system"));
+    ADD_LABEL_BG(tr("tweak-text", "Missile weapons system"));
     ADD_SHIP_SYSTEM_TWEAK(MissileTubes);
 
     ADD_PAGE(tr("tweak-tab", "Missile mounts"), MissileTubes);
@@ -584,7 +592,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 
     ADD_PAGE(tr("tweak-tab", "Shields"), Shields);
     // Unsure how to access the shield component's front/rear systems
-    // ADD_LABEL(tr("tweak-text", "Shields systems"));
+    // ADD_LABEL_BG(tr("tweak-text", "Shields systems"));
     // ADD_SHIP_SYSTEM_TWEAK(Shields, front_system);
     // ADD_SHIP_SYSTEM_TWEAK(Shields, rear_system);
     ADD_BOOL_TWEAK(tr("tweak-text", "Active:"), Shields, active);
@@ -599,14 +607,14 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_PAGE(tr("tweak-tab", "Warp drive"), WarpDrive);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max level:"), WarpDrive, max_level);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Speed per level:"), WarpDrive, speed_per_level);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy per second:"), WarpDrive, energy_warp_per_second);
-    ADD_LABEL(tr("tweak-text", "Warp drive system"));
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy use per second:"), WarpDrive, energy_warp_per_second);
+    ADD_LABEL_BG(tr("tweak-text", "Warp drive system"));
     ADD_SHIP_SYSTEM_TWEAK(WarpDrive);
 
     ADD_PAGE(tr("tweak-tab", "Jump drive"), JumpDrive);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Min distance:"), JumpDrive, min_distance);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max distance:"), JumpDrive, max_distance);
-    ADD_LABEL(tr("tweak-text", "Jump drive system"));
+    ADD_LABEL_BG(tr("tweak-text", "Jump drive system"));
     ADD_SHIP_SYSTEM_TWEAK(JumpDrive);
 
     // This fails, so there's no way to remove the AI component from a CPU ship,
@@ -620,7 +628,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy:"), Reactor, energy);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max energy:"), Reactor, max_energy);
     ADD_BOOL_TWEAK(tr("tweak-text", "Explode on overload:"), Reactor, overload_explode);
-    ADD_LABEL(tr("tweak-text", "Reactor system"));
+    ADD_LABEL_BG(tr("tweak-text", "Reactor system"));
     ADD_SHIP_SYSTEM_TWEAK(Reactor);
 
     ADD_PAGE(tr("tweak-tab", "Radar"), LongRangeRadar);

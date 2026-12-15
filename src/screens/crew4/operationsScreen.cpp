@@ -86,7 +86,7 @@ OperationScreen::OperationScreen(GuiContainer* owner)
         ->setAttribute("layout", "verticalbottom");
 
     // Manage comms.
-    (new GuiOpenCommsButton(relay_functions, "OPEN_COMMS_BUTTON", tr("Open comms"), &science->targets))
+    (new GuiOpenCommsButton(relay_functions, "OPEN_COMMS_BUTTON", tr("comms-button", "Open comms"), &science->targets))
         ->setSize(200.0f, 50.0f);
 
     // Manage waypoints.

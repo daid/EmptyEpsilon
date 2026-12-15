@@ -129,7 +129,7 @@ void GuiDockingButton::onUpdate()
             for (int i = 0; i < static_cast<int>(dock_targets.size()); i++)
             {
                 // Use the callsign if available for the entry name.
-                string name = tr("Unknown");
+                string name = tr("docking-target-callsign", "Unknown");
                 if (auto cs = dock_targets[i].getComponent<CallSign>())
                     name = cs->callsign;
                 target_list->addEntry(name, string(i));

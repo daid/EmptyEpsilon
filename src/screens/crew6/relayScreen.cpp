@@ -175,7 +175,7 @@ RelayScreen::RelayScreen(GuiContainer* owner, bool allow_comms)
         ->hide();
 
     // Open comms button.
-    (new GuiOpenCommsButton(option_buttons, "OPEN_COMMS_BUTTON", allow_comms == true ? tr("Open comms") : tr("Link to comms"), &targets))
+    (new GuiOpenCommsButton(option_buttons, "OPEN_COMMS_BUTTON", allow_comms == true ? tr("comms-button", "Open comms") : tr("comms-button", "Link to comms"), &targets))
         ->setSize(GuiElement::GuiSizeMax, 50.0f);
 
     // Hack target
