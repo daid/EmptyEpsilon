@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Empty Epsilon\n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-12-03 08:27+0100\n"
+"PO-Revision-Date: 2026-12-03 20:06+0100\n"
 "Last-Translator: muerteFR\n"
 "Language-Team: muerteFR\n"
 "Language: fr_FR\n"
@@ -1379,12 +1379,12 @@ msgstr ""
 #: src/screens/gm/chatDialog.cpp:77
 msgctxt "chatGM"
 msgid "Target - Destroyed"
-msgstr "Cible - détruite"
+msgstr "Cible - Détruite"
 
 #: src/screens/gm/chatDialog.cpp:82
 msgctxt "chatGM"
 msgid "Target - No Transmitter"
-msgstr ""
+msgstr "Cible - Plus d'émetteur"
 
 #: src/screens/gm/chatDialog.cpp:97
 msgctxt "chatGM"
@@ -2727,7 +2727,7 @@ msgstr "Normal"
 #: src/systems/comms.cpp:91 src/systems/comms.cpp:173
 msgctxt "chatdialog"
 msgid "Opened comms with {name}"
-msgstr "Communication établie avec {name}"
+msgstr "Communication établie avec {name} :"
 
 #: src/systems/comms.cpp:94
 msgctxt "shiplog"
@@ -2737,7 +2737,7 @@ msgstr "Salutations : {name}."
 #: src/systems/comms.cpp:116 src/systems/comms.cpp:117
 msgctxt "chatdialog"
 msgid "Opened comms to {callsign}"
-msgstr "Communication établie avec {callsign}"
+msgstr "Communication établie avec {callsign} :"
 
 #: src/systems/comms.cpp:119 src/systems/comms.cpp:121
 msgctxt "shiplog"
