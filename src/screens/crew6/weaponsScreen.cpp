@@ -204,6 +204,9 @@ void WeaponsScreen::onUpdate()
             my_player_info->commandSetTarget(targets.get());
         }
     }
+    // Clear selected target.
+    if (keys.weapons_clear_target.getDown())
+        my_player_info->commandSetTarget(sp::ecs::Entity());
 
     // Manual missile aiming keybinds.
     auto aim_adjust = keys.weapons_aim_left.getValue() - keys.weapons_aim_right.getValue();
