@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Empty Epsilon\n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-12-03 20:06+0100\n"
-"Last-Translator: muerteFR\n"
+"PO-Revision-Date: 2026-12-15 11:41-0800\n"
+"Last-Translator: oznogon\n"
 "Language-Team: muerteFR\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
@@ -118,13 +118,14 @@ msgid "setting"
 msgstr "Réglage"
 
 #: src/tutorialGame.cpp:97
+msgctxt "tutorial-next-step"
 msgid "Next"
 msgstr "Suivant"
 
 #: src/tutorialGame.cpp:104
-#, fuzzy
+msgctxt "tutorial-restart"
 msgid "Reset"
-msgstr "Réinitialiser ??? Tuto Ou ca ?"
+msgstr "Recommencer"
 
 #: src/menus/joinServerMenu.cpp:19
 msgctxt "connectserver"
@@ -155,7 +156,7 @@ msgstr "Toujours connecté"
 #: src/menus/serverBrowseMenu.cpp:26
 msgctxt "game_client_disconnect_reason"
 msgid "failed to connect to server"
-msgstr "échec de connexion au serveur"
+msgstr "Échec de connexion au serveur"
 
 #: src/menus/serverBrowseMenu.cpp:28
 msgctxt "game_client_disconnect_reason"
@@ -173,10 +174,9 @@ msgid "timed out"
 msgstr "Délai écoulé"
 
 #: src/menus/serverBrowseMenu.cpp:34
-#, fuzzy
 msgctxt "game_client_disconnect_reason"
 msgid "unknown"
-msgstr "Inconnue ??????"
+msgstr "Cause inconnue"
 
 #: src/menus/serverBrowseMenu.cpp:36
 msgctxt "game_client_disconnect_reason"
@@ -189,7 +189,7 @@ msgid "unspecified error {error}"
 msgstr "Erreur non spécifiée {error}"
 
 #: src/menus/serverBrowseMenu.cpp:52 src/menus/tutorialMenu.cpp:67
-#: src/menus/optionsMenu.cpp:86 src/menus/hotkeyMenu.cpp:81
+#: src/menus/optionsMenu.cpp:87 src/menus/hotkeyMenu.cpp:81
 msgctxt "button"
 msgid "Back"
 msgstr "Retour"
@@ -283,91 +283,135 @@ msgid "Special thanks:"
 msgstr "Spécial remerciement :"
 
 #: src/menus/serverCreationScreen.cpp:38
+msgctxt "serverConfig"
 msgid "Server configuration"
 msgstr "Configuration du serveur"
 
 #: src/menus/serverCreationScreen.cpp:43
+msgctxt "serverConfig"
 msgid "Server name: "
 msgstr "Nom du serveur : "
 
 #: src/menus/serverCreationScreen.cpp:50
+msgctxt "serverConfig"
 msgid "Server password: "
 msgstr "Mot de passe du serveur : "
 
 #: src/menus/serverCreationScreen.cpp:57
+msgctxt "serverConfig"
 msgid "GM control code: "
 msgstr "Code du MJ : "
 
-#: src/menus/serverCreationScreen.cpp:64
+#: src/menus/serverCreationScreen.cpp:70
+msgctxt "serverConfig"
 msgid "List on master server: "
 msgstr "Référencer sur le serveur maître : "
 
-#: src/menus/serverCreationScreen.cpp:66
+#: src/menus/serverCreationScreen.cpp:72
+msgctxt "serverConfig"
 msgid "No"
 msgstr "Non"
 
-#: src/menus/serverCreationScreen.cpp:66
+#: src/menus/serverCreationScreen.cpp:72
+msgctxt "serverConfig"
 msgid "Yes"
 msgstr "Oui"
 
-#: src/menus/serverCreationScreen.cpp:70
+#: src/menus/serverCreationScreen.cpp:76
+msgctxt "serverConfig"
 msgid "Server port: "
 msgstr "Port du serveur : "
 
-#: src/menus/serverCreationScreen.cpp:75
+#: src/menus/serverCreationScreen.cpp:81
+msgctxt "serverConfig"
 msgid "Server info"
 msgstr "Infos du serveur"
 
-#: src/menus/serverCreationScreen.cpp:85
+#: src/menus/serverCreationScreen.cpp:91
+msgctxt "serverConfig"
 msgid "Server was configured to connect to reverse proxy:"
 msgstr "Le serveur a été configuré pour se connecter au proxy inverse :"
 
-#: src/menus/serverCreationScreen.cpp:98
+#: src/menus/serverCreationScreen.cpp:104
+msgctxt "serverConfig"
 msgid "Server IP: "
 msgstr "Adresse IP du serveur : "
 
-#: src/menus/serverCreationScreen.cpp:115
-#: src/menus/serverCreationScreen.cpp:162
-#: src/menus/serverCreationScreen.cpp:261 src/menus/shipSelectionScreen.cpp:379
+#: src/menus/serverCreationScreen.cpp:121
+#: src/menus/serverCreationScreen.cpp:168
+#: src/menus/serverCreationScreen.cpp:267 src/menus/shipSelectionScreen.cpp:379
 msgid "Close"
 msgstr "Retour"
 
-#: src/menus/serverCreationScreen.cpp:126
+#: src/menus/serverCreationScreen.cpp:132
+msgctxt "serverConfig"
 msgid "Start server"
 msgstr "Démarrer le serveur"
 
-#: src/menus/serverCreationScreen.cpp:134
+#: src/menus/serverCreationScreen.cpp:140
+msgctxt "serverConfig"
 msgid "Failed to start server on port {port}. Is it already in use?"
 msgstr ""
 "Impossible de démarrer le serveur sur le port {port}. Est-il déjà utilisé ?"
 
-#: src/menus/serverCreationScreen.cpp:169
+#: src/menus/serverCreationScreen.cpp:175
+msgctxt "serverConfig"
 msgid "Continue"
 msgstr "Continuer"
 
-#: src/menus/serverCreationScreen.cpp:231
+#: src/menus/serverCreationScreen.cpp:187
+msgctxt "serverConfig"
+msgid "Not connecting to masterserver?"
+msgstr "Serveur maître inaccessible?"
+
+#: src/menus/serverCreationScreen.cpp:191
+msgctxt "serverConfig"
+msgid "Connecting to master server"
+msgstr "Référencer sur le serveur maître : "
+
+#: src/menus/serverCreationScreen.cpp:195
+msgctxt "serverConfig"
+msgid "Master server connection successful"
+msgstr "Connexion au serveur maître réussie"
+
+#: src/menus/serverCreationScreen.cpp:199
+msgctxt "serverConfig"
+msgid "Failed to reach the master server."
+msgstr "Impossible de se connecter au serveur maître"
+
+#: src/menus/serverCreationScreen.cpp:203
+msgctxt "serverConfig"
+msgid "Port forwarding check failed."
+msgstr "Échec de la vérification de la redirection de port"
+
+#: src/menus/serverCreationScreen.cpp:237
+msgctxt "scenarioScreen"
 msgid "Category"
 msgstr "Catégories"
 
-#: src/menus/serverCreationScreen.cpp:238
+#: src/menus/serverCreationScreen.cpp:244
+msgctxt "scenarioScreen"
 msgid "Scenario"
 msgstr "Choix du scénario"
 
-#: src/menus/serverCreationScreen.cpp:248
+#: src/menus/serverCreationScreen.cpp:254
+msgctxt "scenarioScreen"
 msgid "Description"
 msgstr "Description"
 
-#: src/menus/serverCreationScreen.cpp:249
-#: src/menus/serverCreationScreen.cpp:329
+#: src/menus/serverCreationScreen.cpp:255
+#: src/menus/serverCreationScreen.cpp:335
+msgctxt "scenarioScreen"
 msgid "Select a scenario..."
 msgstr "Choisir un scénario..."
 
-#: src/menus/serverCreationScreen.cpp:269
-#: src/menus/serverCreationScreen.cpp:433
+#: src/menus/serverCreationScreen.cpp:275
+#: src/menus/serverCreationScreen.cpp:439
+msgctxt "scenarioScreen"
 msgid "Start scenario"
 msgstr "Démarrer le scénario"
 
-#: src/menus/serverCreationScreen.cpp:426
+#: src/menus/serverCreationScreen.cpp:432
 msgid "Back"
 msgstr "Retour"
 
@@ -380,48 +424,48 @@ msgstr "Tutoriels"
 msgid "Start Tutorial"
 msgstr "Tutoriel interactif"
 
-#: src/menus/optionsMenu.cpp:45
+#: src/menus/optionsMenu.cpp:46
 msgid "Graphics options"
 msgstr "Options graphiques"
 
-#: src/menus/optionsMenu.cpp:54
+#: src/menus/optionsMenu.cpp:55
 msgid "Audio options"
 msgstr "Options audio"
 
-#: src/menus/optionsMenu.cpp:63
+#: src/menus/optionsMenu.cpp:64
 msgid "Interface options"
 msgstr "Options d'interface"
 
-#: src/menus/optionsMenu.cpp:97
+#: src/menus/optionsMenu.cpp:98
 msgctxt "options"
 msgid "Save"
 msgstr "Sauvegarder"
 
-#: src/menus/optionsMenu.cpp:136
+#: src/menus/optionsMenu.cpp:137
 msgid "Interface language"
 msgstr "Langue"
 
-#: src/menus/optionsMenu.cpp:164 src/menus/optionsMenu.cpp:219
+#: src/menus/optionsMenu.cpp:166 src/menus/optionsMenu.cpp:221
 msgid "Click Back to apply change"
 msgstr "Sortir du menu pour appliquer les modifications"
 
-#: src/menus/optionsMenu.cpp:210
+#: src/menus/optionsMenu.cpp:212
 msgid "Interface theme"
 msgstr "Police de caractères"
 
-#: src/menus/optionsMenu.cpp:227
+#: src/menus/optionsMenu.cpp:229
 msgid "Control options"
 msgstr "Options de contrôle"
 
-#: src/menus/optionsMenu.cpp:232
+#: src/menus/optionsMenu.cpp:234
 msgid "Configure keyboard/joystick"
 msgstr "Configurer Clavier et Joystick"
 
-#: src/menus/optionsMenu.cpp:248
+#: src/menus/optionsMenu.cpp:250
 msgid "Radar rotation lock"
 msgstr "Verrouillage rotation écrans radar"
 
-#: src/menus/optionsMenu.cpp:261
+#: src/menus/optionsMenu.cpp:263
 msgctxt "radar_locks"
 msgid ""
 "Helms, Tactical,\n"
@@ -430,38 +474,36 @@ msgstr ""
 "Navig., Pilot.-arm.,\n"
 "Vaisseau autonome"
 
-#: src/menus/optionsMenu.cpp:265
-#, fuzzy
+#: src/menus/optionsMenu.cpp:267
 msgctxt "radar_locks"
 msgid "Lock to 0"
-msgstr "Verrouiller à 0 ??????????????"
+msgstr "Verrouiller à 0"
 
-#: src/menus/optionsMenu.cpp:272 src/menus/optionsMenu.cpp:276
-#: src/menus/optionsMenu.cpp:296 src/menus/optionsMenu.cpp:300
-#: src/menus/optionsMenu.cpp:321 src/menus/optionsMenu.cpp:325
+#: src/menus/optionsMenu.cpp:274 src/menus/optionsMenu.cpp:278
+#: src/menus/optionsMenu.cpp:298 src/menus/optionsMenu.cpp:302
+#: src/menus/optionsMenu.cpp:323 src/menus/optionsMenu.cpp:327
 msgctxt "radar_locks"
 msgid "Radar rotates"
 msgstr "Radar tourne"
 
-#: src/menus/optionsMenu.cpp:272 src/menus/optionsMenu.cpp:276
-#: src/menus/optionsMenu.cpp:296 src/menus/optionsMenu.cpp:300
-#: src/menus/optionsMenu.cpp:321 src/menus/optionsMenu.cpp:325
+#: src/menus/optionsMenu.cpp:274 src/menus/optionsMenu.cpp:278
+#: src/menus/optionsMenu.cpp:298 src/menus/optionsMenu.cpp:302
+#: src/menus/optionsMenu.cpp:323 src/menus/optionsMenu.cpp:327
 msgctxt "radar_locks"
 msgid "Ship rotates"
 msgstr "Vaisseau tourne"
 
-#: src/menus/optionsMenu.cpp:287
+#: src/menus/optionsMenu.cpp:289
 msgctxt "radar_locks"
 msgid "Weapons"
 msgstr "Armement"
 
-#: src/menus/optionsMenu.cpp:291 src/menus/optionsMenu.cpp:315
-#, fuzzy
+#: src/menus/optionsMenu.cpp:293 src/menus/optionsMenu.cpp:317
 msgctxt "radar_locks"
 msgid "Lock"
-msgstr "Verrou ??????"
+msgstr "Verrouiller"
 
-#: src/menus/optionsMenu.cpp:311
+#: src/menus/optionsMenu.cpp:313
 msgctxt "radar_locks"
 msgid ""
 "Science,\n"
@@ -470,70 +512,68 @@ msgstr ""
 "Science,\n"
 "Opérations"
 
-#: src/menus/optionsMenu.cpp:333
+#: src/menus/optionsMenu.cpp:335
 msgid "Fullscreen toggle"
 msgstr "Activer/désactiver le plein écran"
 
-#: src/menus/optionsMenu.cpp:363
+#: src/menus/optionsMenu.cpp:365
 msgid "Restart EmptyEpsilon to apply FSAA change"
 msgstr ""
 "Relancer le jeu pour appliquer la modification anti-aliasing FSAA "
 "(anticrénelage)"
 
-#: src/menus/optionsMenu.cpp:372 src/menus/optionsMenu.cpp:377
+#: src/menus/optionsMenu.cpp:374 src/menus/optionsMenu.cpp:379
 msgid "FoV: {fov}"
 msgstr "Champ de vision de l'écran principal : {fov}° (par défaut 60°)"
 
-#: src/menus/optionsMenu.cpp:393 src/menus/optionsMenu.cpp:398
+#: src/menus/optionsMenu.cpp:395 src/menus/optionsMenu.cpp:400
 msgid "Sound Volume: {volume}%"
 msgstr "Volume sonore : {volume} %"
 
-#: src/menus/optionsMenu.cpp:402
+#: src/menus/optionsMenu.cpp:404
 msgid "Music Playback"
 msgstr "Musique de fond"
 
-#: src/menus/optionsMenu.cpp:412 src/menus/optionsMenu.cpp:437
+#: src/menus/optionsMenu.cpp:414 src/menus/optionsMenu.cpp:439
 msgid "Disabled"
 msgstr "Désactivé"
 
-#: src/menus/optionsMenu.cpp:412 src/menus/optionsMenu.cpp:437
+#: src/menus/optionsMenu.cpp:414 src/menus/optionsMenu.cpp:439
 msgid "Enabled"
 msgstr "Activé"
 
-#: src/menus/optionsMenu.cpp:412 src/menus/optionsMenu.cpp:437
-#, fuzzy
+#: src/menus/optionsMenu.cpp:414 src/menus/optionsMenu.cpp:439
 msgid "Main Screen only"
-msgstr "Écran principal seul ???"
+msgstr "Écran principal uniquement"
 
-#: src/menus/optionsMenu.cpp:418 src/menus/optionsMenu.cpp:423
+#: src/menus/optionsMenu.cpp:420 src/menus/optionsMenu.cpp:425
 msgid "Music Volume: {volume}%"
 msgstr "Volume musique : {volume} %"
 
-#: src/menus/optionsMenu.cpp:427
+#: src/menus/optionsMenu.cpp:429
 msgid "Impulse Engine sound"
 msgstr "Son du moteur à impulsion"
 
-#: src/menus/optionsMenu.cpp:443 src/menus/optionsMenu.cpp:448
+#: src/menus/optionsMenu.cpp:445 src/menus/optionsMenu.cpp:450
 msgid "Impulse Volume: {volume}%"
 msgstr "Volume moteur : {volume} %"
 
-#: src/menus/optionsMenu.cpp:460
+#: src/menus/optionsMenu.cpp:462
 msgid "Preview Soundtracks"
 msgstr "Écoute des bandes-son"
 
 #: src/menus/shipSelectionScreen.cpp:49 src/menus/shipSelectionScreen.cpp:680
+msgctxt "passwordScreen"
 msgid "Enter this ship's control code:"
 msgstr "Veuillez saisir le code de contrôle du vaisseau :"
 
-#: src/menus/shipSelectionScreen.cpp:74
+#: src/menus/shipSelectionScreen.cpp:74 src/menus/shipSelectionScreen.cpp:81
+msgctxt "passwordScreen"
 msgid "Ok"
 msgstr "Ok"
 
-#: src/menus/shipSelectionScreen.cpp:81
-msgid "OK"
-msgstr "Ok"
-
 #: src/menus/shipSelectionScreen.cpp:113
+msgctxt "passwordScreen"
 msgid ""
 "Control code accepted.\n"
 "Granting access."
@@ -542,6 +582,7 @@ msgstr ""
 "Accès accordé."
 
 #: src/menus/shipSelectionScreen.cpp:122
+msgctxt "passwordScreen"
 msgid "Incorrect control code. Re-enter code:"
 msgstr "Code de contrôle incorrect. Veuillez réessayer :"
 
@@ -555,6 +596,7 @@ msgstr "Maître de jeu (MJ)"
 
 #: src/menus/shipSelectionScreen.cpp:185 src/menus/shipSelectionScreen.cpp:224
 #: src/menus/shipSelectionScreen.cpp:262 src/menus/shipSelectionScreen.cpp:300
+msgctxt "passwordScreen"
 msgid "Enter the GM control code:"
 msgstr "Veuillez saisir le code de contrôle MJ :"
 
@@ -654,9 +696,8 @@ msgid "Connected players"
 msgstr "Joueurs connectés"
 
 #: src/menus/shipSelectionScreen.cpp:401
-#, fuzzy
 msgid "No players connected"
-msgstr "Aucun joueur connecté ???"
+msgstr "Aucun joueur connecté"
 
 #: src/menus/shipSelectionScreen.cpp:422
 msgid "No information for the selected ship type"
@@ -671,14 +712,12 @@ msgid "Create"
 msgstr "Créer"
 
 #: src/menus/shipSelectionScreen.cpp:466
-#, fuzzy
 msgid "No description provided"
-msgstr "Aucune description fournie ????"
+msgstr "Aucune description fournie"
 
 #: src/menus/shipSelectionScreen.cpp:480 src/menus/shipSelectionScreen.cpp:555
-#, fuzzy
 msgid "Player ship description"
-msgstr "Description vaisseaux joueur ???? Saffiche nulle part"
+msgstr "Description du vaisseau du joueur"
 
 #: src/menus/shipSelectionScreen.cpp:481 src/menus/shipSelectionScreen.cpp:554
 msgid "No player ship description available"
@@ -721,11 +760,11 @@ msgid "3D screens"
 msgstr "Écrans 3D"
 
 #: src/menus/shipSelectionScreen.cpp:786 src/menus/shipSelectionScreen.cpp:899
-#: src/menus/autoConnectScreen.cpp:293
+#: src/menus/autoConnectScreen.cpp:296
 msgid "Main screen"
 msgstr "Écran principal"
 
-#: src/menus/shipSelectionScreen.cpp:797 src/menus/autoConnectScreen.cpp:290
+#: src/menus/shipSelectionScreen.cpp:797 src/menus/autoConnectScreen.cpp:293
 msgid "Ship window"
 msgstr "Vue interne. Angle :"
 
@@ -765,42 +804,50 @@ msgstr "Aucun membre d'équipage affecté à ce vaisseau."
 msgid "Main screen (split)"
 msgstr "+ Vue principale"
 
-#: src/menus/autoConnectScreen.cpp:31 src/menus/autoConnectScreen.cpp:108
+#: src/menus/autoConnectScreen.cpp:31 src/menus/autoConnectScreen.cpp:111
+msgctxt "autoconnect-client-scanning"
 msgid "Searching for server..."
 msgstr "Recherche d'un serveur..."
 
 #: src/menus/autoConnectScreen.cpp:87
-#, fuzzy
-msgid "Using autoconnect server "
-msgstr "Utilisation de la connexion automatique au serveur ????"
+msgctxt "autoconnect-client-scanning"
+msgid "Using autoconnect server {address}:{port}"
+msgstr "Connexion automatique au serveur {address}:{port}"
 
-#: src/menus/autoConnectScreen.cpp:99
-#, fuzzy
-msgid "Found server "
-msgstr "Serveur trouvé ????"
+#: src/menus/autoConnectScreen.cpp:102
+msgctxt "autoconnect-client-scanning"
+msgid "Found server {name}"
+msgstr "Serveur trouvé : {name}"
 
-#: src/menus/autoConnectScreen.cpp:116
-#, fuzzy
-msgid "Connecting: "
-msgstr "Connexion : ????"
+#: src/menus/autoConnectScreen.cpp:119
+msgctxt "autoconnect-client-connecting"
+msgid "Connecting: {address}"
+msgstr "Connexion en cours : {address}"
 
-#: src/menus/autoConnectScreen.cpp:118
-#, fuzzy
+#: src/menus/autoConnectScreen.cpp:121
+msgctxt "autoconnect-client-connecting"
 msgid "Connecting..."
-msgstr "Connexion en cours… ????"
+msgstr "Connexion en cours..."
 
-#: src/menus/autoConnectScreen.cpp:146
-msgid "Waiting for ship on "
-msgstr "En attente d'un vaisseau pour embarquement sur "
+#: src/menus/autoConnectScreen.cpp:149
+msgctxt "autoconnect-client-connected"
+msgid "Waiting for ship on {address}..."
+msgstr "En attente d’un vaisseau sur {address}..."
 
-#: src/menus/autoConnectScreen.cpp:148
+#: src/menus/autoConnectScreen.cpp:151
+msgctxt "autoconnect-client-connected"
 msgid "Waiting for ship..."
-msgstr "En attente d'un vaisseau pour embarquement..."
+msgstr "En attente d’un vaisseau..."
 
-#: src/menus/autoConnectScreen.cpp:179
-#, fuzzy
+#: src/menus/autoConnectScreen.cpp:182
+msgctxt "autoconnect-client-connected"
 msgid "Connected, waiting for game data..."
-msgstr "Connecté, en attente des données de jeu… ????"
+msgstr "Connecté, en attente des données de jeu..."
+
+#: src/menus/autoConnectScreen.cpp:301
+msgctxt "autoconnect-position"
+msgid "None"
+msgstr "Aucun"
 
 #: src/menus/hotkeyMenu.cpp:41
 msgid "Configure Keyboard/Joystick"
@@ -828,12 +875,12 @@ msgstr "Réinitialiser"
 
 #: src/menus/luaConsole.cpp:22 src/screens/crewStationScreen.cpp:73
 #: src/screens/mainScreen.cpp:62 src/screens/gm/gameMasterScreen.cpp:359
-#: src/gui/hotkeyConfig.cpp:356 src/gui/hotkeyConfig.cpp:357
-#: src/gui/hotkeyConfig.cpp:358 src/gui/hotkeyConfig.cpp:359
-#: src/gui/hotkeyConfig.cpp:360 src/gui/hotkeyConfig.cpp:361
-#: src/gui/hotkeyConfig.cpp:362 src/gui/hotkeyConfig.cpp:363
-#: src/gui/hotkeyConfig.cpp:364 src/gui/hotkeyConfig.cpp:365
-#: src/gui/hotkeyConfig.cpp:367 src/gui/hotkeyConfig.cpp:372
+#: src/gui/hotkeyConfig.cpp:381 src/gui/hotkeyConfig.cpp:382
+#: src/gui/hotkeyConfig.cpp:383 src/gui/hotkeyConfig.cpp:384
+#: src/gui/hotkeyConfig.cpp:385 src/gui/hotkeyConfig.cpp:386
+#: src/gui/hotkeyConfig.cpp:387 src/gui/hotkeyConfig.cpp:388
+#: src/gui/hotkeyConfig.cpp:389 src/gui/hotkeyConfig.cpp:390
+#: src/gui/hotkeyConfig.cpp:392 src/gui/hotkeyConfig.cpp:397
 msgctxt "hotkey_menu"
 msgid "General"
 msgstr "Général"
@@ -872,7 +919,7 @@ msgid "{label}: {button}\n"
 msgstr "{label} : {button}\n"
 
 #: src/screens/crewStationScreen.cpp:56 src/screens/gm/gameMasterScreen.cpp:347
-#: src/screens/gm/tweak.cpp:537 src/screenComponents/commsOverlay.cpp:115
+#: src/screens/gm/tweak.cpp:676 src/screenComponents/commsOverlay.cpp:115
 #: src/screenComponents/commsOverlay.cpp:145
 #: src/screenComponents/hackingDialog.cpp:47
 msgctxt "button"
@@ -882,7 +929,7 @@ msgstr "Fermer"
 #: src/screens/crewStationScreen.cpp:73
 msgctxt "hotkey_menu"
 msgid "Crew screen"
-msgstr ""
+msgstr "Console équipage"
 
 #: src/screens/crewStationScreen.cpp:217 src/screens/mainScreen.cpp:74
 #: src/screens/spectatorScreen.cpp:122
@@ -891,11 +938,11 @@ msgstr ""
 "-\n"
 "Raccourcis supplémentaires disponibles dans les options."
 
-#: src/screens/mainScreen.cpp:62 src/gui/hotkeyConfig.cpp:385
-#: src/gui/hotkeyConfig.cpp:386 src/gui/hotkeyConfig.cpp:387
-#: src/gui/hotkeyConfig.cpp:388 src/gui/hotkeyConfig.cpp:389
-#: src/gui/hotkeyConfig.cpp:390 src/gui/hotkeyConfig.cpp:391
-#: src/gui/hotkeyConfig.cpp:392 src/gui/hotkeyConfig.cpp:393
+#: src/screens/mainScreen.cpp:62 src/gui/hotkeyConfig.cpp:410
+#: src/gui/hotkeyConfig.cpp:411 src/gui/hotkeyConfig.cpp:412
+#: src/gui/hotkeyConfig.cpp:413 src/gui/hotkeyConfig.cpp:414
+#: src/gui/hotkeyConfig.cpp:415 src/gui/hotkeyConfig.cpp:416
+#: src/gui/hotkeyConfig.cpp:417 src/gui/hotkeyConfig.cpp:418
 msgctxt "hotkey_menu"
 msgid "Main screen"
 msgstr "Écran principal"
@@ -911,11 +958,11 @@ msgid "Sector"
 msgstr "Secteur"
 
 #: src/screens/spectatorScreen.cpp:80
-#: src/screens/crew4/operationsScreen.cpp:116
-#: src/screens/crew6/relayScreen.cpp:208
+#: src/screens/crew4/operationsScreen.cpp:115
+#: src/screens/crew6/relayScreen.cpp:256
 #: src/screens/gm/gameMasterScreen.cpp:275
 msgid "Clock"
-msgstr "Horloge "
+msgstr "Horloge"
 
 #: src/screens/spectatorScreen.cpp:83
 msgctxt "gmTweak"
@@ -927,12 +974,12 @@ msgctxt "spectate"
 msgid "Follow"
 msgstr "Suivre"
 
-#: src/screens/spectatorScreen.cpp:110 src/gui/hotkeyConfig.cpp:557
+#: src/screens/spectatorScreen.cpp:110 src/gui/hotkeyConfig.cpp:605
 msgctxt "hotkey_menu"
 msgid "Spectator view"
 msgstr "Vue spectateurs (carte)"
 
-#: src/screens/spectatorScreen.cpp:110 src/gui/hotkeyConfig.cpp:64
+#: src/screens/spectatorScreen.cpp:110 src/gui/hotkeyConfig.cpp:66
 msgctxt "hotkey_menu"
 msgid "Top-down view"
 msgstr "Vue plongeante en 3D"
@@ -972,25 +1019,33 @@ msgid "gm_info"
 msgstr "gm_info"
 
 #: src/screens/crew4/operationsScreen.cpp:89
-#: src/screens/crew6/relayScreen.cpp:149
+#: src/screens/crew6/relayScreen.cpp:178
+#: src/screens/crew1/singlePilotScreen.cpp:136
 #: src/screenComponents/openCommsButton.cpp:31
+msgctxt "comms-button"
 msgid "Open comms"
 msgstr "Ouvrir comm."
 
 #: src/screens/crew4/operationsScreen.cpp:93
-#: src/screens/crew6/relayScreen.cpp:174
+#: src/screens/crew4/operationsScreen.cpp:159
+#: src/screens/crew6/relayScreen.cpp:206
 msgid "Place waypoint"
 msgstr "Placer marqueur"
 
 #: src/screens/crew4/operationsScreen.cpp:98
-#: src/screens/crew6/relayScreen.cpp:180
+#: src/screens/crew6/relayScreen.cpp:217
 msgid "Delete waypoint"
 msgstr "Suppr. marqueur"
 
 #: src/screens/crew4/operationsScreen.cpp:111
-#: src/screens/crew6/relayScreen.cpp:204
+#: src/screens/crew6/relayScreen.cpp:252
 msgid "Reputation"
-msgstr "Réputation "
+msgstr "Réputation"
+
+#: src/screens/crew4/operationsScreen.cpp:159
+#: src/screens/crew6/relayScreen.cpp:212 src/screens/crew6/relayScreen.cpp:445
+msgid "Cancel waypoint"
+msgstr "Annuler marqueur"
 
 #: src/screens/crew4/tacticalScreen.cpp:109
 #: src/screens/crew1/singlePilotScreen.cpp:121
@@ -1179,50 +1234,46 @@ msgctxt "scienceTab"
 msgid "Description"
 msgstr "Description"
 
-#: src/screens/crew6/relayScreen.cpp:122
+#: src/screens/crew6/relayScreen.cpp:148
 msgid "Callsign"
 msgstr "Nom"
 
-#: src/screens/crew6/relayScreen.cpp:125
+#: src/screens/crew6/relayScreen.cpp:151
 msgid "Faction"
 msgstr "Faction"
 
-#: src/screens/crew6/relayScreen.cpp:138
+#: src/screens/crew6/relayScreen.cpp:164
 #: src/screenComponents/dockingButton.cpp:137
 msgid "Cancel"
 msgstr "Annuler"
 
-#: src/screens/crew6/relayScreen.cpp:149
+#: src/screens/crew6/relayScreen.cpp:178
 #: src/screenComponents/openCommsButton.cpp:31
-#, fuzzy
+msgctxt "comms-button"
 msgid "Link to comms"
-msgstr "Lier a Communications ????"
+msgstr "Lier a Communications"
 
-#: src/screens/crew6/relayScreen.cpp:152
+#: src/screens/crew6/relayScreen.cpp:182
 msgid "Start hacking"
 msgstr "Démarrer piratage"
 
-#: src/screens/crew6/relayScreen.cpp:161
+#: src/screens/crew6/relayScreen.cpp:192
 msgid "Link to science"
 msgstr "Lier a Science"
 
-#: src/screens/crew6/relayScreen.cpp:177
-msgid "Cancel waypoint"
-msgstr "Annuler marqueur"
-
-#: src/screens/crew6/relayScreen.cpp:189
+#: src/screens/crew6/relayScreen.cpp:227
 msgid "Launch probe"
 msgstr "Largage sonde"
 
-#: src/screens/crew6/relayScreen.cpp:192
+#: src/screens/crew6/relayScreen.cpp:233 src/screens/crew6/relayScreen.cpp:480
 msgid "Cancel probe"
 msgstr "Annuler largage"
 
-#: src/screens/crew6/relayScreen.cpp:197
+#: src/screens/crew6/relayScreen.cpp:242
 msgid "Center on ship"
 msgstr "Verrouillage vaisseau"
 
-#: src/screens/crew6/relayScreen.cpp:340
+#: src/screens/crew6/relayScreen.cpp:390
 msgid "Launch probe ({stock})"
 msgstr "Largage sonde ({stock})"
 
@@ -1245,11 +1296,6 @@ msgstr "B. avant"
 msgctxt "shields"
 msgid "Rear"
 msgstr "B. arrière"
-
-#: src/screens/crew1/singlePilotScreen.cpp:136
-#, fuzzy
-msgid "Open Comms"
-msgstr "Ouvrir comm. ???? Saffiche nulle part"
 
 #: src/screens/extra/damcon.cpp:22
 msgctxt "damagecontrol"
@@ -1276,7 +1322,6 @@ msgid "Heat"
 msgstr "Surchauffe"
 
 #: src/screens/gm/gameMasterScreen.cpp:50
-#, fuzzy
 msgctxt "gm_info"
 msgid "Shield {n}"
 msgstr "Bouclier {n} "
@@ -1345,9 +1390,9 @@ msgstr "Au repos"
 msgid "Orders"
 msgstr "Ordres"
 
-#: src/screens/gm/gameMasterScreen.cpp:359 src/gui/hotkeyConfig.cpp:551
-#: src/gui/hotkeyConfig.cpp:552 src/gui/hotkeyConfig.cpp:553
-#: src/gui/hotkeyConfig.cpp:554
+#: src/screens/gm/gameMasterScreen.cpp:359 src/gui/hotkeyConfig.cpp:599
+#: src/gui/hotkeyConfig.cpp:600 src/gui/hotkeyConfig.cpp:601
+#: src/gui/hotkeyConfig.cpp:602
 msgctxt "hotkey_menu"
 msgid "GM screen"
 msgstr "Console Maître de jeu (MJ)"
@@ -1374,7 +1419,7 @@ msgstr "Annuler interception"
 #: src/screens/gm/chatDialog.cpp:56
 msgctxt "chatGM"
 msgid "Target - Using scripted comms"
-msgstr ""
+msgstr "Cible – Comm. gérées par script"
 
 #: src/screens/gm/chatDialog.cpp:77
 msgctxt "chatGM"
@@ -1421,600 +1466,657 @@ msgctxt "chatGM"
 msgid "{callsign} - Communicating as {target}"
 msgstr "{callsign} - Communiquer comme {target}"
 
-#: src/screens/gm/tweak.cpp:270
+#: src/screens/gm/tweak.cpp:392
 msgctxt "tweak-text"
 msgid "Health:"
 msgstr "État de santé actuel [-1 à Santé max] : "
 
-#: src/screens/gm/tweak.cpp:271
+#: src/screens/gm/tweak.cpp:393
 msgctxt "tweak-text"
 msgid "Health max:"
 msgstr "Santé max [-1 à 1] : "
 
-#: src/screens/gm/tweak.cpp:272
+#: src/screens/gm/tweak.cpp:394
 msgctxt "tweak-text"
 msgid "Heat:"
 msgstr "Surchauffe en cours (c%) : "
 
-#: src/screens/gm/tweak.cpp:273
+#: src/screens/gm/tweak.cpp:395
 msgctxt "tweak-text"
 msgid "Can be hacked:"
 msgstr "Peut être piraté : "
 
-#: src/screens/gm/tweak.cpp:274
+#: src/screens/gm/tweak.cpp:396
 msgctxt "tweak-text"
 msgid "Power factor:"
 msgstr "Quantité d'énergie tirée (facteur) : "
 
-#: src/screens/gm/tweak.cpp:275
+#: src/screens/gm/tweak.cpp:397
 msgctxt "tweak-text"
 msgid "Heat rate:"
 msgstr "Vitesse de prod./réduc. de chaleur (taux) : "
 
-#: src/screens/gm/tweak.cpp:276
+#: src/screens/gm/tweak.cpp:398
 msgctxt "tweak-text"
 msgid "Coolant change rate:"
 msgstr "Vitesse de réglage du liq. de refroid. (taux) : "
 
-#: src/screens/gm/tweak.cpp:277
+#: src/screens/gm/tweak.cpp:399
 msgctxt "tweak-text"
 msgid "Power change rate:"
 msgstr "Vitesse de réglage de la puissance (taux) : "
 
-#: src/screens/gm/tweak.cpp:278
+#: src/screens/gm/tweak.cpp:400
 msgctxt "tweak-text"
 msgid "Auto repair rate:"
 msgstr "Vitesse de réparation auto (taux/0.005) : "
 
-#: src/screens/gm/tweak.cpp:305
+#: src/screens/gm/tweak.cpp:426
+msgctxt "tweak-tab"
+msgid "Science Description"
+msgstr "Science : description"
+
+#: src/screens/gm/tweak.cpp:427
+msgctxt "tweak-text"
+msgid ""
+"Entity will be fully scanned from the start, unless a Scan State component "
+"is added"
+msgstr ""
+"L'entité sera entièrement scannée dès le début, sauf si un composant « État "
+"du scan » est ajouté"
+
+#: src/screens/gm/tweak.cpp:428
+msgctxt "tweak-text"
+msgid "Not scanned:"
+msgstr "Non scannée : "
+
+#: src/screens/gm/tweak.cpp:429
+msgctxt "tweak-text"
+msgid "Friend or Foe identified:"
+msgstr "Identification ami/ennemi : "
+
+#: src/screens/gm/tweak.cpp:430
+msgctxt "tweak-text"
+msgid "Simple scan:"
+msgstr "Scan simple : "
+
+#: src/screens/gm/tweak.cpp:431
+msgctxt "tweak-text"
+msgid "Fully scanned:"
+msgstr "Scan complet : "
+
+#: src/screens/gm/tweak.cpp:434
+msgctxt "tweak-tab"
+msgid "Scan State"
+msgstr "État du scan"
+
+#: src/screens/gm/tweak.cpp:435
+msgctxt "tweak-text"
+msgid "Allow simple scan:"
+msgstr "Mine autorisés : "
+
+#: src/screens/gm/tweak.cpp:436
+msgctxt "tweak-text"
+msgid "Scan Complexity:"
+msgstr "Complexité du scan : "
+
+#: src/screens/gm/tweak.cpp:437
+msgctxt "tweak-text"
+msgid "Scan Depth:"
+msgstr "Profondeur du scan :"
+
+#: src/screens/gm/tweak.cpp:441
 msgctxt "tweak-tab"
 msgid "Transform"
 msgstr "Position/Rotation"
 
-#: src/screens/gm/tweak.cpp:312
+#: src/screens/gm/tweak.cpp:448
 msgctxt "tweak-text"
 msgid "Position X:"
 msgstr "Position X : "
 
-#: src/screens/gm/tweak.cpp:334
+#: src/screens/gm/tweak.cpp:470
 msgctxt "tweak-text"
 msgid "Position Y:"
 msgstr "Position Y : "
 
-#: src/screens/gm/tweak.cpp:356
+#: src/screens/gm/tweak.cpp:492
 msgctxt "tweak-text"
 msgid "Rotation:"
 msgstr "Rotation (°) : "
 
-#: src/screens/gm/tweak.cpp:377
+#: src/screens/gm/tweak.cpp:513
 msgctxt "tweak-tab"
 msgid "Physics"
-msgstr "<- Matérialisé ->"
+msgstr "Matérialisé"
 
-#: src/screens/gm/tweak.cpp:380
+#: src/screens/gm/tweak.cpp:516
 msgctxt "tweak-tab"
 msgid "Callsign"
-msgstr "Nom"
+msgstr "Indicatif"
 
-#: src/screens/gm/tweak.cpp:381
+#: src/screens/gm/tweak.cpp:517
 msgctxt "tweak-text"
 msgid "Callsign:"
-msgstr "Nom : "
+msgstr "Indicatif : "
 
-#: src/screens/gm/tweak.cpp:383
+#: src/screens/gm/tweak.cpp:519
 msgctxt "tweak-tab"
 msgid "Type name"
 msgstr "Modèle"
 
-#: src/screens/gm/tweak.cpp:384
+#: src/screens/gm/tweak.cpp:520
 msgctxt "tweak-text"
 msgid "Type name:"
 msgstr "Nom du modèle : "
 
-#: src/screens/gm/tweak.cpp:385
+#: src/screens/gm/tweak.cpp:521
 msgctxt "tweak-text"
 msgid "Localized:"
 msgstr "Alias : "
 
-#: src/screens/gm/tweak.cpp:387
+#: src/screens/gm/tweak.cpp:523
 msgctxt "tweak-tab"
 msgid "Coolant"
 msgstr "Liq. de refroidissement"
 
-#: src/screens/gm/tweak.cpp:388 src/screens/gm/tweak.cpp:394
-#: src/screens/gm/tweak.cpp:466
+#: src/screens/gm/tweak.cpp:524 src/screens/gm/tweak.cpp:530
+#: src/screens/gm/tweak.cpp:604
 msgctxt "tweak-text"
 msgid "Max:"
 msgstr "Max : "
 
-#: src/screens/gm/tweak.cpp:389
+#: src/screens/gm/tweak.cpp:525
 msgctxt "tweak-text"
 msgid "Max per system:"
 msgstr "Max par système : "
 
-#: src/screens/gm/tweak.cpp:390
+#: src/screens/gm/tweak.cpp:526
 msgctxt "tweak-text"
 msgid "Auto levels:"
 msgstr "Activation de la gestion automatique : "
 
-#: src/screens/gm/tweak.cpp:392
+#: src/screens/gm/tweak.cpp:528
 msgctxt "tweak-tab"
 msgid "Hull"
 msgstr "Coque"
 
-#: src/screens/gm/tweak.cpp:393
+#: src/screens/gm/tweak.cpp:529
 msgctxt "tweak-text"
 msgid "Current:"
 msgstr "État actuel : "
 
-#: src/screens/gm/tweak.cpp:395
+#: src/screens/gm/tweak.cpp:531
 msgctxt "tweak-text"
 msgid "Allow destruction:"
 msgstr "Peut être détruit : "
 
-#: src/screens/gm/tweak.cpp:397
+#: src/screens/gm/tweak.cpp:533
 msgctxt "tweak-tab"
 msgid "Impulse engine"
 msgstr "Moteurs à impulsion"
 
-#: src/screens/gm/tweak.cpp:398
+#: src/screens/gm/tweak.cpp:534
 msgctxt "tweak-text"
 msgid "Speed forward:"
-msgstr "Vitesse max avant (1=0,06u/min;20=1,2u/min) : "
+msgstr "Vitesse max avant : "
 
-#: src/screens/gm/tweak.cpp:399
+#: src/screens/gm/tweak.cpp:535
 msgctxt "tweak-text"
 msgid "Speed reverse:"
-msgstr "Vitesse max arrière (1=0,06u/min;20=1,2u/min) : "
+msgstr "Vitesse max arrière : "
 
-#: src/screens/gm/tweak.cpp:400
+#: src/screens/gm/tweak.cpp:536
 msgctxt "tweak-text"
 msgid "Acceleration forward:"
 msgstr "Vit. d'accélération/décel. avant : "
 
-#: src/screens/gm/tweak.cpp:401
+#: src/screens/gm/tweak.cpp:537
 msgctxt "tweak-text"
 msgid "Acceleration reverse:"
 msgstr "Vit. d'accélération/décel. arrière : "
 
-#: src/screens/gm/tweak.cpp:402
+#: src/screens/gm/tweak.cpp:538
+msgctxt "tweak-text"
+msgid "Speed/acceleration of 1 = 0.06U/min, 20 = 1.2U/min"
+msgstr "Vit. d'accélération/décel. : 1 = 0,06 u/min ; 16,67 = 1 u/min ; 20 = 1,2 u/min"
+
+#: src/screens/gm/tweak.cpp:539
 msgctxt "tweak-text"
 msgid "Impulse engine system"
-msgstr "Système des moteurs à impulsion         "
+msgstr "Système des moteurs à impulsion"
 
-#: src/screens/gm/tweak.cpp:405
+#: src/screens/gm/tweak.cpp:542
 msgctxt "tweak-tab"
 msgid "Maneuvering thrusters"
 msgstr "Manœuvre"
 
-#: src/screens/gm/tweak.cpp:406
+#: src/screens/gm/tweak.cpp:543
 msgctxt "tweak-text"
 msgid "Rotational speed:"
 msgstr "Vitesse de rotation (°/s) : "
 
-#: src/screens/gm/tweak.cpp:407
+#: src/screens/gm/tweak.cpp:544
 msgctxt "tweak-text"
 msgid "Maneuvering thrusters system"
-msgstr "Système de manœuvre                 "
+msgstr "Système de manœuvre"
 
-#: src/screens/gm/tweak.cpp:410
+#: src/screens/gm/tweak.cpp:547
 msgctxt "tweak-tab"
 msgid "Combat thrusters"
 msgstr "Manœuvre de combat"
 
-#: src/screens/gm/tweak.cpp:411
+#: src/screens/gm/tweak.cpp:548
 msgctxt "tweak-text"
 msgid "Charge available:"
 msgstr "Charge actuelle (c%) : "
 
-#: src/screens/gm/tweak.cpp:412
+#: src/screens/gm/tweak.cpp:549
 msgctxt "tweak-text"
 msgid "Seconds to full recharge from 0:"
 msgstr "Délai de recharge complète (s) : "
 
-#: src/screens/gm/tweak.cpp:414
+#: src/screens/gm/tweak.cpp:551
 msgctxt "tweak-tab"
 msgid "Beam system"
 msgstr "Faisceaux : système"
 
-#: src/screens/gm/tweak.cpp:415 src/screens/gm/tweak.cpp:462
+#: src/screens/gm/tweak.cpp:552 src/screens/gm/tweak.cpp:600
 msgctxt "tweak-text"
 msgid "Frequency:"
-msgstr "Fréquence sélectionnée (Thz) : "
+msgstr "Fréquence sélectionnée (THz) : "
 
-#: src/screens/gm/tweak.cpp:416
+#: src/screens/gm/tweak.cpp:553
 msgctxt "tweak-text"
 msgid "Beam weapons system"
-msgstr "Système de faisceaux laser              "
+msgstr "Système de faisceaux laser"
 
-#: src/screens/gm/tweak.cpp:419
+#: src/screens/gm/tweak.cpp:556
 msgctxt "tweak-tab"
 msgid "Beam mounts"
 msgstr "Faisceaux : réglages"
 
-#: src/screens/gm/tweak.cpp:420 src/screens/gm/tweak.cpp:445
+#: src/screens/gm/tweak.cpp:557 src/screens/gm/tweak.cpp:583
 msgctxt "tweak-vector"
 msgid "Mounts"
 msgstr "Tube/faisceau monté n° "
 
-#: src/screens/gm/tweak.cpp:421
+#: src/screens/gm/tweak.cpp:558
 msgctxt "tweak-text"
 msgid "Arc:"
 msgstr "Amplitude de l'arc du faisceau (°) : "
 
-#: src/screens/gm/tweak.cpp:422 src/screens/gm/tweak.cpp:446
+#: src/screens/gm/tweak.cpp:559 src/screens/gm/tweak.cpp:584
 msgctxt "tweak-text"
 msgid "Direction:"
 msgstr "Orientation du faisceau (°) : "
 
-#: src/screens/gm/tweak.cpp:423
+#: src/screens/gm/tweak.cpp:560
 msgctxt "tweak-text"
 msgid "Range:"
 msgstr "Portée du faisceau (mU) : "
 
-#: src/screens/gm/tweak.cpp:424
+#: src/screens/gm/tweak.cpp:561
 msgctxt "tweak-text"
 msgid "Cycle time:"
 msgstr "Intervalle entre 2 tirs (s) : "
 
-#: src/screens/gm/tweak.cpp:425
+#: src/screens/gm/tweak.cpp:562
 msgctxt "tweak-text"
 msgid "Damage:"
 msgstr "Dégâts produits par tir : "
 
-#: src/screens/gm/tweak.cpp:426
+#: src/screens/gm/tweak.cpp:563
 msgctxt "tweak-text"
 msgid "Turret arc:"
 msgstr "Tourelle : amplitude du champ d'action (°) : "
 
-#: src/screens/gm/tweak.cpp:427
+#: src/screens/gm/tweak.cpp:564
 msgctxt "tweak-text"
 msgid "Turret direction:"
 msgstr "Tourelle : orientation du champ d'action (°) : "
 
-#: src/screens/gm/tweak.cpp:428
+#: src/screens/gm/tweak.cpp:565
 msgctxt "tweak-text"
 msgid "Turret rotation rate:"
-msgstr "Tourelle : vit. de rot. du faisceau (0,5=30°/s) : "
+msgstr "Tourelle : vit. de rot. du faisceau : "
 
-#: src/screens/gm/tweak.cpp:430
+#: src/screens/gm/tweak.cpp:566
+msgctxt "tweak-text"
+msgid "Rotation rate of 0.1 = 6 deg./sec., 1.0 = 60 deg./sec."
+msgstr "Vitesse de rotation : 1,0 = 60°/s."
+
+#: src/screens/gm/tweak.cpp:568
 msgctxt "tweak-tab"
 msgid "Missile system"
 msgstr "Missiles"
 
-#: src/screens/gm/tweak.cpp:431
+#: src/screens/gm/tweak.cpp:569
 msgctxt "tweak-text"
 msgid "Homing missiles:"
 msgstr "Stock actuel Homing : "
 
-#: src/screens/gm/tweak.cpp:432
+#: src/screens/gm/tweak.cpp:570
 msgctxt "tweak-text"
 msgid "Homing capacity:"
 msgstr "Capacité de stockage max Homing : "
 
-#: src/screens/gm/tweak.cpp:433
+#: src/screens/gm/tweak.cpp:571
 msgctxt "tweak-text"
 msgid "Nuke missiles:"
 msgstr "Stock actuel Nuke : "
 
-#: src/screens/gm/tweak.cpp:434
+#: src/screens/gm/tweak.cpp:572
 msgctxt "tweak-text"
 msgid "Nuke capacity:"
 msgstr "Capacité de stockage max Nuke : "
 
-#: src/screens/gm/tweak.cpp:435
+#: src/screens/gm/tweak.cpp:573
 msgctxt "tweak-text"
 msgid "EMP missiles:"
 msgstr "Stock actuel EMP : "
 
-#: src/screens/gm/tweak.cpp:436
+#: src/screens/gm/tweak.cpp:574
 msgctxt "tweak-text"
 msgid "EMP capacity:"
 msgstr "Capacité de stockage max EMP : "
 
-#: src/screens/gm/tweak.cpp:437
+#: src/screens/gm/tweak.cpp:575
 msgctxt "tweak-text"
 msgid "HVLI missiles:"
 msgstr "Stock actuel HVLI : "
 
-#: src/screens/gm/tweak.cpp:438
+#: src/screens/gm/tweak.cpp:576
 msgctxt "tweak-text"
 msgid "HVLI capacity:"
 msgstr "Capacité de stockage max HVLI : "
 
-#: src/screens/gm/tweak.cpp:439
+#: src/screens/gm/tweak.cpp:577
 msgctxt "tweak-text"
 msgid "Mines:"
 msgstr "Stock actuel Mine : "
 
-#: src/screens/gm/tweak.cpp:440
+#: src/screens/gm/tweak.cpp:578
 msgctxt "tweak-text"
 msgid "Mines capacity:"
 msgstr "Capacité de stockage max Mine : "
 
-#: src/screens/gm/tweak.cpp:441
+#: src/screens/gm/tweak.cpp:579
 msgctxt "tweak-text"
 msgid "Missile weapons system"
-msgstr "Système de missiles                  "
+msgstr "Système de missiles"
 
-#: src/screens/gm/tweak.cpp:444
+#: src/screens/gm/tweak.cpp:582
 msgctxt "tweak-tab"
 msgid "Missile mounts"
 msgstr "Tubes"
 
-#: src/screens/gm/tweak.cpp:447
+#: src/screens/gm/tweak.cpp:585
 msgctxt "tweak-text"
 msgid "Load time:"
 msgstr "Temps de (dé)chargement (s) : "
 
-#: src/screens/gm/tweak.cpp:448
+#: src/screens/gm/tweak.cpp:586
 msgctxt "tweak-text"
 msgid "Size:"
 msgstr "Taille : "
 
-#: src/screens/gm/tweak.cpp:449
+#: src/screens/gm/tweak.cpp:587
 msgctxt "tweak-text"
 msgid "Allow homing:"
 msgstr "Homing autorisés : "
 
-#: src/screens/gm/tweak.cpp:450
+#: src/screens/gm/tweak.cpp:588
 msgctxt "tweak-text"
 msgid "Allow nuke:"
 msgstr "Nuke autorisés : "
 
-#: src/screens/gm/tweak.cpp:451
+#: src/screens/gm/tweak.cpp:589
 msgctxt "tweak-text"
 msgid "Allow mine:"
 msgstr "Mine autorisés : "
 
-#: src/screens/gm/tweak.cpp:452
+#: src/screens/gm/tweak.cpp:590
 msgctxt "tweak-text"
 msgid "Allow EMP:"
 msgstr "EMP autorisés : "
 
-#: src/screens/gm/tweak.cpp:453
+#: src/screens/gm/tweak.cpp:591
 msgctxt "tweak-text"
 msgid "Allow HVLI:"
 msgstr "HVLI autorisés : "
 
-#: src/screens/gm/tweak.cpp:455
+#: src/screens/gm/tweak.cpp:593
 msgctxt "tweak-tab"
 msgid "Shields"
 msgstr "Boucliers"
 
-#: src/screens/gm/tweak.cpp:460 src/screens/gm/tweak.cpp:515
+#: src/screens/gm/tweak.cpp:598 src/screens/gm/tweak.cpp:654
 msgctxt "tweak-text"
 msgid "Active:"
 msgstr "Activation : "
 
-#: src/screens/gm/tweak.cpp:461
+#: src/screens/gm/tweak.cpp:599
 msgctxt "tweak-text"
 msgid "Seconds to recalibrate:"
 msgstr "Délai de recalibration (s) : "
 
-#: src/screens/gm/tweak.cpp:463
+#: src/screens/gm/tweak.cpp:601 src/screens/gm/tweak.cpp:610
 msgctxt "tweak-text"
 msgid "Energy use per second:"
-msgstr "Énergie tirée si activés (E/s) : "
+msgstr "Énergie consommée par seconde : "
 
-#: src/screens/gm/tweak.cpp:464
+#: src/screens/gm/tweak.cpp:602
 msgctxt "tweak-vector"
 msgid "Shields"
 msgstr "Bouclier n° "
 
-#: src/screens/gm/tweak.cpp:465
+#: src/screens/gm/tweak.cpp:603
 msgctxt "tweak-text"
 msgid "Level:"
 msgstr "État actuel : "
 
-#: src/screens/gm/tweak.cpp:468
+#: src/screens/gm/tweak.cpp:607
 msgctxt "tweak-tab"
 msgid "Warp drive"
 msgstr "Vitesse lumière"
 
-#: src/screens/gm/tweak.cpp:469
+#: src/screens/gm/tweak.cpp:608
 msgctxt "tweak-text"
 msgid "Max level:"
 msgstr "Nombre de niveau disponibles : "
 
-#: src/screens/gm/tweak.cpp:470
-#, fuzzy
+#: src/screens/gm/tweak.cpp:609
 msgctxt "tweak-text"
 msgid "Speed per level:"
-msgstr "Vitesse par niveau (taux???) : "
+msgstr "Vitesse par niveau : "
 
-#: src/screens/gm/tweak.cpp:471
-#, fuzzy
-msgctxt "tweak-text"
-msgid "Energy per second:"
-msgstr "Énergie tirée si activés (E/s???) : "
-
-#: src/screens/gm/tweak.cpp:472
+#: src/screens/gm/tweak.cpp:611
 msgctxt "tweak-text"
 msgid "Warp drive system"
-msgstr "Système de vitesse lumière              "
+msgstr "Système de vitesse lumière"
 
-#: src/screens/gm/tweak.cpp:475
+#: src/screens/gm/tweak.cpp:614
 msgctxt "tweak-tab"
 msgid "Jump drive"
 msgstr "Téléportation"
 
-#: src/screens/gm/tweak.cpp:476
+#: src/screens/gm/tweak.cpp:615
 msgctxt "tweak-text"
 msgid "Min distance:"
 msgstr "Portée de saut min (mU) : "
 
-#: src/screens/gm/tweak.cpp:477
+#: src/screens/gm/tweak.cpp:616
 msgctxt "tweak-text"
 msgid "Max distance:"
 msgstr "Portée de saut max (mU) : "
 
-#: src/screens/gm/tweak.cpp:478
+#: src/screens/gm/tweak.cpp:617
 msgctxt "tweak-text"
 msgid "Jump drive system"
-msgstr "Système de téléportation               "
+msgstr "Système de téléportation"
 
-#: src/screens/gm/tweak.cpp:485
+#: src/screens/gm/tweak.cpp:624
 msgctxt "tweak-tab"
 msgid "Player ship"
 msgstr "Vaisseau joueur"
 
-#: src/screens/gm/tweak.cpp:486
+#: src/screens/gm/tweak.cpp:625
 msgctxt "tweak-text"
 msgid "Control code:"
 msgstr "Code de contrôle MJ du vaisseau : "
 
-#: src/screens/gm/tweak.cpp:488
+#: src/screens/gm/tweak.cpp:627
 msgctxt "tweak-tab"
 msgid "Reactor"
 msgstr "Réacteur"
 
-#: src/screens/gm/tweak.cpp:489
+#: src/screens/gm/tweak.cpp:628
 msgctxt "tweak-text"
 msgid "Energy:"
 msgstr "Niveau d'énergie actuel : "
 
-#: src/screens/gm/tweak.cpp:490
+#: src/screens/gm/tweak.cpp:629
 msgctxt "tweak-text"
 msgid "Max energy:"
 msgstr "Niveau d'énergie max : "
 
-#: src/screens/gm/tweak.cpp:491
+#: src/screens/gm/tweak.cpp:630
 msgctxt "tweak-text"
 msgid "Explode on overload:"
 msgstr "Explose en cas de surcharge : "
 
-#: src/screens/gm/tweak.cpp:492
+#: src/screens/gm/tweak.cpp:631
 msgctxt "tweak-text"
 msgid "Reactor system"
-msgstr "Système du réacteur                   "
+msgstr "Système du réacteur"
 
-#: src/screens/gm/tweak.cpp:495
+#: src/screens/gm/tweak.cpp:634
 msgctxt "tweak-tab"
 msgid "Radar"
 msgstr "Écrans radar"
 
-#: src/screens/gm/tweak.cpp:496
+#: src/screens/gm/tweak.cpp:635
 msgctxt "tweak-text"
 msgid "Short-range radar range:"
 msgstr "Rayon du radar courte portée (mU) : "
 
-#: src/screens/gm/tweak.cpp:497
+#: src/screens/gm/tweak.cpp:636
 msgctxt "tweak-text"
 msgid "Long-range radar range:"
 msgstr "Rayon du radar longue portée (mU) : "
 
-#: src/screens/gm/tweak.cpp:499
+#: src/screens/gm/tweak.cpp:638
 msgctxt "tweak-tab"
 msgid "Scanner"
 msgstr "Analyse (scan)"
 
-#: src/screens/gm/tweak.cpp:500
+#: src/screens/gm/tweak.cpp:639
 msgctxt "tweak-text"
 msgid "Countdown delay:"
 msgstr "Décompte du scan en cours en mode auto (s) : "
 
-#: src/screens/gm/tweak.cpp:501
+#: src/screens/gm/tweak.cpp:640
 msgctxt "tweak-text"
 msgid "Max delay:"
 msgstr "Durée d'un scan en mode auto (s) : "
 
-#: src/screens/gm/tweak.cpp:503
+#: src/screens/gm/tweak.cpp:642
 msgctxt "tweak-tab"
 msgid "Comms receiver"
 msgstr "*Récepteur comm."
 
-#: src/screens/gm/tweak.cpp:504
+#: src/screens/gm/tweak.cpp:643
 msgctxt "tweak-tab"
 msgid "Comms transmitter"
 msgstr "*Émetteur comm."
 
-#: src/screens/gm/tweak.cpp:506
+#: src/screens/gm/tweak.cpp:645
 msgctxt "tweak-tab"
 msgid "Scan probe launcher"
 msgstr "Sondes"
 
-#: src/screens/gm/tweak.cpp:507
+#: src/screens/gm/tweak.cpp:646
 msgctxt "tweak-text"
 msgid "Stored probes:"
 msgstr "Stock actuel : "
 
-#: src/screens/gm/tweak.cpp:508
+#: src/screens/gm/tweak.cpp:647
 msgctxt "tweak-text"
 msgid "Max probe storage:"
 msgstr "Capacité max de stockage : "
 
-#: src/screens/gm/tweak.cpp:509
+#: src/screens/gm/tweak.cpp:648
 msgctxt "tweak-text"
 msgid "Probe restocking delay:"
 msgstr "Délai de réapprovisionnement toutes les (s) : "
 
-#: src/screens/gm/tweak.cpp:511
+#: src/screens/gm/tweak.cpp:650
 msgctxt "tweak-tab"
 msgid "Hacking"
 msgstr "Piratage"
 
-#: src/screens/gm/tweak.cpp:512
+#: src/screens/gm/tweak.cpp:651
 msgctxt "tweak-text"
 msgid "Effectiveness:"
 msgstr "Efficacité par tentative réussie (c%) : "
 
-#: src/screens/gm/tweak.cpp:514
+#: src/screens/gm/tweak.cpp:653
 msgctxt "tweak-tab"
 msgid "Self-destruct"
 msgstr "Autodestruction"
 
-#: src/screens/gm/tweak.cpp:516
+#: src/screens/gm/tweak.cpp:655
 msgctxt "tweak-text"
 msgid "Countdown:"
 msgstr "Compte à rebours (10s si non modifié) : "
 
-#: src/screens/gm/tweak.cpp:517
+#: src/screens/gm/tweak.cpp:656
 msgctxt "tweak-text"
 msgid "Blast damage:"
 msgstr "Dommages causés : "
 
-#: src/screens/gm/tweak.cpp:518
+#: src/screens/gm/tweak.cpp:657
 msgctxt "tweak-text"
 msgid "Blast radius:"
 msgstr "Portée de l'explosion (mU) : "
 
-#: src/screens/gm/tweak.cpp:520
+#: src/screens/gm/tweak.cpp:659
 msgctxt "tweak-tab"
 msgid "Radar obstruction"
 msgstr "Obstruction radar"
 
-#: src/screens/gm/tweak.cpp:521 src/screens/gm/tweak.cpp:525
+#: src/screens/gm/tweak.cpp:660 src/screens/gm/tweak.cpp:664
 msgctxt "tweak-text"
 msgid "Radius:"
 msgstr "Rayon d'action (mU) : "
 
-#: src/screens/gm/tweak.cpp:522
+#: src/screens/gm/tweak.cpp:661
 msgctxt "tweak-text"
 msgid "Obstructs radar behind:"
 msgstr "Obstrue la vue radar à l'arrière : "
 
-#: src/screens/gm/tweak.cpp:524
+#: src/screens/gm/tweak.cpp:663
 msgctxt "tweak-tab"
 msgid "Gravity"
 msgstr "Attraction magnétique"
 
-#: src/screens/gm/tweak.cpp:526
+#: src/screens/gm/tweak.cpp:665
 msgctxt "tweak-text"
 msgid "Force:"
 msgstr "Force d'attraction : "
 
-#: src/screens/gm/tweak.cpp:527
+#: src/screens/gm/tweak.cpp:666
 msgctxt "tweak-text"
 msgid "Black hole damage:"
 msgstr "Anéantissement (effet Trou noir) : "
 
-#: src/screens/gm/tweak.cpp:574
+#: src/screens/gm/tweak.cpp:715
 msgctxt "tweak-button"
 msgid "Remove component"
 msgstr "Supprimer ce composant"
 
-#: src/screens/gm/tweak.cpp:577
+#: src/screens/gm/tweak.cpp:718
 msgctxt "tweak-button"
 msgid "Create component"
 msgstr "Ajouter ce composant"
@@ -2121,9 +2223,9 @@ msgid "Request dock"
 msgstr "S'amarrer"
 
 #: src/screenComponents/dockingButton.cpp:132
-#, fuzzy
+msgctxt "docking-target-callsign"
 msgid "Unknown"
-msgstr "[non identifié] ???"
+msgstr "Non identifié"
 
 #: src/screenComponents/dockingButton.cpp:164
 msgid "Cancel docking"
@@ -2343,10 +2445,12 @@ msgid "{faction} wins"
 msgstr "{faction} gagne"
 
 #: src/screenComponents/openCommsButton.cpp:33
+msgctxt "comms-button"
 msgid "No comms target"
 msgstr "Communications"
 
 #: src/screenComponents/openCommsButton.cpp:35
+msgctxt "comms-button"
 msgid "Transmitting..."
 msgstr "Appel en cours..."
 
@@ -2803,1710 +2907,1179 @@ msgstr "Appel provenant de {name}."
 msgid "[New input]"
 msgstr "Nouv. entrée"
 
-#: src/gui/hotkeyConfig.cpp:30
+#: src/gui/hotkeyConfig.cpp:31
 msgctxt "hotkey_menu"
 msgid "Cinematic view"
 msgstr "Vue cinématique"
 
-#: src/gui/hotkeyConfig.cpp:31
+#: src/gui/hotkeyConfig.cpp:32
 msgctxt "hotkey_Cinematic"
 msgid "Toggle UI"
 msgstr "Activer/désactiver interface gestion"
 
-#: src/gui/hotkeyConfig.cpp:32
+#: src/gui/hotkeyConfig.cpp:33
 msgctxt "hotkey_Cinematic"
 msgid "Toggle callsigns"
-msgstr "Afficher/cacher les noms"
+msgstr "Aff./masq. les indicatifs"
 
-#: src/gui/hotkeyConfig.cpp:33
+#: src/gui/hotkeyConfig.cpp:34
 msgctxt "hotkey_Cinematic"
 msgid "Camera lock"
 msgstr "Verrouillage caméra vaisseaux joueur"
 
-#: src/gui/hotkeyConfig.cpp:34
+#: src/gui/hotkeyConfig.cpp:35
+msgctxt "hotkey_Cinematic"
+msgid "Camera lock on target"
+msgstr "Verrouillage caméra vaisseaux joueur"
+
+#: src/gui/hotkeyConfig.cpp:36
 msgctxt "hotkey_Cinematic"
 msgid "Camera cycle"
 msgstr "Basculement caméra auto (30s)"
 
-#: src/gui/hotkeyConfig.cpp:35
+#: src/gui/hotkeyConfig.cpp:37
 msgctxt "hotkey_Cinematic"
 msgid "Cycle previous player ship"
 msgstr "Basculer vaisseau verrouillé préc."
 
-#: src/gui/hotkeyConfig.cpp:36
+#: src/gui/hotkeyConfig.cpp:38
 msgctxt "hotkey_Cinematic"
 msgid "Cycle next player ship"
 msgstr "Basculer vaisseau verrouillé suivant"
 
-#: src/gui/hotkeyConfig.cpp:37
+#: src/gui/hotkeyConfig.cpp:39
 msgctxt "hotkey_Cinematic"
 msgid "Move forward"
 msgstr "Travelling caméra avant"
 
-#: src/gui/hotkeyConfig.cpp:38
+#: src/gui/hotkeyConfig.cpp:40
 msgctxt "hotkey_Cinematic"
 msgid "Move backward"
 msgstr "Travelling caméra arrière"
 
-#: src/gui/hotkeyConfig.cpp:39
+#: src/gui/hotkeyConfig.cpp:41
 msgctxt "hotkey_Cinematic"
 msgid "Strafe left"
 msgstr "Travelling caméra latéral gauche"
 
-#: src/gui/hotkeyConfig.cpp:40
+#: src/gui/hotkeyConfig.cpp:42
 msgctxt "hotkey_Cinematic"
 msgid "Strafe right"
 msgstr "Travelling caméra latéral droite"
 
-#: src/gui/hotkeyConfig.cpp:41
+#: src/gui/hotkeyConfig.cpp:43
 msgctxt "hotkey_Cinematic"
 msgid "Move up"
 msgstr "Travelling caméra vertical haut"
 
-#: src/gui/hotkeyConfig.cpp:42
+#: src/gui/hotkeyConfig.cpp:44
 msgctxt "hotkey_Cinematic"
 msgid "Move down"
 msgstr "Travelling caméra vertical bas"
 
-#: src/gui/hotkeyConfig.cpp:43
+#: src/gui/hotkeyConfig.cpp:45
 msgctxt "hotkey_Cinematic"
 msgid "Rotate left"
 msgstr "Pivoter caméra vers la gauche"
 
-#: src/gui/hotkeyConfig.cpp:44
+#: src/gui/hotkeyConfig.cpp:46
 msgctxt "hotkey_Cinematic"
 msgid "Rotate right"
 msgstr "Pivoter caméra vers la droite"
 
-#: src/gui/hotkeyConfig.cpp:45
+#: src/gui/hotkeyConfig.cpp:47
 msgctxt "hotkey_Cinematic"
 msgid "Tilt down"
 msgstr "Incliner caméra vers le bas"
 
-#: src/gui/hotkeyConfig.cpp:46
+#: src/gui/hotkeyConfig.cpp:48
 msgctxt "hotkey_Cinematic"
 msgid "Tilt up"
 msgstr "Incliner caméra vers le haut"
 
-#: src/gui/hotkeyConfig.cpp:65
+#: src/gui/hotkeyConfig.cpp:67
 msgctxt "hotkey_Topdown"
 msgid "Toggle UI"
 msgstr "Activer/désactiver interface gestion"
 
-#: src/gui/hotkeyConfig.cpp:66
+#: src/gui/hotkeyConfig.cpp:68
 msgctxt "hotkey_Topdown"
 msgid "Toggle callsigns"
-msgstr "Afficher/cacher les noms"
+msgstr "Aff./masq. les indicatifs"
 
-#: src/gui/hotkeyConfig.cpp:67
+#: src/gui/hotkeyConfig.cpp:69
 msgctxt "hotkey_Topdown"
 msgid "Camera lock"
 msgstr "Verrouillage caméra vaisseaux joueur"
 
-#: src/gui/hotkeyConfig.cpp:68
+#: src/gui/hotkeyConfig.cpp:70
 msgctxt "hotkey_Topdown"
 msgid "Cycle previous player ship"
 msgstr "Basculer vaisseau verrouillé préc."
 
-#: src/gui/hotkeyConfig.cpp:69
+#: src/gui/hotkeyConfig.cpp:71
 msgctxt "hotkey_Topdown"
 msgid "Cycle next player ship"
 msgstr "Basculer vaisseau verrouillé suivant"
 
-#: src/gui/hotkeyConfig.cpp:70
+#: src/gui/hotkeyConfig.cpp:72
 msgctxt "hotkey_Topdown"
 msgid "Pan up"
 msgstr "Déplacer carte vers le haut"
 
-#: src/gui/hotkeyConfig.cpp:71
+#: src/gui/hotkeyConfig.cpp:73
 msgctxt "hotkey_Topdown"
 msgid "Pan down"
 msgstr "Déplacer carte vers le bas"
 
-#: src/gui/hotkeyConfig.cpp:72
+#: src/gui/hotkeyConfig.cpp:74
 msgctxt "hotkey_Topdown"
 msgid "Pan left"
 msgstr "Déplacer carte vers la gauche"
 
-#: src/gui/hotkeyConfig.cpp:73
+#: src/gui/hotkeyConfig.cpp:75
 msgctxt "hotkey_Topdown"
 msgid "Pan right"
 msgstr "Déplacer carte vers la droite"
 
-#: src/gui/hotkeyConfig.cpp:356
+#: src/gui/hotkeyConfig.cpp:381
 msgctxt "hotkey_General"
 msgid "Pause game"
 msgstr "Mettre le jeu en pause"
 
-#: src/gui/hotkeyConfig.cpp:357
+#: src/gui/hotkeyConfig.cpp:382
 msgctxt "hotkey_General"
 msgid "Show in-game help"
 msgstr "Afficher l'aide en jeu"
 
-#: src/gui/hotkeyConfig.cpp:358
+#: src/gui/hotkeyConfig.cpp:383
 msgctxt "hotkey_General"
 msgid "Return to ship options menu"
 msgstr "Retour au menu selection vaisseaux"
 
-#: src/gui/hotkeyConfig.cpp:359
+#: src/gui/hotkeyConfig.cpp:384
 msgctxt "hotkey_General"
 msgid "Zoom in on zoomable screens"
 msgstr "Zoomer sur écrans zoomables"
 
-#: src/gui/hotkeyConfig.cpp:360
+#: src/gui/hotkeyConfig.cpp:385
 msgctxt "hotkey_General"
 msgid "Zoom out on zoomable screens"
 msgstr "Dézoomer sur écrans zoomables"
 
-#: src/gui/hotkeyConfig.cpp:361
+#: src/gui/hotkeyConfig.cpp:386
 msgctxt "hotkey_General"
 msgid "Broadcast voice chat to server"
 msgstr "Diffuser chat vocal sur le serveur"
 
-#: src/gui/hotkeyConfig.cpp:362
+#: src/gui/hotkeyConfig.cpp:387
 msgctxt "hotkey_General"
 msgid "Broadcast voice chat to ship"
 msgstr "Diffuser chat vocal sur le vaisseau"
 
-#: src/gui/hotkeyConfig.cpp:363
+#: src/gui/hotkeyConfig.cpp:388
 msgctxt "hotkey_General"
 msgid "Fullscreen toggle"
 msgstr "Activer/désactiver le plein écran"
 
-#: src/gui/hotkeyConfig.cpp:364
+#: src/gui/hotkeyConfig.cpp:389
 msgctxt "hotkey_General"
 msgid "Show FPS"
 msgstr "Afficher les FPS"
 
-#: src/gui/hotkeyConfig.cpp:365
+#: src/gui/hotkeyConfig.cpp:390
 msgctxt "hotkey_General"
 msgid "Show debug timing"
 msgstr "Afficher graphique débogage temps"
 
-#: src/gui/hotkeyConfig.cpp:367
-#, fuzzy
+#: src/gui/hotkeyConfig.cpp:392
 msgctxt "hotkey_General"
 msgid "Show debug colliders"
-msgstr "Afficher les collisions de débogage ??????"
+msgstr "Formes coll. (debug)"
 
-#: src/gui/hotkeyConfig.cpp:372
+#: src/gui/hotkeyConfig.cpp:397
 msgctxt "hotkey_General"
 msgid "Custom button slot {number}"
 msgstr "Emplacement bouton personnalisé {number}"
 
-#: src/gui/hotkeyConfig.cpp:376 src/gui/hotkeyConfig.cpp:377
-#: src/gui/hotkeyConfig.cpp:378 src/gui/hotkeyConfig.cpp:379
-#: src/gui/hotkeyConfig.cpp:380 src/gui/hotkeyConfig.cpp:381
-#: src/gui/hotkeyConfig.cpp:382
+#: src/gui/hotkeyConfig.cpp:401 src/gui/hotkeyConfig.cpp:402
+#: src/gui/hotkeyConfig.cpp:403 src/gui/hotkeyConfig.cpp:404
+#: src/gui/hotkeyConfig.cpp:405 src/gui/hotkeyConfig.cpp:406
+#: src/gui/hotkeyConfig.cpp:407
 msgctxt "hotkey_menu"
 msgid "Crew screens"
 msgstr "Consoles équipage"
 
-#: src/gui/hotkeyConfig.cpp:376
+#: src/gui/hotkeyConfig.cpp:401
 msgctxt "hotkey_CrewScreen"
 msgid "Switch to next crew screen"
 msgstr "Basculer sur console suivante"
 
-#: src/gui/hotkeyConfig.cpp:377
+#: src/gui/hotkeyConfig.cpp:402
 msgctxt "hotkey_CrewScreen"
 msgid "Switch to previous crew screen"
 msgstr "Basculer sur console précédente"
 
-#: src/gui/hotkeyConfig.cpp:378
+#: src/gui/hotkeyConfig.cpp:403
 msgctxt "hotkey_CrewScreen"
 msgid "Switch to helms screen"
 msgstr "Basculer sur console Navigation"
 
-#: src/gui/hotkeyConfig.cpp:379
+#: src/gui/hotkeyConfig.cpp:404
 msgctxt "hotkey_CrewScreen"
 msgid "Switch to weapons screen"
 msgstr "Basculer sur console Armement"
 
-#: src/gui/hotkeyConfig.cpp:380
+#: src/gui/hotkeyConfig.cpp:405
 msgctxt "hotkey_CrewScreen"
 msgid "Switch to engineering screen"
 msgstr "Basculer sur console Ingénierie"
 
-#: src/gui/hotkeyConfig.cpp:381
+#: src/gui/hotkeyConfig.cpp:406
 msgctxt "hotkey_CrewScreen"
 msgid "Switch to science screen"
 msgstr "Basculer sur console Science"
 
-#: src/gui/hotkeyConfig.cpp:382
+#: src/gui/hotkeyConfig.cpp:407
 msgctxt "hotkey_CrewScreen"
 msgid "Switch to relay screen"
 msgstr "Basculer sur console Comms"
 
-#: src/gui/hotkeyConfig.cpp:385
+#: src/gui/hotkeyConfig.cpp:410
 msgctxt "hotkey_MainScreen"
 msgid "View forward"
 msgstr "Vue avant"
 
-#: src/gui/hotkeyConfig.cpp:386
+#: src/gui/hotkeyConfig.cpp:411
 msgctxt "hotkey_MainScreen"
 msgid "View left"
 msgstr "Vue gauche"
 
-#: src/gui/hotkeyConfig.cpp:387
+#: src/gui/hotkeyConfig.cpp:412
 msgctxt "hotkey_MainScreen"
 msgid "View right"
 msgstr "Vue droite"
 
-#: src/gui/hotkeyConfig.cpp:388
+#: src/gui/hotkeyConfig.cpp:413
 msgctxt "hotkey_MainScreen"
 msgid "View backward"
 msgstr "Vue arrière"
 
-#: src/gui/hotkeyConfig.cpp:389
+#: src/gui/hotkeyConfig.cpp:414
 msgctxt "hotkey_MainScreen"
 msgid "Lock view on weapons target"
 msgstr "Vue sur cible verrouillée Armement"
 
-#: src/gui/hotkeyConfig.cpp:390
+#: src/gui/hotkeyConfig.cpp:415
 msgctxt "hotkey_MainScreen"
 msgid "View tactical radar"
 msgstr "Afficher radar courte portée"
 
-#: src/gui/hotkeyConfig.cpp:391
+#: src/gui/hotkeyConfig.cpp:416
 msgctxt "hotkey_MainScreen"
 msgid "View long-range radar"
 msgstr "Afficher radar longue portée"
 
-#: src/gui/hotkeyConfig.cpp:392
+#: src/gui/hotkeyConfig.cpp:417
 msgctxt "hotkey_MainScreen"
 msgid "View strategic map"
 msgstr "Afficher carte tactique"
 
-#: src/gui/hotkeyConfig.cpp:393
+#: src/gui/hotkeyConfig.cpp:418
 msgctxt "hotkey_MainScreen"
 msgid "Toggle first-person view"
 msgstr "Activer/désactiver vue 1ère personne"
 
-#: src/gui/hotkeyConfig.cpp:396 src/gui/hotkeyConfig.cpp:397
-#: src/gui/hotkeyConfig.cpp:398 src/gui/hotkeyConfig.cpp:399
-#: src/gui/hotkeyConfig.cpp:400 src/gui/hotkeyConfig.cpp:401
-#: src/gui/hotkeyConfig.cpp:402 src/gui/hotkeyConfig.cpp:403
-#: src/gui/hotkeyConfig.cpp:404 src/gui/hotkeyConfig.cpp:405
-#: src/gui/hotkeyConfig.cpp:406 src/gui/hotkeyConfig.cpp:407
-#: src/gui/hotkeyConfig.cpp:408 src/gui/hotkeyConfig.cpp:409
-#: src/gui/hotkeyConfig.cpp:410 src/gui/hotkeyConfig.cpp:411
-#: src/gui/hotkeyConfig.cpp:412 src/gui/hotkeyConfig.cpp:413
-#: src/gui/hotkeyConfig.cpp:414 src/gui/hotkeyConfig.cpp:415
-#: src/gui/hotkeyConfig.cpp:416 src/gui/hotkeyConfig.cpp:417
-#: src/gui/hotkeyConfig.cpp:418 src/gui/hotkeyConfig.cpp:419
-#: src/gui/hotkeyConfig.cpp:420 src/gui/hotkeyConfig.cpp:421
-#: src/gui/hotkeyConfig.cpp:422 src/gui/hotkeyConfig.cpp:423
-#: src/gui/hotkeyConfig.cpp:424 src/gui/hotkeyConfig.cpp:425
-#: src/gui/hotkeyConfig.cpp:426 src/gui/hotkeyConfig.cpp:427
-#: src/gui/hotkeyConfig.cpp:428 src/gui/hotkeyConfig.cpp:429
-#: src/gui/hotkeyConfig.cpp:430 src/gui/hotkeyConfig.cpp:431
-#: src/gui/hotkeyConfig.cpp:432 src/gui/hotkeyConfig.cpp:433
-#: src/gui/hotkeyConfig.cpp:434
+#: src/gui/hotkeyConfig.cpp:421 src/gui/hotkeyConfig.cpp:422
+#: src/gui/hotkeyConfig.cpp:423 src/gui/hotkeyConfig.cpp:424
+#: src/gui/hotkeyConfig.cpp:425 src/gui/hotkeyConfig.cpp:426
+#: src/gui/hotkeyConfig.cpp:427 src/gui/hotkeyConfig.cpp:428
+#: src/gui/hotkeyConfig.cpp:429 src/gui/hotkeyConfig.cpp:430
+#: src/gui/hotkeyConfig.cpp:431 src/gui/hotkeyConfig.cpp:432
+#: src/gui/hotkeyConfig.cpp:433 src/gui/hotkeyConfig.cpp:434
+#: src/gui/hotkeyConfig.cpp:435 src/gui/hotkeyConfig.cpp:436
+#: src/gui/hotkeyConfig.cpp:437 src/gui/hotkeyConfig.cpp:438
+#: src/gui/hotkeyConfig.cpp:439 src/gui/hotkeyConfig.cpp:440
+#: src/gui/hotkeyConfig.cpp:441 src/gui/hotkeyConfig.cpp:442
+#: src/gui/hotkeyConfig.cpp:443 src/gui/hotkeyConfig.cpp:444
+#: src/gui/hotkeyConfig.cpp:445 src/gui/hotkeyConfig.cpp:446
+#: src/gui/hotkeyConfig.cpp:447 src/gui/hotkeyConfig.cpp:448
+#: src/gui/hotkeyConfig.cpp:449 src/gui/hotkeyConfig.cpp:450
+#: src/gui/hotkeyConfig.cpp:451 src/gui/hotkeyConfig.cpp:452
+#: src/gui/hotkeyConfig.cpp:453 src/gui/hotkeyConfig.cpp:454
+#: src/gui/hotkeyConfig.cpp:455 src/gui/hotkeyConfig.cpp:456
+#: src/gui/hotkeyConfig.cpp:457 src/gui/hotkeyConfig.cpp:458
+#: src/gui/hotkeyConfig.cpp:459
 msgctxt "hotkey_menu"
 msgid "Helms"
 msgstr "Navigation"
 
-#: src/gui/hotkeyConfig.cpp:396
+#: src/gui/hotkeyConfig.cpp:421
 msgctxt "hotkey_Helms"
 msgid "Increase impulse"
 msgstr "Accélérer"
 
-#: src/gui/hotkeyConfig.cpp:397
+#: src/gui/hotkeyConfig.cpp:422
 msgctxt "hotkey_Helms"
 msgid "Increase impulse 1%"
 msgstr "Accélérer de 1%"
 
-#: src/gui/hotkeyConfig.cpp:398
+#: src/gui/hotkeyConfig.cpp:423
 msgctxt "hotkey_Helms"
 msgid "Increase impulse 10%"
 msgstr "Accélérer de 10%"
 
-#: src/gui/hotkeyConfig.cpp:399
+#: src/gui/hotkeyConfig.cpp:424
 msgctxt "hotkey_Helms"
 msgid "Decrease impulse"
 msgstr "Décélérer"
 
-#: src/gui/hotkeyConfig.cpp:400
+#: src/gui/hotkeyConfig.cpp:425
 msgctxt "hotkey_Helms"
 msgid "Decrease impulse 1%"
 msgstr "Décélérer de 1%"
 
-#: src/gui/hotkeyConfig.cpp:401
+#: src/gui/hotkeyConfig.cpp:426
 msgctxt "hotkey_Helms"
 msgid "Decrease impulse 10%"
 msgstr "Décélérer de 10%"
 
-#: src/gui/hotkeyConfig.cpp:402
+#: src/gui/hotkeyConfig.cpp:427
 msgctxt "hotkey_Helms"
 msgid "Set impulse (joystick)"
 msgstr "Régler vitesse moteurs (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:403
+#: src/gui/hotkeyConfig.cpp:428
 msgctxt "hotkey_Helms"
 msgid "Zero impulse"
 msgstr "Moteurs à l'arrêt"
 
-#: src/gui/hotkeyConfig.cpp:404
+#: src/gui/hotkeyConfig.cpp:429
 msgctxt "hotkey_Helms"
 msgid "Max impulse"
 msgstr "Vitesse max moteurs avant"
 
-#: src/gui/hotkeyConfig.cpp:405
+#: src/gui/hotkeyConfig.cpp:430
 msgctxt "hotkey_Helms"
 msgid "Max reverse impulse"
 msgstr "Vitesse max moteurs arrière"
 
-#: src/gui/hotkeyConfig.cpp:406
+#: src/gui/hotkeyConfig.cpp:431
 msgctxt "hotkey_Helms"
 msgid "Turn left"
 msgstr "Tourner à gauche"
 
-#: src/gui/hotkeyConfig.cpp:407
+#: src/gui/hotkeyConfig.cpp:432
 msgctxt "hotkey_Helms"
 msgid "Turn right"
 msgstr "Tourner à droite"
 
-#: src/gui/hotkeyConfig.cpp:408
+#: src/gui/hotkeyConfig.cpp:433
 msgctxt "hotkey_Helms"
 msgid "Zero warp"
 msgstr "Vitesse lumière à l'arrêt (niveau 0)"
 
-#: src/gui/hotkeyConfig.cpp:409
+#: src/gui/hotkeyConfig.cpp:434
 msgctxt "hotkey_Helms"
 msgid "Request warp 1"
 msgstr "Vitesse lumière niveau 1"
 
-#: src/gui/hotkeyConfig.cpp:410
+#: src/gui/hotkeyConfig.cpp:435
 msgctxt "hotkey_Helms"
 msgid "Request warp 2"
 msgstr "Vitesse lumière niveau 2"
 
-#: src/gui/hotkeyConfig.cpp:411
+#: src/gui/hotkeyConfig.cpp:436
 msgctxt "hotkey_Helms"
 msgid "Request warp 3"
 msgstr "Vitesse lumière niveau 3"
 
-#: src/gui/hotkeyConfig.cpp:412
+#: src/gui/hotkeyConfig.cpp:437
 msgctxt "hotkey_Helms"
 msgid "Request warp 4"
 msgstr "Vitesse lumière niveau 4"
 
-#: src/gui/hotkeyConfig.cpp:413
+#: src/gui/hotkeyConfig.cpp:438
 msgctxt "hotkey_Helms"
 msgid "Request max warp"
 msgstr "Vitesse lumière niveau max"
 
-#: src/gui/hotkeyConfig.cpp:414
+#: src/gui/hotkeyConfig.cpp:439
 msgctxt "hotkey_Helms"
 msgid "Increase warp request"
 msgstr "Augmenter vitesse lumière"
 
-#: src/gui/hotkeyConfig.cpp:415
+#: src/gui/hotkeyConfig.cpp:440
 msgctxt "hotkey_Helms"
 msgid "Decrease warp request"
 msgstr "Réduire vitesse lumière"
 
-#: src/gui/hotkeyConfig.cpp:416
+#: src/gui/hotkeyConfig.cpp:441
 msgctxt "hotkey_Helms"
 msgid "Set warp request (joystick)"
 msgstr "Régler vitesse lumière (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:417
+#: src/gui/hotkeyConfig.cpp:442
 msgctxt "hotkey_Helms"
 msgid "Dock request/abort/undock"
 msgstr "S'amarrer/annuler/se désamarrer"
 
-#: src/gui/hotkeyConfig.cpp:418
+#: src/gui/hotkeyConfig.cpp:443
 msgctxt "hotkey_Helms"
 msgid "Initiate docking"
 msgstr "S'amarrer"
 
-#: src/gui/hotkeyConfig.cpp:419
+#: src/gui/hotkeyConfig.cpp:444
 msgctxt "hotkey_Helms"
 msgid "Abort docking"
 msgstr "Annuler amarrage"
 
-#: src/gui/hotkeyConfig.cpp:420
+#: src/gui/hotkeyConfig.cpp:445
 msgctxt "hotkey_Helms"
 msgid "Undock"
 msgstr "Se désamarrer"
 
-#: src/gui/hotkeyConfig.cpp:421
+#: src/gui/hotkeyConfig.cpp:446
 msgctxt "hotkey_Helms"
 msgid "Increase jump distance"
 msgstr "Augmenter distance de saut"
 
-#: src/gui/hotkeyConfig.cpp:422
+#: src/gui/hotkeyConfig.cpp:447
 msgctxt "hotkey_Helms"
 msgid "Decrease jump distance"
 msgstr "Réduire distance de saut"
 
-#: src/gui/hotkeyConfig.cpp:423
+#: src/gui/hotkeyConfig.cpp:448
 msgctxt "hotkey_Helms"
 msgid "Increase jump distance 0.1U"
 msgstr "Augmenter distance de saut de 0.1u"
 
-#: src/gui/hotkeyConfig.cpp:424
+#: src/gui/hotkeyConfig.cpp:449
 msgctxt "hotkey_Helms"
 msgid "Increase jump distance 1U"
 msgstr "Augmenter distance de saut de 1u"
 
-#: src/gui/hotkeyConfig.cpp:425
+#: src/gui/hotkeyConfig.cpp:450
 msgctxt "hotkey_Helms"
 msgid "Decrease jump distance 0.1U"
 msgstr "Réduire distance de saut de 0.1u"
 
-#: src/gui/hotkeyConfig.cpp:426
+#: src/gui/hotkeyConfig.cpp:451
 msgctxt "hotkey_Helms"
 msgid "Decrease jump distance 1U"
 msgstr "Réduire distance de saut de 1u"
 
-#: src/gui/hotkeyConfig.cpp:427
+#: src/gui/hotkeyConfig.cpp:452
 msgctxt "hotkey_Helms"
 msgid "Set jump distance (joystick)"
 msgstr "Régler distance de saut (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:428
+#: src/gui/hotkeyConfig.cpp:453
 msgctxt "hotkey_Helms"
 msgid "Maximize jump distance"
 msgstr "Augmenter distance de saut au max"
 
-#: src/gui/hotkeyConfig.cpp:429
+#: src/gui/hotkeyConfig.cpp:454
 msgctxt "hotkey_Helms"
 msgid "Minimize jump distance"
 msgstr "Réduire distance de saut au max"
 
-#: src/gui/hotkeyConfig.cpp:430
+#: src/gui/hotkeyConfig.cpp:455
 msgctxt "hotkey_Helms"
 msgid "Initiate jump"
 msgstr "Activer saut"
 
-#: src/gui/hotkeyConfig.cpp:431
+#: src/gui/hotkeyConfig.cpp:456
 msgctxt "hotkey_Helms"
 msgid "Abort jump"
 msgstr "Annuler saut"
 
-#: src/gui/hotkeyConfig.cpp:432
+#: src/gui/hotkeyConfig.cpp:457
 msgctxt "hotkey_Helms"
 msgid "Combat boost left"
 msgstr "Manœuvre de combat gauche"
 
-#: src/gui/hotkeyConfig.cpp:433
+#: src/gui/hotkeyConfig.cpp:458
 msgctxt "hotkey_Helms"
 msgid "Combat boost right"
 msgstr "Manœuvre de combat droite"
 
-#: src/gui/hotkeyConfig.cpp:434
+#: src/gui/hotkeyConfig.cpp:459
 msgctxt "hotkey_Helms"
 msgid "Combat boost forwards"
 msgstr "Manœuvre de combat avant"
 
-#: src/gui/hotkeyConfig.cpp:437 src/gui/hotkeyConfig.cpp:438
-#: src/gui/hotkeyConfig.cpp:439 src/gui/hotkeyConfig.cpp:440
-#: src/gui/hotkeyConfig.cpp:441 src/gui/hotkeyConfig.cpp:444
-#: src/gui/hotkeyConfig.cpp:445 src/gui/hotkeyConfig.cpp:446
-#: src/gui/hotkeyConfig.cpp:448 src/gui/hotkeyConfig.cpp:449
-#: src/gui/hotkeyConfig.cpp:450 src/gui/hotkeyConfig.cpp:451
-#: src/gui/hotkeyConfig.cpp:452 src/gui/hotkeyConfig.cpp:453
-#: src/gui/hotkeyConfig.cpp:454 src/gui/hotkeyConfig.cpp:455
-#: src/gui/hotkeyConfig.cpp:456 src/gui/hotkeyConfig.cpp:457
-#: src/gui/hotkeyConfig.cpp:458 src/gui/hotkeyConfig.cpp:459
-#: src/gui/hotkeyConfig.cpp:460 src/gui/hotkeyConfig.cpp:461
 #: src/gui/hotkeyConfig.cpp:462 src/gui/hotkeyConfig.cpp:463
-#: src/gui/hotkeyConfig.cpp:464
+#: src/gui/hotkeyConfig.cpp:464 src/gui/hotkeyConfig.cpp:465
+#: src/gui/hotkeyConfig.cpp:466 src/gui/hotkeyConfig.cpp:469
+#: src/gui/hotkeyConfig.cpp:470 src/gui/hotkeyConfig.cpp:471
+#: src/gui/hotkeyConfig.cpp:473 src/gui/hotkeyConfig.cpp:474
+#: src/gui/hotkeyConfig.cpp:475 src/gui/hotkeyConfig.cpp:476
+#: src/gui/hotkeyConfig.cpp:477 src/gui/hotkeyConfig.cpp:478
+#: src/gui/hotkeyConfig.cpp:479 src/gui/hotkeyConfig.cpp:480
+#: src/gui/hotkeyConfig.cpp:481 src/gui/hotkeyConfig.cpp:482
+#: src/gui/hotkeyConfig.cpp:483 src/gui/hotkeyConfig.cpp:484
+#: src/gui/hotkeyConfig.cpp:485 src/gui/hotkeyConfig.cpp:486
+#: src/gui/hotkeyConfig.cpp:487 src/gui/hotkeyConfig.cpp:488
+#: src/gui/hotkeyConfig.cpp:489 src/gui/hotkeyConfig.cpp:490
+#: src/gui/hotkeyConfig.cpp:491
 msgctxt "hotkey_menu"
 msgid "Weapons"
 msgstr "Armement"
 
-#: src/gui/hotkeyConfig.cpp:437
+#: src/gui/hotkeyConfig.cpp:462
 msgctxt "hotkey_Weapons"
 msgid "Select homing"
 msgstr "Sélectionner homing"
 
-#: src/gui/hotkeyConfig.cpp:438
+#: src/gui/hotkeyConfig.cpp:463
 msgctxt "hotkey_Weapons"
 msgid "Select nuke"
 msgstr "Sélectionner nuke"
 
-#: src/gui/hotkeyConfig.cpp:439
+#: src/gui/hotkeyConfig.cpp:464
 msgctxt "hotkey_Weapons"
 msgid "Select mine"
 msgstr "Sélectionner mine"
 
-#: src/gui/hotkeyConfig.cpp:440
+#: src/gui/hotkeyConfig.cpp:465
 msgctxt "hotkey_Weapons"
 msgid "Select EMP"
 msgstr "Sélectionner EMP"
 
-#: src/gui/hotkeyConfig.cpp:441
+#: src/gui/hotkeyConfig.cpp:466
 msgctxt "hotkey_Weapons"
 msgid "Select HVLI"
 msgstr "Sélectionner HVLI"
 
-#: src/gui/hotkeyConfig.cpp:444
+#: src/gui/hotkeyConfig.cpp:469
 msgctxt "hotkey_Weapons"
 msgid "Load tube {number}"
 msgstr "Charger le tube {number}"
 
-#: src/gui/hotkeyConfig.cpp:445
+#: src/gui/hotkeyConfig.cpp:470
 msgctxt "hotkey_Weapons"
 msgid "Unload tube {number}"
 msgstr "Décharger le tube {number}"
 
-#: src/gui/hotkeyConfig.cpp:446
+#: src/gui/hotkeyConfig.cpp:471
 msgctxt "hotkey_Weapons"
 msgid "Fire tube {number}"
 msgstr "Lancer le tube {number}"
 
-#: src/gui/hotkeyConfig.cpp:448
+#: src/gui/hotkeyConfig.cpp:473
 msgctxt "hotkey_Weapons"
 msgid "Select next hostile target"
 msgstr "Sélectionner cible hostile suivante"
 
-#: src/gui/hotkeyConfig.cpp:449
+#: src/gui/hotkeyConfig.cpp:474
+msgctxt "hotkey_Weapons"
+msgid "Select previous hostile target"
+msgstr "Sélectionner cible hostile suivante"
+
+#: src/gui/hotkeyConfig.cpp:475
 msgctxt "hotkey_Weapons"
 msgid "Select next target (any)"
 msgstr "Sélectionner la cible suivante"
 
-#: src/gui/hotkeyConfig.cpp:450
+#: src/gui/hotkeyConfig.cpp:476
+msgctxt "hotkey_Weapons"
+msgid "Select previous target (any)"
+msgstr "Sélectionner la cible suivante"
+
+#: src/gui/hotkeyConfig.cpp:477
 msgctxt "hotkey_Weapons"
 msgid "Toggle shields"
 msgstr "Activer/désactiver les boucliers"
 
-#: src/gui/hotkeyConfig.cpp:451
+#: src/gui/hotkeyConfig.cpp:478
 msgctxt "hotkey_Weapons"
 msgid "Enable shields"
 msgstr "Activer les boucliers"
 
-#: src/gui/hotkeyConfig.cpp:452
+#: src/gui/hotkeyConfig.cpp:479
 msgctxt "hotkey_Weapons"
 msgid "Disable shields"
 msgstr "Désactiver les boucliers"
 
-#: src/gui/hotkeyConfig.cpp:453
+#: src/gui/hotkeyConfig.cpp:480
 msgctxt "hotkey_Weapons"
 msgid "Increase shield frequency target"
 msgstr "Augmenter fréquence des boucliers"
 
-#: src/gui/hotkeyConfig.cpp:454
+#: src/gui/hotkeyConfig.cpp:481
 msgctxt "hotkey_Weapons"
 msgid "Decrease shield frequency target"
 msgstr "Réduire fréquence des boucliers"
 
-#: src/gui/hotkeyConfig.cpp:455
+#: src/gui/hotkeyConfig.cpp:482
 msgctxt "hotkey_Weapons"
 msgid "Start shield calibration"
 msgstr "Démarrer le calibrage des boucliers"
 
-#: src/gui/hotkeyConfig.cpp:456
+#: src/gui/hotkeyConfig.cpp:483
 msgctxt "hotkey_Weapons"
 msgid "Next beam subsystem target type"
 msgstr "Système ciblé suivant (faisceaux)"
 
-#: src/gui/hotkeyConfig.cpp:457
+#: src/gui/hotkeyConfig.cpp:484
 msgctxt "hotkey_Weapons"
 msgid "Previous beam subsystem target type"
 msgstr "Système ciblé précédent (faisceaux)"
 
-#: src/gui/hotkeyConfig.cpp:458
+#: src/gui/hotkeyConfig.cpp:485
 msgctxt "hotkey_Weapons"
 msgid "Increase beam frequency"
 msgstr "Augmenter fréquence des faisceaux"
 
-#: src/gui/hotkeyConfig.cpp:459
+#: src/gui/hotkeyConfig.cpp:486
 msgctxt "hotkey_Weapons"
 msgid "Decrease beam frequency"
 msgstr "Réduire la fréquence des faisceaux"
 
-#: src/gui/hotkeyConfig.cpp:460
+#: src/gui/hotkeyConfig.cpp:487
 msgctxt "hotkey_Weapons"
 msgid "Toggle missile aim lock"
 msgstr "Activer/désact. verrouillage missiles"
 
-#: src/gui/hotkeyConfig.cpp:461
+#: src/gui/hotkeyConfig.cpp:488
 msgctxt "hotkey_Weapons"
 msgid "Enable missile aim lock"
 msgstr "Activer le verrouillage des missiles"
 
-#: src/gui/hotkeyConfig.cpp:462
+#: src/gui/hotkeyConfig.cpp:489
 msgctxt "hotkey_Weapons"
 msgid "Disable missile aim lock"
 msgstr "Désactiver verrouillage des missiles"
 
-#: src/gui/hotkeyConfig.cpp:463
+#: src/gui/hotkeyConfig.cpp:490
 msgctxt "hotkey_Weapons"
 msgid "Turn missile aim to the left"
 msgstr "Verrouiller missiles vers la gauche"
 
-#: src/gui/hotkeyConfig.cpp:464
+#: src/gui/hotkeyConfig.cpp:491
 msgctxt "hotkey_Weapons"
 msgid "Turn missile aim to the right"
 msgstr "Verrouiller missiles vers la droite"
 
-#: src/gui/hotkeyConfig.cpp:467 src/gui/hotkeyConfig.cpp:468
-#: src/gui/hotkeyConfig.cpp:469 src/gui/hotkeyConfig.cpp:470
-#: src/gui/hotkeyConfig.cpp:471 src/gui/hotkeyConfig.cpp:472
-#: src/gui/hotkeyConfig.cpp:473 src/gui/hotkeyConfig.cpp:474
-#: src/gui/hotkeyConfig.cpp:475 src/gui/hotkeyConfig.cpp:476
-#: src/gui/hotkeyConfig.cpp:479 src/gui/hotkeyConfig.cpp:480
-#: src/gui/hotkeyConfig.cpp:481
+#: src/gui/hotkeyConfig.cpp:494 src/gui/hotkeyConfig.cpp:495
+#: src/gui/hotkeyConfig.cpp:496 src/gui/hotkeyConfig.cpp:497
+#: src/gui/hotkeyConfig.cpp:498 src/gui/hotkeyConfig.cpp:499
+#: src/gui/hotkeyConfig.cpp:500 src/gui/hotkeyConfig.cpp:501
+#: src/gui/hotkeyConfig.cpp:502 src/gui/hotkeyConfig.cpp:503
+#: src/gui/hotkeyConfig.cpp:504 src/gui/hotkeyConfig.cpp:505
+#: src/gui/hotkeyConfig.cpp:506 src/gui/hotkeyConfig.cpp:507
+#: src/gui/hotkeyConfig.cpp:508 src/gui/hotkeyConfig.cpp:511
+#: src/gui/hotkeyConfig.cpp:512 src/gui/hotkeyConfig.cpp:513
 msgctxt "hotkey_menu"
 msgid "Science"
 msgstr "Science"
 
-#: src/gui/hotkeyConfig.cpp:467
+#: src/gui/hotkeyConfig.cpp:494
 msgctxt "hotkey_Science"
 msgid "Scan object"
 msgstr "Scanner l'objet"
 
-#: src/gui/hotkeyConfig.cpp:468
+#: src/gui/hotkeyConfig.cpp:495
 msgctxt "hotkey_Science"
 msgid "Abort scan"
-msgstr ""
+msgstr "Interrompre le scan"
 
-#: src/gui/hotkeyConfig.cpp:469
+#: src/gui/hotkeyConfig.cpp:496
 msgctxt "hotkey_Science"
 msgid "Select next scannable object"
 msgstr "Sélectionner objet suivant à scanner"
 
-#: src/gui/hotkeyConfig.cpp:470
+#: src/gui/hotkeyConfig.cpp:497
+msgctxt "hotkey_Science"
+msgid "Select previous scannable object"
+msgstr "Sélectionner objet suivant à scanner"
+
+#: src/gui/hotkeyConfig.cpp:498
+msgctxt "hotkey_Science"
+msgid "Select next target (any)"
+msgstr "Sélectionner la cible suivante"
+
+#: src/gui/hotkeyConfig.cpp:499
+msgctxt "hotkey_Science"
+msgid "Select previous target (any)"
+msgstr "Sélectionner la cible suivante"
+
+#: src/gui/hotkeyConfig.cpp:500
+msgctxt "hotkey_Science"
+msgid "Select next hostile target"
+msgstr "Sélectionner cible hostile suivante"
+
+#: src/gui/hotkeyConfig.cpp:501
+msgctxt "hotkey_Science"
+msgid "Select previous hostile target"
+msgstr "Sélectionner cible hostile suivante"
+
+#: src/gui/hotkeyConfig.cpp:502
 msgctxt "hotkey_Science"
 msgid "Open radar view"
-msgstr ""
+msgstr "Ouvrir la radar"
 
-#: src/gui/hotkeyConfig.cpp:471
+#: src/gui/hotkeyConfig.cpp:503
 msgctxt "hotkey_Science"
 msgid "Open database view"
-msgstr ""
+msgstr "Ouvrir la base de données"
 
-#: src/gui/hotkeyConfig.cpp:472
+#: src/gui/hotkeyConfig.cpp:504
 msgctxt "hotkey_Science"
 msgid "Open database entry for target"
-msgstr ""
+msgstr "Ouvrir la fiche de la cible (BDD)"
 
-#: src/gui/hotkeyConfig.cpp:473
+#: src/gui/hotkeyConfig.cpp:505
 msgctxt "hotkey_Science"
 msgid "Sidebar previous tab"
-msgstr ""
+msgstr "Onglet précédent de la barre latérale"
 
-#: src/gui/hotkeyConfig.cpp:474
+#: src/gui/hotkeyConfig.cpp:506
 msgctxt "hotkey_Science"
 msgid "Sidebar next tab"
-msgstr ""
+msgstr "Onglet suivant de la barre latérale"
 
-#: src/gui/hotkeyConfig.cpp:475
+#: src/gui/hotkeyConfig.cpp:507
 msgctxt "hotkey_Science"
 msgid "Sidebar page previous"
-msgstr ""
+msgstr "Page précédente de la barre latérale"
 
-#: src/gui/hotkeyConfig.cpp:476
+#: src/gui/hotkeyConfig.cpp:508
 msgctxt "hotkey_Science"
 msgid "Sidebar page next"
-msgstr ""
+msgstr "Page suivant de la barre latérale"
 
-#: src/gui/hotkeyConfig.cpp:479
+#: src/gui/hotkeyConfig.cpp:511
 msgctxt "hotkey_Science"
 msgid "Scanning parameter {number} increase"
 msgstr "Scan niveau {number} vers la droite"
 
-#: src/gui/hotkeyConfig.cpp:480
+#: src/gui/hotkeyConfig.cpp:512
 msgctxt "hotkey_Science"
 msgid "Scanning parameter {number} decrease"
 msgstr "Scan niveau {number} vers la gauche"
 
-#: src/gui/hotkeyConfig.cpp:481
+#: src/gui/hotkeyConfig.cpp:513
 msgctxt "hotkey_Science"
 msgid "Set scanning parameter {number} (joystick)"
 msgstr "Régler scan niveau {number} (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:485 src/gui/hotkeyConfig.cpp:486
-#: src/gui/hotkeyConfig.cpp:487 src/gui/hotkeyConfig.cpp:488
-#: src/gui/hotkeyConfig.cpp:489 src/gui/hotkeyConfig.cpp:490
-#: src/gui/hotkeyConfig.cpp:491 src/gui/hotkeyConfig.cpp:492
-#: src/gui/hotkeyConfig.cpp:493 src/gui/hotkeyConfig.cpp:494
-#: src/gui/hotkeyConfig.cpp:495 src/gui/hotkeyConfig.cpp:496
-#: src/gui/hotkeyConfig.cpp:497 src/gui/hotkeyConfig.cpp:498
-#: src/gui/hotkeyConfig.cpp:499 src/gui/hotkeyConfig.cpp:500
-#: src/gui/hotkeyConfig.cpp:501 src/gui/hotkeyConfig.cpp:502
-#: src/gui/hotkeyConfig.cpp:503 src/gui/hotkeyConfig.cpp:504
-#: src/gui/hotkeyConfig.cpp:505 src/gui/hotkeyConfig.cpp:506
-#: src/gui/hotkeyConfig.cpp:507 src/gui/hotkeyConfig.cpp:508
-#: src/gui/hotkeyConfig.cpp:509 src/gui/hotkeyConfig.cpp:510
-#: src/gui/hotkeyConfig.cpp:511 src/gui/hotkeyConfig.cpp:512
-#: src/gui/hotkeyConfig.cpp:513 src/gui/hotkeyConfig.cpp:514
-#: src/gui/hotkeyConfig.cpp:515 src/gui/hotkeyConfig.cpp:516
-#: src/gui/hotkeyConfig.cpp:517 src/gui/hotkeyConfig.cpp:519
-#: src/gui/hotkeyConfig.cpp:520 src/gui/hotkeyConfig.cpp:521
-#: src/gui/hotkeyConfig.cpp:522 src/gui/hotkeyConfig.cpp:523
-#: src/gui/hotkeyConfig.cpp:524 src/gui/hotkeyConfig.cpp:525
-#: src/gui/hotkeyConfig.cpp:526 src/gui/hotkeyConfig.cpp:527
+#: src/gui/hotkeyConfig.cpp:517 src/gui/hotkeyConfig.cpp:518
+#: src/gui/hotkeyConfig.cpp:519 src/gui/hotkeyConfig.cpp:520
+#: src/gui/hotkeyConfig.cpp:521 src/gui/hotkeyConfig.cpp:522
+#: src/gui/hotkeyConfig.cpp:523 src/gui/hotkeyConfig.cpp:524
+#: src/gui/hotkeyConfig.cpp:525 src/gui/hotkeyConfig.cpp:526
+#: src/gui/hotkeyConfig.cpp:527 src/gui/hotkeyConfig.cpp:528
 #: src/gui/hotkeyConfig.cpp:529 src/gui/hotkeyConfig.cpp:530
 #: src/gui/hotkeyConfig.cpp:531 src/gui/hotkeyConfig.cpp:532
 #: src/gui/hotkeyConfig.cpp:533 src/gui/hotkeyConfig.cpp:534
 #: src/gui/hotkeyConfig.cpp:535 src/gui/hotkeyConfig.cpp:536
-#: src/gui/hotkeyConfig.cpp:537
+#: src/gui/hotkeyConfig.cpp:537 src/gui/hotkeyConfig.cpp:538
+#: src/gui/hotkeyConfig.cpp:539 src/gui/hotkeyConfig.cpp:540
+#: src/gui/hotkeyConfig.cpp:541 src/gui/hotkeyConfig.cpp:542
+#: src/gui/hotkeyConfig.cpp:543 src/gui/hotkeyConfig.cpp:544
+#: src/gui/hotkeyConfig.cpp:545 src/gui/hotkeyConfig.cpp:546
+#: src/gui/hotkeyConfig.cpp:547 src/gui/hotkeyConfig.cpp:548
+#: src/gui/hotkeyConfig.cpp:549 src/gui/hotkeyConfig.cpp:551
+#: src/gui/hotkeyConfig.cpp:552 src/gui/hotkeyConfig.cpp:553
+#: src/gui/hotkeyConfig.cpp:554 src/gui/hotkeyConfig.cpp:555
+#: src/gui/hotkeyConfig.cpp:556 src/gui/hotkeyConfig.cpp:557
+#: src/gui/hotkeyConfig.cpp:558 src/gui/hotkeyConfig.cpp:559
+#: src/gui/hotkeyConfig.cpp:561 src/gui/hotkeyConfig.cpp:562
+#: src/gui/hotkeyConfig.cpp:563 src/gui/hotkeyConfig.cpp:564
+#: src/gui/hotkeyConfig.cpp:565 src/gui/hotkeyConfig.cpp:566
+#: src/gui/hotkeyConfig.cpp:567 src/gui/hotkeyConfig.cpp:568
+#: src/gui/hotkeyConfig.cpp:569
 msgctxt "hotkey_menu"
 msgid "Engineering"
 msgstr "Ingénierie"
 
-#: src/gui/hotkeyConfig.cpp:485
+#: src/gui/hotkeyConfig.cpp:517
 msgctxt "hotkey_Engineering"
 msgid "Select reactor system"
 msgstr "Sélectionner le réacteur"
 
-#: src/gui/hotkeyConfig.cpp:486
+#: src/gui/hotkeyConfig.cpp:518
 msgctxt "hotkey_Engineering"
 msgid "Select beam weapon system"
 msgstr "Sélectionner les faisceaux laser"
 
-#: src/gui/hotkeyConfig.cpp:487
+#: src/gui/hotkeyConfig.cpp:519
 msgctxt "hotkey_Engineering"
 msgid "Select missile weapon system"
 msgstr "Sélectionner le système de missiles"
 
-#: src/gui/hotkeyConfig.cpp:488
+#: src/gui/hotkeyConfig.cpp:520
 msgctxt "hotkey_Engineering"
 msgid "Select maneuvering system"
 msgstr "Sélectionner la manœuvre"
 
-#: src/gui/hotkeyConfig.cpp:489
+#: src/gui/hotkeyConfig.cpp:521
 msgctxt "hotkey_Engineering"
 msgid "Select impulse system"
 msgstr "Sélectionner moteurs à impulsion"
 
-#: src/gui/hotkeyConfig.cpp:490
+#: src/gui/hotkeyConfig.cpp:522
 msgctxt "hotkey_Engineering"
 msgid "Select warp system"
 msgstr "Sélectionner la vitesse lumière"
 
-#: src/gui/hotkeyConfig.cpp:491
+#: src/gui/hotkeyConfig.cpp:523
 msgctxt "hotkey_Engineering"
 msgid "Select jump drive system"
 msgstr "Sélectionner la téléportation"
 
-#: src/gui/hotkeyConfig.cpp:492
+#: src/gui/hotkeyConfig.cpp:524
 msgctxt "hotkey_Engineering"
 msgid "Select front shields system"
 msgstr "Sélectionner les boucliers avant"
 
-#: src/gui/hotkeyConfig.cpp:493
+#: src/gui/hotkeyConfig.cpp:525
 msgctxt "hotkey_Engineering"
 msgid "Select rear shields system"
 msgstr "Sélectionner les boucliers arrière"
 
-#: src/gui/hotkeyConfig.cpp:494
-#, fuzzy
+#: src/gui/hotkeyConfig.cpp:526
 msgctxt "hotkey_Engineering"
 msgid "Select next system"
 msgstr "Sélectionnez le système suivant"
 
-#: src/gui/hotkeyConfig.cpp:495
-#, fuzzy
+#: src/gui/hotkeyConfig.cpp:527
 msgctxt "hotkey_Engineering"
 msgid "Select previous system"
 msgstr "Sélectionner le système précédent"
 
-#: src/gui/hotkeyConfig.cpp:496
+#: src/gui/hotkeyConfig.cpp:528
 msgctxt "hotkey_Engineering"
 msgid "Set system power to 0%"
 msgstr "Régler puissance du système à 0%"
 
-#: src/gui/hotkeyConfig.cpp:497
+#: src/gui/hotkeyConfig.cpp:529
 msgctxt "hotkey_Engineering"
 msgid "Set system power to 30%"
 msgstr "Régler puissance du système à 30%"
 
-#: src/gui/hotkeyConfig.cpp:498
+#: src/gui/hotkeyConfig.cpp:530
 msgctxt "hotkey_Engineering"
 msgid "Set system power to 50%"
 msgstr "Régler puissance du système à 50%"
 
-#: src/gui/hotkeyConfig.cpp:499
+#: src/gui/hotkeyConfig.cpp:531
 msgctxt "hotkey_Engineering"
 msgid "Set system power to 100%"
 msgstr "Régler puissance du système à 100%"
 
-#: src/gui/hotkeyConfig.cpp:500
+#: src/gui/hotkeyConfig.cpp:532
 msgctxt "hotkey_Engineering"
 msgid "Set system power to 150%"
 msgstr "Régler puissance du système à 150%"
 
-#: src/gui/hotkeyConfig.cpp:501
+#: src/gui/hotkeyConfig.cpp:533
 msgctxt "hotkey_Engineering"
 msgid "Set system power to 200%"
 msgstr "Régler puissance du système à 200%"
 
-#: src/gui/hotkeyConfig.cpp:502
+#: src/gui/hotkeyConfig.cpp:534
 msgctxt "hotkey_Engineering"
 msgid "Set system power to 250%"
 msgstr "Régler puissance du système à 250%"
 
-#: src/gui/hotkeyConfig.cpp:503
+#: src/gui/hotkeyConfig.cpp:535
 msgctxt "hotkey_Engineering"
 msgid "Set system power to 300%"
 msgstr "Régler puissance du système à 300%"
 
-#: src/gui/hotkeyConfig.cpp:504
+#: src/gui/hotkeyConfig.cpp:536
 msgctxt "hotkey_Engineering"
 msgid "Increase system power"
 msgstr "Augmenter la puissance du système"
 
-#: src/gui/hotkeyConfig.cpp:505
+#: src/gui/hotkeyConfig.cpp:537
 msgctxt "hotkey_Engineering"
 msgid "Decrease system power"
 msgstr "Réduire la puissance du système"
 
-#: src/gui/hotkeyConfig.cpp:506
+#: src/gui/hotkeyConfig.cpp:538
 msgctxt "hotkey_Engineering"
 msgid "Set system power (joystick)"
 msgstr "Régler puissance système (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:507
+#: src/gui/hotkeyConfig.cpp:539
 msgctxt "hotkey_Engineering"
 msgid "Increase system coolant"
 msgstr "Augmenter liquide de refroidissement"
 
-#: src/gui/hotkeyConfig.cpp:508
+#: src/gui/hotkeyConfig.cpp:540
 msgctxt "hotkey_Engineering"
 msgid "Decrease system coolant"
 msgstr "Réduire liquide de refroidissement"
 
-#: src/gui/hotkeyConfig.cpp:509
+#: src/gui/hotkeyConfig.cpp:541
 msgctxt "hotkey_Engineering"
 msgid "Set system coolant (joystick)"
 msgstr "Régler liq. de ref. système (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:510
+#: src/gui/hotkeyConfig.cpp:542
 msgctxt "hotkey_Engineering"
 msgid "Next repair crew"
 msgstr "Sélectionner le réparateur suivant"
 
-#: src/gui/hotkeyConfig.cpp:511
+#: src/gui/hotkeyConfig.cpp:543
 msgctxt "hotkey_Engineering"
 msgid "Crew move up"
 msgstr "Déplacer le réparateur en haut"
 
-#: src/gui/hotkeyConfig.cpp:512
+#: src/gui/hotkeyConfig.cpp:544
 msgctxt "hotkey_Engineering"
 msgid "Crew move down"
 msgstr "Déplacer le réparateur en bas"
 
-#: src/gui/hotkeyConfig.cpp:513
+#: src/gui/hotkeyConfig.cpp:545
 msgctxt "hotkey_Engineering"
 msgid "Crew move left"
 msgstr "Déplacer le réparateur à gauche"
 
-#: src/gui/hotkeyConfig.cpp:514
+#: src/gui/hotkeyConfig.cpp:546
 msgctxt "hotkey_Engineering"
 msgid "Crew move right"
 msgstr "Déplacer le réparateur à droite"
 
-#: src/gui/hotkeyConfig.cpp:515
+#: src/gui/hotkeyConfig.cpp:547
 msgctxt "hotkey_Engineering"
 msgid "Start self-destruct"
 msgstr "Activer l'autodestruction"
 
-#: src/gui/hotkeyConfig.cpp:516
+#: src/gui/hotkeyConfig.cpp:548
 msgctxt "hotkey_Engineering"
 msgid "Confirm self-destruct"
 msgstr "Confirmer l'autodestruction"
 
-#: src/gui/hotkeyConfig.cpp:517
+#: src/gui/hotkeyConfig.cpp:549
 msgctxt "hotkey_Engineering"
 msgid "Cancel self-destruct"
 msgstr "Annuler l'autodestruction"
 
-#: src/gui/hotkeyConfig.cpp:519
+#: src/gui/hotkeyConfig.cpp:551
 msgctxt "hotkey_Engineering"
 msgid "Set reactor power (joystick)"
 msgstr "Régler puissance réacteur (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:520
+#: src/gui/hotkeyConfig.cpp:552
 msgctxt "hotkey_Engineering"
 msgid "Set beam weapon power (joystick)"
 msgstr "Régler puissance faisceaux (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:521
+#: src/gui/hotkeyConfig.cpp:553
 msgctxt "hotkey_Engineering"
 msgid "Set missile weapon power (joystick)"
 msgstr "Régler puiss. sys. missiles (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:522
+#: src/gui/hotkeyConfig.cpp:554
 msgctxt "hotkey_Engineering"
 msgid "Set maneuvering power (joystick)"
 msgstr "Régler puissance manœuvre (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:523
+#: src/gui/hotkeyConfig.cpp:555
 msgctxt "hotkey_Engineering"
 msgid "Set impulse power (joystick)"
 msgstr "Régler puissance moteurs (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:524
+#: src/gui/hotkeyConfig.cpp:556
 msgctxt "hotkey_Engineering"
 msgid "Set warp power (joystick)"
 msgstr "Régler puiss. vit. lumière (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:525
+#: src/gui/hotkeyConfig.cpp:557
 msgctxt "hotkey_Engineering"
 msgid "Set jump drive power (joystick)"
 msgstr "Régler puiss. téléportation (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:526
+#: src/gui/hotkeyConfig.cpp:558
 msgctxt "hotkey_Engineering"
 msgid "Set front shields power (joystick)"
 msgstr "Régler puiss. bouc. avant (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:527
+#: src/gui/hotkeyConfig.cpp:559
 msgctxt "hotkey_Engineering"
 msgid "Set rear shields power (joystick)"
 msgstr "Régler puiss. bouc. arrière (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:529
+#: src/gui/hotkeyConfig.cpp:561
 msgctxt "hotkey_Engineering"
 msgid "Set reactor coolant (joystick)"
 msgstr "Régler liq. de ref. réacteur (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:530
+#: src/gui/hotkeyConfig.cpp:562
 msgctxt "hotkey_Engineering"
 msgid "Set beam weapon coolant (joystick)"
 msgstr "Régler liq. de ref. faisceaux (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:531
+#: src/gui/hotkeyConfig.cpp:563
 msgctxt "hotkey_Engineering"
 msgid "Set missile weapon coolant (joystick)"
 msgstr "Régler liq. de ref. missiles (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:532
+#: src/gui/hotkeyConfig.cpp:564
 msgctxt "hotkey_Engineering"
 msgid "Set maneuvering coolant (joystick)"
 msgstr "Régler liq. ref. manœuvre (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:533
+#: src/gui/hotkeyConfig.cpp:565
 msgctxt "hotkey_Engineering"
 msgid "Set impulse coolant (joystick)"
 msgstr "Régler liq. de ref. moteurs (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:534
+#: src/gui/hotkeyConfig.cpp:566
 msgctxt "hotkey_Engineering"
 msgid "Set warp coolant (joystick)"
 msgstr "Régler liq. ref. vit. lumière (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:535
+#: src/gui/hotkeyConfig.cpp:567
 msgctxt "hotkey_Engineering"
 msgid "Set jump drive coolant (joystick)"
 msgstr "Régler liq. ref. téléportation (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:536
+#: src/gui/hotkeyConfig.cpp:568
 msgctxt "hotkey_Engineering"
 msgid "Set front shields coolant (joystick)"
 msgstr "Régler liq. ref. bouc. avant (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:537
+#: src/gui/hotkeyConfig.cpp:569
 msgctxt "hotkey_Engineering"
 msgid "Set rear shields coolant (joystick)"
 msgstr "Régler liq. ref. bouc. arrière (joystick)"
 
-#: src/gui/hotkeyConfig.cpp:540 src/gui/hotkeyConfig.cpp:541
-#: src/gui/hotkeyConfig.cpp:542
+#: src/gui/hotkeyConfig.cpp:572 src/gui/hotkeyConfig.cpp:573
+#: src/gui/hotkeyConfig.cpp:574 src/gui/hotkeyConfig.cpp:575
+#: src/gui/hotkeyConfig.cpp:576 src/gui/hotkeyConfig.cpp:577
+#: src/gui/hotkeyConfig.cpp:578 src/gui/hotkeyConfig.cpp:579
+#: src/gui/hotkeyConfig.cpp:580 src/gui/hotkeyConfig.cpp:581
+#: src/gui/hotkeyConfig.cpp:582 src/gui/hotkeyConfig.cpp:583
+#: src/gui/hotkeyConfig.cpp:584 src/gui/hotkeyConfig.cpp:585
+#: src/gui/hotkeyConfig.cpp:586 src/gui/hotkeyConfig.cpp:587
+#: src/gui/hotkeyConfig.cpp:588 src/gui/hotkeyConfig.cpp:589
+#: src/gui/hotkeyConfig.cpp:590
 msgctxt "hotkey_menu"
 msgid "Relay"
 msgstr "Communications"
 
-#: src/gui/hotkeyConfig.cpp:540
+#: src/gui/hotkeyConfig.cpp:572
 msgctxt "hotkey_Relay"
 msgid "Alert level: Normal"
 msgstr "Niveau d'alerte : Normal"
 
-#: src/gui/hotkeyConfig.cpp:541
+#: src/gui/hotkeyConfig.cpp:573
 msgctxt "hotkey_Relay"
 msgid "Alert level: Yellow"
 msgstr "Niveau d'alerte : Jaune"
 
-#: src/gui/hotkeyConfig.cpp:542
+#: src/gui/hotkeyConfig.cpp:574
 msgctxt "hotkey_Relay"
 msgid "Alert level: Red"
 msgstr "Niveau d'alerte : Rouge"
 
-#: src/gui/hotkeyConfig.cpp:551
+#: src/gui/hotkeyConfig.cpp:575
+msgctxt "hotkey_Relay"
+msgid "Open comms with target"
+msgstr "Communication établie avec {name} :"
+
+#: src/gui/hotkeyConfig.cpp:576
+msgctxt "hotkey_Relay"
+msgid "Start hacking target"
+msgstr "Démarrer piratage"
+
+#: src/gui/hotkeyConfig.cpp:577
+msgctxt "hotkey_Relay"
+msgid "Link to Science"
+msgstr "Lier a Science"
+
+#: src/gui/hotkeyConfig.cpp:578
+msgctxt "hotkey_Relay"
+msgid "Toggle waypoint placement"
+msgstr ""
+
+#: src/gui/hotkeyConfig.cpp:579
+msgctxt "hotkey_Relay"
+msgid "Delete selected waypoint"
+msgstr "Suppr. marqueur"
+
+#: src/gui/hotkeyConfig.cpp:580
+msgctxt "hotkey_Relay"
+msgid "Toggle probe launch"
+msgstr "Sondes"
+
+#: src/gui/hotkeyConfig.cpp:581
+msgctxt "hotkey_Relay"
+msgid "Center view on ship"
+msgstr "Verrouillage vaisseau"
+
+#: src/gui/hotkeyConfig.cpp:582
+msgctxt "hotkey_Relay"
+msgid "Toggle ships log"
+msgstr "Activer/désactiver les boucliers"
+
+#: src/gui/hotkeyConfig.cpp:583
+msgctxt "hotkey_Relay"
+msgid "Select next target (any)"
+msgstr "Sélectionner la cible suivante"
+
+#: src/gui/hotkeyConfig.cpp:584
+msgctxt "hotkey_Relay"
+msgid "Select previous target (any)"
+msgstr "Sélectionner la cible suivante"
+
+#: src/gui/hotkeyConfig.cpp:585
+msgctxt "hotkey_Relay"
+msgid "Select next hostile target"
+msgstr "Sélectionner cible hostile suivante"
+
+#: src/gui/hotkeyConfig.cpp:586
+msgctxt "hotkey_Relay"
+msgid "Select previous hostile target"
+msgstr "Sélectionner cible hostile suivante"
+
+#: src/gui/hotkeyConfig.cpp:587
+msgctxt "hotkey_Relay"
+msgid "Select next hackable target"
+msgstr "Sélectionner cible hostile suivante"
+
+#: src/gui/hotkeyConfig.cpp:588
+msgctxt "hotkey_Relay"
+msgid "Select previous hackable target"
+msgstr "Sélectionner le système précédent"
+
+#: src/gui/hotkeyConfig.cpp:589
+msgctxt "hotkey_Relay"
+msgid "Select next probe"
+msgstr "Sélectionnez le système suivant"
+
+#: src/gui/hotkeyConfig.cpp:590
+msgctxt "hotkey_Relay"
+msgid "Select previous probe"
+msgstr "Sélectionner le système précédent"
+
+#: src/gui/hotkeyConfig.cpp:599
 msgctxt "hotkey_GM"
 msgid "Delete"
 msgstr "Supprimer"
 
-#: src/gui/hotkeyConfig.cpp:552
+#: src/gui/hotkeyConfig.cpp:600
 msgctxt "hotkey_GM"
 msgid "Copy to clipboard"
 msgstr "Copier dans le presse-papier"
 
-#: src/gui/hotkeyConfig.cpp:553
+#: src/gui/hotkeyConfig.cpp:601
 msgctxt "hotkey_GM"
 msgid "Show callsigns (GM)"
-msgstr "Afficher les noms"
+msgstr "Afficher les indicatifs"
 
-#: src/gui/hotkeyConfig.cpp:554
+#: src/gui/hotkeyConfig.cpp:602
 msgctxt "hotkey_GM"
 msgid "Show health bars (GM)"
 msgstr "Afficher les barres de santé"
 
-#: src/gui/hotkeyConfig.cpp:557
+#: src/gui/hotkeyConfig.cpp:605
 msgctxt "hotkey_Spectator"
 msgid "Show callsigns (spectator)"
-msgstr "Afficher/cacher les noms"
-
-#~ msgctxt "database direction"
-#~ msgid "Front"
-#~ msgstr "avant"
-
-#~ msgctxt "database direction"
-#~ msgid "Right"
-#~ msgstr "droit"
-
-#~ msgctxt "database direction"
-#~ msgid "Left"
-#~ msgstr "gauche"
-
-#~ msgctxt "database direction"
-#~ msgid "Rear"
-#~ msgstr "arrière"
-
-#~ msgctxt "database"
-#~ msgid "Factions"
-#~ msgstr "Factions"
-
-#~ msgctxt "stance"
-#~ msgid "Neutral"
-#~ msgstr "Neutre"
-
-#~ msgctxt "stance"
-#~ msgid "Enemy"
-#~ msgstr "Ennemi"
-
-#~ msgctxt "stance"
-#~ msgid "Friendly"
-#~ msgstr "Amical"
-
-#~ msgctxt "database"
-#~ msgid "Ships"
-#~ msgstr "Vaisseaux"
-
-#~ msgid ""
-#~ "Spaceships are vessels capable of withstanding the dangers of travel "
-#~ "through deep space. They can fill many functions and vary broadly in "
-#~ "size, from small tugs to massive dreadnoughts."
-#~ msgstr ""
-#~ "Les vaisseaux spatiaux sont des vaisseaux capables de résister aux "
-#~ "dangers des voyages dans l'espace. Ils peuvent remplir de nombreuses "
-#~ "fonctions et varient considérablement en taille, du petit remorqueur à "
-#~ "l'énorme cuirassé, mais aussi en équipement, équipage et armement."
-
-#~ msgctxt "database"
-#~ msgid "Class"
-#~ msgstr "Classe"
-
-#~ msgctxt "database"
-#~ msgid "Sub-class"
-#~ msgstr "Sous-classe"
-
-#~ msgctxt "database"
-#~ msgid "Size"
-#~ msgstr "Taille"
-
-#~ msgctxt "database"
-#~ msgid "Shield"
-#~ msgstr "Boucliers"
-
-#~ msgctxt "database"
-#~ msgid "Move speed"
-#~ msgstr "Vit. de dépl. avant"
-
-#~ msgctxt "database"
-#~ msgid "{speed} u/min"
-#~ msgstr "{speed}u/min"
-
-#~ msgctxt "database"
-#~ msgid "Reverse move speed"
-#~ msgstr "Vit. de dépl. arrière"
-
-#~ msgctxt "database"
-#~ msgid "Turn speed"
-#~ msgstr "Vit. de rotation"
-
-#~ msgctxt "database"
-#~ msgid "{turnspeed} deg/sec"
-#~ msgstr "{turnspeed}°/sec"
-
-#~ msgctxt "database"
-#~ msgid "Warp speed"
-#~ msgstr "Vitesse lumière"
-
-#~ msgctxt "database"
-#~ msgid "Jump range"
-#~ msgstr "Téléportation"
-
-#~ msgctxt "database"
-#~ msgid "{mindistance} - {maxdistance} u"
-#~ msgstr "{mindistance} - {maxdistance}u"
-
-#~ msgid "{direction} beam weapon"
-#~ msgstr "Faisceau {direction}"
-
-#~ msgctxt "database"
-#~ msgid "{damage} Dmg / {interval} sec"
-#~ msgstr "Dégâts {damage}   Cycle {interval}s"
-
-#~ msgctxt "database"
-#~ msgid "{direction} tube"
-#~ msgstr "Tube {direction}"
-
-#~ msgctxt "database"
-#~ msgid "{direction} small tube"
-#~ msgstr "Tube léger {direction}"
-
-#~ msgctxt "database"
-#~ msgid "{direction} large tube"
-#~ msgstr "Tube large {direction}"
-
-#~ msgid "Storage {weapon}"
-#~ msgstr "Stock {weapon}"
-
-#~ msgctxt "database"
-#~ msgid "Stations"
-#~ msgstr "Stations"
-
-#~ msgid ""
-#~ "Space stations are permanent, immobile structures ranging in scale from "
-#~ "small outposts to city-sized communities. Many provide restocking and "
-#~ "repair services to neutral and friendly ships."
-#~ msgstr ""
-#~ "Les stations spatiales sont des structures fixes et permanentes, de "
-#~ "tailles et de fonctions diverses : petits avant-postes, stations-service, "
-#~ "villages, villes, oasis etc.\n"
-#~ "\n"
-#~ "Beaucoup d'entre elles fournissent divers services de "
-#~ "réapprovisionnement, de réparation, de soutien militaire et d'information "
-#~ "aux vaisseaux neutres et amis qui les contactent ou s'y amarrent."
-
-#~ msgid "No class"
-#~ msgstr "Sans classe"
-
-#~ msgid "No sub-class"
-#~ msgstr "Sans sous-classe"
-
-#~ msgid "Helms Radar Lock"
-#~ msgstr "Radar Navigation verrouillé"
-
-#~ msgid "Weapons Radar Lock"
-#~ msgstr "Radar armement verrouillé"
-
-#~ msgid "Science Radar Lock"
-#~ msgstr "Radar Science verrouillé"
-
-#~ msgid "Language (applies on back)"
-#~ msgstr "Langue (à la sortie du menu)"
-
-#~ msgid "Cinematic"
-#~ msgstr "Vue cinématique"
-
-#~ msgid "Ship info..."
-#~ msgstr "Description du vaisseau..."
-
-#~ msgid "Spawn player ship"
-#~ msgstr "Créer vaisseau joueur"
-
-#~ msgid "--- Crew ---"
-#~ msgstr "--- Équipage ---"
-
-#~ msgctxt "hotkey_menu"
-#~ msgid "Main Screen"
-#~ msgstr "Écran principal"
-
-#~ msgctxt "hotkey_F1"
-#~ msgid "{label}:\t{button}\n"
-#~ msgstr "{label} : \t {button}\n"
-
-#~ msgid "Jump drive jump speed"
-#~ msgstr "Délai avant le saut"
-
-#~ msgctxt "scienceButton"
-#~ msgid "Zoom: {zoom}x"
-#~ msgstr "Zoom : {zoom}x"
-
-#~ msgid "Orders:"
-#~ msgstr "Ordres :"
-
-#~ msgctxt "create"
-#~ msgid "cpu ship"
-#~ msgstr "Vaisseau IA"
-
-#~ msgctxt "create"
-#~ msgid "Artifact"
-#~ msgstr "Artefact"
-
-#~ msgctxt "create"
-#~ msgid "Warp Jammer"
-#~ msgstr "Brouilleur de vitesse lumière"
-
-#~ msgctxt "create"
-#~ msgid "Mine"
-#~ msgstr "Mine"
-
-#~ msgctxt "create"
-#~ msgid "Supply Drop"
-#~ msgstr "Caisse d'approvisionnement"
-
-#~ msgctxt "create"
-#~ msgid "Asteroid"
-#~ msgstr "Astéroïde"
-
-#~ msgctxt "create"
-#~ msgid "Visual Asteroid"
-#~ msgstr "Astéroïde décoratif"
-
-#~ msgctxt "create"
-#~ msgid "Planet"
-#~ msgstr "Planète"
-
-#~ msgctxt "create"
-#~ msgid "BlackHole"
-#~ msgstr "Trou noir"
-
-#~ msgctxt "create"
-#~ msgid "Nebula"
-#~ msgstr "Nébuleuse"
-
-#~ msgctxt "create"
-#~ msgid "Worm Hole"
-#~ msgstr "Trou de ver"
-
-#~ msgctxt "tab"
-#~ msgid "Base"
-#~ msgstr "Scan"
-
-#~ msgctxt "tab"
-#~ msgid "Template-based"
-#~ msgstr "Vaisseau / Station"
-
-#~ msgctxt "tab"
-#~ msgid "Ship"
-#~ msgstr "Vaisseau"
-
-#~ msgctxt "tab"
-#~ msgid "Asteroid"
-#~ msgstr "Astéroïde"
-
-#~ msgctxt "tab"
-#~ msgid "Jammer"
-#~ msgstr "Brouilleur"
-
-#~ msgctxt "tab"
-#~ msgid "Shields"
-#~ msgstr "Boucliers"
-
-#~ msgctxt "tab"
-#~ msgid "Tubes"
-#~ msgstr "Tubes"
-
-#~ msgctxt "tab"
-#~ msgid "Beams"
-#~ msgstr "Faisceaux"
-
-#~ msgctxt "tab"
-#~ msgid "Systems"
-#~ msgstr "Systèmes"
-
-#~ msgctxt "tab"
-#~ msgid "Power"
-#~ msgstr "Puissance"
-
-#~ msgctxt "tab"
-#~ msgid "Coolant Rate"
-#~ msgstr "Taux de liq. de refroid."
-
-#~ msgctxt "tab"
-#~ msgid "Player"
-#~ msgstr "Options"
-
-#~ msgctxt "tab"
-#~ msgid "Player 2"
-#~ msgstr "Options 2"
-
-#~ msgid "Docked ship services:"
-#~ msgstr "État des services d'accueil :"
-
-#~ msgid "Shares energy"
-#~ msgstr "Partage l'énergie"
-
-#~ msgid "Repairs ships"
-#~ msgstr "Répare les vaisseaux"
-
-#~ msgid "Restocks scan probes"
-#~ msgstr "Réapprovisionne les sondes"
-
-#~ msgid "Restocks cpuship missiles"
-#~ msgstr "Réap. missiles vaisseaux cpu"
-
-#~ msgid "Hull current:"
-#~ msgstr "Niveau actuel de la coque :"
-
-#~ msgid "Could be destroyed"
-#~ msgstr "Peut être détruit"
-
-#~ msgid "Impulse max speed:"
-#~ msgstr "Vitesse max avant :"
-
-#~ msgid "Impulse acceleration:"
-#~ msgstr "Vit. d'accélération avant :"
-
-#~ msgid "Impulse max reverse speed:"
-#~ msgstr "Vitesse max arrière :"
-
-#~ msgid "Impulse reverse acceleration:"
-#~ msgstr "Vit. d'accélération arrière :"
-
-#~ msgid "Turn speed:"
-#~ msgstr "Vitesse de rotation :"
-
-#~ msgid "Docking state:"
-#~ msgstr "État d'amarrage :"
-
-#~ msgid "Not docked"
-#~ msgstr "Non amarré"
-
-#~ msgctxt "tweak_ship"
-#~ msgid "Special drives:"
-#~ msgstr "Moteurs spéciaux :"
-
-#~ msgid "Warp speed:"
-#~ msgstr "Vitesse lumière max :"
-
-#~ msgid "Jump charge:"
-#~ msgstr "Temps rechargement du saut :"
-
-#~ msgid "Docking..."
-#~ msgstr "En cours d'amarrage..."
-
-#~ msgid "Docked"
-#~ msgstr "Amarré"
-
-#~ msgctxt "missiles"
-#~ msgid "Storage space:"
-#~ msgstr "Capacité de stockage"
-
-#~ msgid "Jammer Range:"
-#~ msgstr "Portée du brouilleur"
-
-#~ msgid "Asteroid Size:"
-#~ msgstr "Taille de l'astéroïde :"
-
-#~ msgid "Tube count:"
-#~ msgstr "Nombre de tubes :"
-
-#~ msgid "Tube: {id_tube}"
-#~ msgstr "Tube : {id_tube}"
-
-#~ msgctxt "tube"
-#~ msgid "Small"
-#~ msgstr "Léger"
-
-#~ msgctxt "tube"
-#~ msgid "Medium"
-#~ msgstr "Moyen"
-
-#~ msgctxt "tube"
-#~ msgid "Large"
-#~ msgstr "Large"
-
-#~ msgid "Shield {id_shield} max:"
-#~ msgstr "Bouclier {id_shield} : puissance max"
-
-#~ msgid "Shield {id_shield}:"
-#~ msgstr "Bouclier {id_shield} : puissance actuelle"
-
-#~ msgid "Beam: {id_beam}"
-#~ msgstr "Faisceau : {id_beam}"
-
-#~ msgctxt "beam"
-#~ msgid "Direction:"
-#~ msgstr "Orientation :"
-
-#~ msgctxt "beam"
-#~ msgid "Heat generated per fire:"
-#~ msgstr "Chaleur générée par tir :"
-
-#~ msgid "{system} health"
-#~ msgstr "{system} : santé actuelle"
-
-#~ msgid "{system} health max"
-#~ msgstr "santé max"
-
-#~ msgid "{system} heat"
-#~ msgstr "Surchauffe en cours"
-
-#~ msgid "current factor"
-#~ msgstr "Taux actuel :"
-
-#~ msgid "desired factor"
-#~ msgstr "Taux souhaité :"
-
-#~ msgid "{system}"
-#~ msgstr "{system}"
-
-#~ msgid "Applies on [Enter]"
-#~ msgstr "Valider avec [Entrer]"
-
-#~ msgid "current rate"
-#~ msgstr "Taux actuel :"
-
-#~ msgid "desired rate"
-#~ msgstr "Taux souhaité :"
-
-#~ msgid "Boost Speed:"
-#~ msgstr "Man. Combat : Vit. d'accélération"
-
-#~ msgid "Strafe Speed:"
-#~ msgstr "Man. Combat : Vit. d'esquive"
-
-#~ msgid "Positions occupied: "
-#~ msgstr "Postes occupés : "
-
-#~ msgid "position"
-#~ msgstr "Position"
-
-#~ msgid "Repair Crews:"
-#~ msgstr "Nombre de réparateurs :"
-
-#~ msgid "Coolant:"
-#~ msgstr "Liq. de refroid."
-
-#~ msgid "Max Scan Probes:"
-#~ msgstr "Sondes : capacité max"
-
-#~ msgid "Scan Probes:"
-#~ msgstr "Sondes : stock actuel"
-
-#~ msgctxt "button"
-#~ msgid "Can scan"
-#~ msgstr "Peut scanner"
-
-#~ msgctxt "button"
-#~ msgid "Can dock"
-#~ msgstr "Peut amarrer"
-
-#~ msgctxt "button"
-#~ msgid "Can combat maneuver"
-#~ msgstr "Peut manœuvrer au combat"
-
-#~ msgctxt "button"
-#~ msgid "Can self destruct"
-#~ msgstr "Peut s'autodétruire"
-
-#~ msgctxt "button"
-#~ msgid "Auto coolant"
-#~ msgstr "Liq. de refroidissement auto"
-
-#~ msgctxt "player_tweak"
-#~ msgid "Warp (E/s): {energy_per_second}"
-#~ msgstr "Vit. lumière (E/s) : {energy_per_second}"
-
-#~ msgctxt "player_tweak"
-#~ msgid "Shields (E/s): {energy_per_second}"
-#~ msgstr "Boucliers (E/s) : {energy_per_second}"
-
-#~ msgid "Friend or Foe Description:"
-#~ msgstr "Description ami ou ennemi :"
-
-#~ msgid "Simple Scan Description:"
-#~ msgstr "Description scan simple :"
-
-#~ msgid "Full Scan Description:"
-#~ msgstr "Description scan complet :"
-
-#~ msgid "Heading:"
-#~ msgstr "Cap :"
-
-#~ msgid "Scanning Complexity:"
-#~ msgstr "Complexité du scan : "
-
-#~ msgid "Scanning Depth:"
-#~ msgstr "Profondeur du scan :"
-
-#~ msgctxt "mainscreen"
-#~ msgid "Tactical"
-#~ msgstr "Tactique"
-
-#~ msgctxt "mainscreen"
-#~ msgid "Long Range"
-#~ msgstr "Longue portée"
-
-#~ msgctxt "mainscreen"
-#~ msgid "Show comms"
-#~ msgstr "Afficher comms"
-
-#~ msgctxt "mainscreen"
-#~ msgid "Hide comms"
-#~ msgstr "Cacher comms."
-
-#~ msgctxt "gm_info"
-#~ msgid "Owner"
-#~ msgstr "Propriétaire"
-
-#~ msgctxt "gm_info"
-#~ msgid "Target"
-#~ msgstr "Cible"
-
-#~ msgctxt "gm_info"
-#~ msgid "Lifetime"
-#~ msgstr "Durée de vie"
-
-#~ msgctxt "gm_info"
-#~ msgid "Size"
-#~ msgstr "Taille"
-
-#~ msgctxt "cpulog"
-#~ msgid "Searching for hostiles around {x},{y}."
-#~ msgstr "En recherche d'ennemis autour de {x},{y}."
-
-#~ msgctxt "cpulog"
-#~ msgid "Searching for supplies."
-#~ msgstr "En recherche de marchandises."
-
-#~ msgctxt "cpulog"
-#~ msgid "Docking to {callsign}."
-#~ msgstr "En cours d'amarrage à {callsign}."
-
-#~ msgctxt "cpulog"
-#~ msgid "Standing ground for now."
-#~ msgstr "Tient sa position pour l'instant."
-
-#~ msgctxt "cpulog"
-#~ msgid "Defending {x},{y}."
-#~ msgstr "En train de défendre {x},{y}."
-
-#~ msgctxt "cpulog"
-#~ msgid "Defending {callsign}."
-#~ msgstr "En train de défendre {callsign}."
-
-#~ msgctxt "cpulog"
-#~ msgid "Following {callsign}."
-#~ msgstr "En train de suivre {callsign}."
-
-#~ msgctxt "cpulog"
-#~ msgid "Moving to {x},{y}."
-#~ msgstr "Se déplace vers {x},{y}."
-
-#~ msgctxt "cpulog"
-#~ msgid "Moving to attack {callsign}!"
-#~ msgstr "En train d'attaquer {callsign} !"
-
-#~ msgctxt "orderscpu"
-#~ msgid "Idle"
-#~ msgstr "Au repos"
-
-#~ msgctxt "orderscpu"
-#~ msgid "Roaming"
-#~ msgstr "Errer"
-
-#~ msgctxt "orderscpu"
-#~ msgid "Retreat"
-#~ msgstr "Battre en retraite"
-
-#~ msgctxt "orderscpu"
-#~ msgid "Stand Ground"
-#~ msgstr "Tenir sa position"
-
-#~ msgctxt "orderscpu"
-#~ msgid "Defend Location"
-#~ msgstr "Défendre son emplacement"
-
-#~ msgctxt "orderscpu"
-#~ msgid "Defend Target"
-#~ msgstr "Défendre la cible"
-
-#~ msgctxt "orderscpu"
-#~ msgid "Fly in formation"
-#~ msgstr "Voler en formation"
-
-#~ msgctxt "orderscpu"
-#~ msgid "Fly towards"
-#~ msgstr "Voler vers"
-
-#~ msgctxt "orderscpu"
-#~ msgid "Fly towards (ignore all)"
-#~ msgstr "Voler vers (tout ignorer)"
-
-#~ msgctxt "orderscpu"
-#~ msgid "Attack"
-#~ msgstr "Attaquer"
-
-#~ msgctxt "orderscpu"
-#~ msgid "Dock"
-#~ msgstr "À quai"
-
-#~ msgctxt "shiplog"
-#~ msgid "Start of log"
-#~ msgstr "Début du journal de bord :"
-
-#~ msgctxt "gm_info"
-#~ msgid "CallSign"
-#~ msgstr "Nom"
-
-#~ msgctxt "hotkey_menu"
-#~ msgid "Basic"
-#~ msgstr "Basique"
-
-#~ msgctxt "hotkey_Basic"
-#~ msgid "Fullscreen toggle"
-#~ msgstr "Basculer en plein écran"
-
-#~ msgctxt "hotkey_Helms"
-#~ msgid "Warp off"
-#~ msgstr "Vitesse lumière Off"
-
-#~ msgctxt "hotkey_Helms"
-#~ msgid "Warp 1"
-#~ msgstr "Vitesse lumière niveau 1"
-
-#~ msgctxt "hotkey_Helms"
-#~ msgid "Warp 2"
-#~ msgstr "Vitesse lumière niveau 2"
-
-#~ msgctxt "hotkey_Helms"
-#~ msgid "Warp 3"
-#~ msgstr "Vitesse lumière niveau 3"
-
-#~ msgctxt "hotkey_Helms"
-#~ msgid "Warp 4"
-#~ msgstr "Vitesse lumière niveau 4"
-
-#~ msgctxt "hotkey_Helms"
-#~ msgid "Increase Warp"
-#~ msgstr "Accélérer (vitesse lumière)"
-
-#~ msgctxt "hotkey_Helms"
-#~ msgid "Decrease Warp"
-#~ msgstr "Décélérer (vitesse lumière)"
-
-#~ msgctxt "hotkey_menu"
-#~ msgid "GM"
-#~ msgstr "Maître de jeu"
-
-#~ msgctxt "hotkey_menu"
-#~ msgid "Various"
-#~ msgstr "Divers"
-
-#~ msgid "LAN"
-#~ msgstr "LAN"
-
-#~ msgid "Internet"
-#~ msgstr "Internet"
-
-#~ msgctxt "hotkey_Weapons"
-#~ msgid "Disable"
-#~ msgstr "Désactiver verrouillage des missiles"
-
-#~ msgctxt "hotkey_Science"
-#~ msgid "Scanning parameter set {number}"
-#~ msgstr "Scan niveau {number} (joystick)"
-
-#~ msgctxt "button"
-#~ msgid "Database"
-#~ msgstr "Base de données"
+msgstr "Aff./masq. les indicatifs"
