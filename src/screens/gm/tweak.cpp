@@ -447,16 +447,50 @@ private:
             return -1; \
         }; \
     } while(0)
-#define ADD_SHIP_SYSTEM_TWEAK(SYSTEM) \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health:"), SYSTEM, health); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health max:"), SYSTEM, health_max); \
-      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Heat:"), SYSTEM, 0.0f, 1.0f, heat_level); \
-      ADD_BOOL_TWEAK(tr("tweak-text", "Can be hacked:"), SYSTEM, can_be_hacked); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Power factor:"), SYSTEM, power_factor); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Heat rate:"), SYSTEM, heat_add_rate_per_second); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Coolant change rate:"), SYSTEM, coolant_change_rate_per_second); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Power change rate:"), SYSTEM, power_change_rate_per_second); \
-      ADD_NUM_PRECISION_TEXT_TWEAK(tr("tweak-text", "Auto repair rate:"), SYSTEM, auto_repair_per_second);
+#define ADD_SHIP_SYSTEM_TWEAK(COMPONENT) \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health:"), COMPONENT, health); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health max:"), COMPONENT, health_max); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Heat:"), COMPONENT, 0.0f, 1.0f, heat_level); \
+      ADD_BOOL_TWEAK(tr("tweak-text", "Can be hacked"), COMPONENT, can_be_hacked); \
+      ADD_NUM_BAR_TWEAK(tr("tweak-text", "Power level:"), COMPONENT, 0.0f, 3.0f, power_level); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Power request:"), COMPONENT, 0.0f, 3.0f, power_request); \
+      ADD_NUM_BAR_TWEAK(tr("tweak-text", "Coolant level:"), COMPONENT, 0.0f, 10.0f, coolant_level); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Coolant request:"), COMPONENT, 0.0f, 10.0f, coolant_request); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Hacked:"), COMPONENT, 0.0f, 1.0f, hacked_level); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy rate factor:"), COMPONENT, power_factor); \
+      { \
+          auto row = new GuiElement(new_page->tweaks, ""); \
+          row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
+          (new GuiLabel(row, "", tr("tweak-text", "Value x power level x 0.08 = energy drained/sec"), 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+      } \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Heat added/sec:"), COMPONENT, heat_add_rate_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Coolant change/sec:"), COMPONENT, coolant_change_rate_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Power change/sec:"), COMPONENT, power_change_rate_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Auto repair/sec:"), COMPONENT, auto_repair_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Overheat damage/sec:"), COMPONENT, damage_per_second_on_overheat);
+// As ADD_SHIP_SYSTEM_TWEAK, but for a ShipSystem that is a member of another
+// component (i.e. front/rear shields as ship systems of the Shields component)
+#define ADD_SHIP_SUBSYSTEM_TWEAK(COMPONENT, SUBSYSTEM) \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health:"), COMPONENT, SUBSYSTEM.health); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health max:"), COMPONENT, SUBSYSTEM.health_max); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Heat:"), COMPONENT, 0.0f, 1.0f, SUBSYSTEM.heat_level); \
+      ADD_BOOL_TWEAK(tr("tweak-text", "Can be hacked"), COMPONENT, SUBSYSTEM.can_be_hacked); \
+      ADD_NUM_BAR_TWEAK(tr("tweak-text", "Power level:"), COMPONENT, 0.0f, 3.0f, SUBSYSTEM.power_level); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Power request:"), COMPONENT, 0.0f, 3.0f, SUBSYSTEM.power_request); \
+      ADD_NUM_BAR_TWEAK(tr("tweak-text", "Coolant level:"), COMPONENT, 0.0f, 10.0f, SUBSYSTEM.coolant_level); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Coolant request:"), COMPONENT, 0.0f, 10.0f, SUBSYSTEM.coolant_request); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Hacked:"), COMPONENT, 0.0f, 1.0f, SUBSYSTEM.hacked_level); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy rate factor:"), COMPONENT, SUBSYSTEM.power_factor); \
+      { \
+          auto row = new GuiElement(new_page->tweaks, ""); \
+          row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
+          (new GuiLabel(row, "", tr("tweak-text", "Value x power level x 0.08 = energy drained/sec"), 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+      } \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Heat added/sec:"), COMPONENT, SUBSYSTEM.heat_add_rate_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Coolant change/sec:"), COMPONENT, SUBSYSTEM.coolant_change_rate_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Power change/sec:"), COMPONENT, SUBSYSTEM.power_change_rate_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Auto repair/sec:"), COMPONENT, SUBSYSTEM.auto_repair_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Overheat damage/sec:"), COMPONENT, SUBSYSTEM.damage_per_second_on_overheat);
 
 GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 : GuiPanel(owner, "GM_TWEAK_DIALOG")
@@ -672,7 +706,6 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_VECTOR(tr("tweak-vector", "Shields"), Shields, entries);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Level:"), Shields, entries, level);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Max:"), Shields, entries, max);
-
 
     ADD_PAGE(tr("tweak-tab", "Warp drive"), WarpDrive);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max level:"), WarpDrive, max_level);
