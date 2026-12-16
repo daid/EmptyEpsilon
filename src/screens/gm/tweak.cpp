@@ -695,10 +695,6 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_VECTOR_TOGGLE_MASK_TWEAK(tr("tweak-text", "Allow HVLI:"), MissileTubes, mounts, type_allowed_mask, 1 << MW_HVLI);
 
     ADD_PAGE(tr("tweak-tab", "Shields"), Shields);
-    // Unsure how to access the shield component's front/rear systems
-    // ADD_LABEL(tr("tweak-text", "Shields systems"));
-    // ADD_SHIP_SYSTEM_TWEAK(Shields, front_system);
-    // ADD_SHIP_SYSTEM_TWEAK(Shields, rear_system);
     ADD_BOOL_TWEAK(tr("tweak-text", "Active:"), Shields, active);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Seconds to recalibrate:"), Shields, calibration_time);
     ADD_INT_SLIDER_TWEAK(tr("tweak-text", "Frequency:"), Shields, 0u, 20u, frequency);
@@ -706,6 +702,10 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_VECTOR(tr("tweak-vector", "Shields"), Shields, entries);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Level:"), Shields, entries, level);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Max:"), Shields, entries, max);
+    ADD_LABEL_BG(tr("tweak-text", "Front shields system"));
+    ADD_SHIP_SUBSYSTEM_TWEAK(Shields, front_system);
+    ADD_LABEL_BG(tr("tweak-text", "Rear shields system"));
+    ADD_SHIP_SUBSYSTEM_TWEAK(Shields, rear_system);
 
     ADD_PAGE(tr("tweak-tab", "Warp drive"), WarpDrive);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max level:"), WarpDrive, max_level);
