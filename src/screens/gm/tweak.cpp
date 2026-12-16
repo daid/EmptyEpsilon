@@ -64,7 +64,7 @@ public:
         setSize(GuiElement::GuiSizeMax, 30.0f);
     }
     virtual void onDraw(sp::RenderTarget& target) override {
-        if (!focus && update_func) setValue(update_func());
+        if (update_func) setValue(update_func());
         GuiSlider::onDraw(target);
     }
     std::function<float()> update_func;
