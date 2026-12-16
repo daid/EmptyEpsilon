@@ -37,6 +37,7 @@
 #include "gui/gui2_listbox.h"
 #include "gui/gui2_keyvaluedisplay.h"
 #include "gui/gui2_label.h"
+#include "gui/gui2_progressbar.h"
 #include "gui/gui2_textentry.h"
 #include "gui/gui2_selector.h"
 #include "gui/gui2_scrollbar.h"
@@ -186,6 +187,51 @@ public:
 
 private:
     GuiScrollbar* scrollbar;
+};
+
+// A GuiElement that displays a read-only float value as a progress bar.
+class GuiProgressbarTweak : public GuiProgressbar
+{
+public:
+    GuiProgressbarTweak(GuiContainer* owner, string id, float min_value, float max_value, float start_value)
+    : GuiProgressbar(owner, id, min_value, max_value, start_value)
+    {
+        setSize(GuiElement::GuiSizeMax, 30.0f);
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        string label;
+        if (update_func)
+        {
+            float value = update_func();
+            setValue(value);
+            label = string(value * display_scale, display_precision);
+        }
+        setText("");
+        GuiProgressbar::onDraw(target);
+        target.drawText(rect, label, sp::Alignment::Center, 20.0f);
+    }
+
+    GuiProgressbarTweak* setValue(float value)
+    {
+        GuiProgressbar::setValue(value);
+        return this;
+    }
+
+    GuiProgressbarTweak* setDisplayScale(float scale, int precision = 2)
+    {
+        display_scale = scale;
+        display_precision = precision;
+        return this;
+    }
+
+    float getRangeMax() const { return max_value; }
+
+    std::function<float()> update_func;
+private:
+    float display_scale = 1.0f;
+    int display_precision = 2;
 };
 
 #define ADD_PAGE(LABEL, COMPONENT) \
