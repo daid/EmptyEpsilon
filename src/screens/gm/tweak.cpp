@@ -38,6 +38,7 @@
 #include "gui/gui2_keyvaluedisplay.h"
 #include "gui/gui2_label.h"
 #include "gui/gui2_listbox.h"
+#include "gui/gui2_progressbar.h"
 #include "gui/gui2_scrollbar.h"
 #include "gui/gui2_selector.h"
 #include "gui/gui2_slider.h"
@@ -64,7 +65,7 @@ public:
         setSize(GuiElement::GuiSizeMax, 30.0f);
     }
     virtual void onDraw(sp::RenderTarget& target) override {
-        if (!focus && update_func) setValue(update_func());
+        if (update_func) setValue(update_func());
         GuiSlider::onDraw(target);
     }
     std::function<float()> update_func;
@@ -188,6 +189,51 @@ private:
     GuiScrollbar* scrollbar;
 };
 
+// A GuiElement that displays a read-only float value as a progress bar.
+class GuiProgressbarTweak : public GuiProgressbar
+{
+public:
+    GuiProgressbarTweak(GuiContainer* owner, string id, float min_value, float max_value, float start_value)
+    : GuiProgressbar(owner, id, min_value, max_value, start_value)
+    {
+        setSize(GuiElement::GuiSizeMax, 30.0f);
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        string label;
+        if (update_func)
+        {
+            float value = update_func();
+            setValue(value);
+            label = string(value * display_scale, display_precision);
+        }
+        setText("");
+        GuiProgressbar::onDraw(target);
+        target.drawText(rect, label, sp::Alignment::Center, 20.0f);
+    }
+
+    GuiProgressbarTweak* setValue(float value)
+    {
+        GuiProgressbar::setValue(value);
+        return this;
+    }
+
+    GuiProgressbarTweak* setDisplayScale(float scale, int precision = 2)
+    {
+        display_scale = scale;
+        display_precision = precision;
+        return this;
+    }
+
+    float getRangeMax() const { return max_value; }
+
+    std::function<float()> update_func;
+private:
+    float display_scale = 1.0f;
+    int display_precision = 2;
+};
+
 #define ADD_PAGE(LABEL, COMPONENT) \
     new_page = new GuiTweakPage(content); \
     new_page->has_component = [](sp::ecs::Entity e) { return e.hasComponent<COMPONENT>(); }; \
@@ -200,6 +246,13 @@ private:
         row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
         auto label = new GuiLabel(row, "", LABEL, 20); \
         label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+    } while(0)
+// Label with background and centered text, for section headings.
+#define ADD_LABEL_BG(LABEL) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label->addBackground()->setAlignment(sp::Alignment::Center)->setSize(GuiElement::GuiSizeMax, 30); \
     } while(0)
 #define ADD_TEXT_TWEAK(LABEL, COMPONENT, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
@@ -235,6 +288,15 @@ private:
         auto label = new GuiLabel(row, "", LABEL, 20); \
         label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
         auto ui = new GuiTextTweak(row); \
+        ui->update_func = [this]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return string(v->VALUE); return ""; }; \
+        ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text.toFloat(); }); \
+    } while(0)
+#define ADD_NUM_PRECISION_TEXT_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        auto ui = new GuiTextTweak(row); \
         ui->update_func = [this]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return string(v->VALUE, 3); return ""; }; \
         ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text.toFloat(); }); \
     } while(0)
@@ -257,6 +319,18 @@ private:
             ui->addSnapValue(i, 0.5f); \
         ui->addOverlay(0u, 20.0f); \
         ui->update_func = [this]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return 0u; }; \
+    } while(0)
+// Add a read-only progress bar to display a float runtime value for the given
+// component.
+#define ADD_NUM_BAR_TWEAK(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
+        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        auto ui = new GuiProgressbarTweak(row, "", MIN_VALUE, MAX_VALUE, 0.0f); \
+        ui->update_func = [this]() -> float { \
+            if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; \
+            return 0.0f; \
+        }; \
     } while(0)
 #define ADD_BOOL_TWEAK(LABEL, COMPONENT, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
@@ -373,16 +447,50 @@ private:
             return -1; \
         }; \
     } while(0)
-#define ADD_SHIP_SYSTEM_TWEAK(SYSTEM) \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health:"), SYSTEM, health); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health max:"), SYSTEM, health_max); \
-      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Heat:"), SYSTEM, 0.0f, 1.0f, heat_level); \
-      ADD_BOOL_TWEAK(tr("tweak-text", "Can be hacked:"), SYSTEM, can_be_hacked); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Power factor:"), SYSTEM, power_factor); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Heat rate:"), SYSTEM, heat_add_rate_per_second); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Coolant change rate:"), SYSTEM, coolant_change_rate_per_second); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Power change rate:"), SYSTEM, power_change_rate_per_second); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Auto repair rate:"), SYSTEM, auto_repair_per_second);
+#define ADD_SHIP_SYSTEM_TWEAK(COMPONENT) \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health:"), COMPONENT, health); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health max:"), COMPONENT, health_max); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Heat:"), COMPONENT, 0.0f, 1.0f, heat_level); \
+      ADD_BOOL_TWEAK(tr("tweak-text", "Can be hacked"), COMPONENT, can_be_hacked); \
+      ADD_NUM_BAR_TWEAK(tr("tweak-text", "Power level:"), COMPONENT, 0.0f, 3.0f, power_level); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Power request:"), COMPONENT, 0.0f, 3.0f, power_request); \
+      ADD_NUM_BAR_TWEAK(tr("tweak-text", "Coolant level:"), COMPONENT, 0.0f, 10.0f, coolant_level); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Coolant request:"), COMPONENT, 0.0f, 10.0f, coolant_request); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Hacked:"), COMPONENT, 0.0f, 1.0f, hacked_level); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy rate factor:"), COMPONENT, power_factor); \
+      { \
+          auto row = new GuiElement(new_page->tweaks, ""); \
+          row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
+          (new GuiLabel(row, "", tr("tweak-text", "Value x power level x 0.08 = energy drained/sec"), 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+      } \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Heat added/sec:"), COMPONENT, heat_add_rate_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Coolant change/sec:"), COMPONENT, coolant_change_rate_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Power change/sec:"), COMPONENT, power_change_rate_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Auto repair/sec:"), COMPONENT, auto_repair_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Overheat damage/sec:"), COMPONENT, damage_per_second_on_overheat);
+// As ADD_SHIP_SYSTEM_TWEAK, but for a ShipSystem that is a member of another
+// component (i.e. front/rear shields as ship systems of the Shields component)
+#define ADD_SHIP_SUBSYSTEM_TWEAK(COMPONENT, SUBSYSTEM) \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health:"), COMPONENT, SUBSYSTEM.health); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health max:"), COMPONENT, SUBSYSTEM.health_max); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Heat:"), COMPONENT, 0.0f, 1.0f, SUBSYSTEM.heat_level); \
+      ADD_BOOL_TWEAK(tr("tweak-text", "Can be hacked"), COMPONENT, SUBSYSTEM.can_be_hacked); \
+      ADD_NUM_BAR_TWEAK(tr("tweak-text", "Power level:"), COMPONENT, 0.0f, 3.0f, SUBSYSTEM.power_level); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Power request:"), COMPONENT, 0.0f, 3.0f, SUBSYSTEM.power_request); \
+      ADD_NUM_BAR_TWEAK(tr("tweak-text", "Coolant level:"), COMPONENT, 0.0f, 10.0f, SUBSYSTEM.coolant_level); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Coolant request:"), COMPONENT, 0.0f, 10.0f, SUBSYSTEM.coolant_request); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Hacked:"), COMPONENT, 0.0f, 1.0f, SUBSYSTEM.hacked_level); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy rate factor:"), COMPONENT, SUBSYSTEM.power_factor); \
+      { \
+          auto row = new GuiElement(new_page->tweaks, ""); \
+          row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
+          (new GuiLabel(row, "", tr("tweak-text", "Value x power level x 0.08 = energy drained/sec"), 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+      } \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Heat added/sec:"), COMPONENT, SUBSYSTEM.heat_add_rate_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Coolant change/sec:"), COMPONENT, SUBSYSTEM.coolant_change_rate_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Power change/sec:"), COMPONENT, SUBSYSTEM.power_change_rate_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Auto repair/sec:"), COMPONENT, SUBSYSTEM.auto_repair_per_second); \
+      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Overheat damage/sec:"), COMPONENT, SUBSYSTEM.damage_per_second_on_overheat);
 
 GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 : GuiPanel(owner, "GM_TWEAK_DIALOG")
@@ -646,6 +754,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Current:"), Hull, current);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max:"), Hull, max);
     ADD_BOOL_TWEAK(tr("tweak-text", "Allow destruction:"), Hull, allow_destruction);
+    ADD_NUM_BAR_TWEAK(tr("tweak-text", "Damage indicator:"), Hull, 0.0f, 1.5f, damage_indicator);
     addPageToGroup(combat_group);
 
     ADD_PAGE(tr("tweak-tab", "Impulse engine"), ImpulseEngine);
@@ -667,7 +776,19 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 
     ADD_PAGE(tr("tweak-tab", "Combat thrusters"), CombatManeuveringThrusters);
     ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Charge available:"), CombatManeuveringThrusters, 0.0f, 1.0f, charge);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Seconds to full recharge from 0:"), CombatManeuveringThrusters, charge_time);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Recharge from 0 in sec.:"), CombatManeuveringThrusters, charge_time);
+    ADD_LABEL_BG(tr("tweak-text", "Boost"));
+    ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Boost request:"), CombatManeuveringThrusters, 0.0f, 1.0f, boost.request);
+    ADD_NUM_BAR_TWEAK(tr("tweak-text", "Boost active:"), CombatManeuveringThrusters, 0.0f, 1.0f, boost.active);
+    ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Boost speed:"), CombatManeuveringThrusters, 0.0f, 1000.0f, boost.speed);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Boost max time:"), CombatManeuveringThrusters, boost.max_time);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Boost heat/sec:"), CombatManeuveringThrusters, boost.heat_per_second);
+    ADD_LABEL_BG(tr("tweak-text", "Strafe"));
+    ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Strafe request:"), CombatManeuveringThrusters, -1.0f, 1.0f, strafe.request);
+    ADD_NUM_BAR_TWEAK(tr("tweak-text", "Strafe active:"), CombatManeuveringThrusters, -1.0f, 1.0f, strafe.active);
+    ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Strafe speed:"), CombatManeuveringThrusters, 0.0f, 1000.0f, strafe.speed);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Strafe max time:"), CombatManeuveringThrusters, strafe.max_time);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Strafe heat/sec:"), CombatManeuveringThrusters, strafe.heat_per_second);
     addPageToGroup(combat_group);
     addPageToGroup(position_movement_group);
 
@@ -719,10 +840,6 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     addPageToGroup(combat_group);
 
     ADD_PAGE(tr("tweak-tab", "Shields"), Shields);
-    // Unsure how to access the shield component's front/rear systems
-    // ADD_LABEL(tr("tweak-text", "Shields systems"));
-    // ADD_SHIP_SYSTEM_TWEAK(Shields, front_system);
-    // ADD_SHIP_SYSTEM_TWEAK(Shields, rear_system);
     ADD_BOOL_TWEAK(tr("tweak-text", "Active:"), Shields, active);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Seconds to recalibrate:"), Shields, calibration_time);
     ADD_INT_SLIDER_TWEAK(tr("tweak-text", "Frequency:"), Shields, 0u, 20u, frequency);
@@ -730,11 +847,16 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_VECTOR(tr("tweak-vector", "Shields"), Shields, entries);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Level:"), Shields, entries, level);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Max:"), Shields, entries, max);
+    ADD_LABEL_BG(tr("tweak-text", "Front shields system"));
+    ADD_SHIP_SUBSYSTEM_TWEAK(Shields, front_system);
+    ADD_LABEL_BG(tr("tweak-text", "Rear shields system"));
+    ADD_SHIP_SUBSYSTEM_TWEAK(Shields, rear_system);
     addPageToGroup(combat_group);
     addPageToGroup(ship_systems_group);
 
     ADD_PAGE(tr("tweak-tab", "Warp drive"), WarpDrive);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max level:"), WarpDrive, max_level);
+    ADD_NUM_BAR_TWEAK(tr("tweak-text", "Current level:"), WarpDrive, 0.0f, 4.0f, current);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Speed per level:"), WarpDrive, speed_per_level);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy per second:"), WarpDrive, energy_warp_per_second);
     ADD_LABEL(tr("tweak-text", "Warp drive system"));
@@ -745,6 +867,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_PAGE(tr("tweak-tab", "Jump drive"), JumpDrive);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Min distance:"), JumpDrive, min_distance);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max distance:"), JumpDrive, max_distance);
+    ADD_NUM_BAR_TWEAK(tr("tweak-text", "Just jumped:"), JumpDrive, 0.0f, 10.0f, just_jumped);
     ADD_LABEL(tr("tweak-text", "Jump drive system"));
     ADD_SHIP_SYSTEM_TWEAK(JumpDrive);
     addPageToGroup(position_movement_group);
