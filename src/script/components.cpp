@@ -312,7 +312,7 @@ void initComponentScriptBindings()
     BIND_MEMBER_GS(AvoidObject, "range", getRange, setRange);
 
     sp::script::ComponentHandler<DelayedAvoidObject>::name("delayed_avoid_object");
-    BIND_MEMBER(DelayedAvoidObject, delay);
+    BIND_MEMBER_GS(DelayedAvoidObject, "delay", getDelay, setDelay);
     BIND_MEMBER_GS(DelayedAvoidObject, "range", getRange, setRange);
 
     sp::script::ComponentHandler<ExplodeOnTouch>::name("explode_on_touch");
