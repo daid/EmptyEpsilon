@@ -59,7 +59,7 @@ void PathFindingSystem::update(float delta)
             // classified.
             if (ao.getRange() <= small_object_max_size) {
                 big_entities.erase(std::remove_if(big_entities.begin(), big_entities.end(), [oe=entity](sp::ecs::Entity e) { return e == oe; } ), big_entities.end());
-                ao.getPositionHash() = hashPosition(transform.getPosition());
+                ao.setPositionHash(hashPosition(transform.getPosition()));
                 small_entities[ao.getPositionHash()].push_back(entity);
                 ao.state = AvoidObject::InternalState::SmallEntity;
             }
