@@ -399,17 +399,19 @@ void OptionsMenu::setupGraphicsOptions()
 
     // FoV slider.
     auto initial_fov = PreferencesManager::get("main_screen_camera_fov", "60").toFloat();
-    graphics_fov_slider = new GuiBasicSlider(graphics_page, "GRAPHICS_FOV_SLIDER", 30.f, 140.0f, initial_fov, [this](float fov) {
-        fov = std::round(fov);
-        graphics_fov_slider->setValue(fov);
-        PreferencesManager::set("main_screen_camera_fov", fov);
-        graphics_fov_overlay_label->setText(tr("FoV: {fov}").format({ {"fov", string(fov, 0)} }));
-    });
-    graphics_fov_slider->setSize(GuiElement::GuiSizeMax, 50);
-
-    // Override overlay label.
-    graphics_fov_overlay_label = new GuiLabel(graphics_fov_slider, "GRAPHICS_FOV_SLIDER_LABEL", tr("FoV: {fov}").format({ {"fov", string(initial_fov, 0)} }), 30);
-    graphics_fov_overlay_label->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+    graphics_fov_slider = new GuiSlider(graphics_page, "GRAPHICS_FOV_SLIDER", 30.0f, 140.0f, initial_fov,
+        [this](float fov)
+        {
+            fov = std::round(fov);
+            graphics_fov_slider->setValue(fov);
+            PreferencesManager::set("main_screen_camera_fov", fov);
+        }
+    );
+    graphics_fov_slider
+        ->addOverlay()
+        ->setOverlayPrefix(tr("options", "Field of view: "))
+        ->setOverlaySuffix(tr("options", " degrees"))
+        ->setSize(GuiElement::GuiSizeMax, 50.0f);
 }
 
 void OptionsMenu::setupAudioOptions()
@@ -421,66 +423,85 @@ void OptionsMenu::setupAudioOptions()
     right->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->setMargins(20, 0, 0, 0)->setAttribute("layout", "vertical");
 
     // Sound volume slider.
-    sound_volume_slider = new GuiSlider(left, "SOUND_VOLUME_SLIDER", 0.0f, 100.0f, soundManager->getMasterSoundVolume(), [this](float volume)
-    {
-        soundManager->setMasterSoundVolume(volume);
-        sound_volume_overlay_label->setText(tr("Sound Volume: {volume}%").format({{"volume", string(int(soundManager->getMasterSoundVolume()))}}));
-    });
-    sound_volume_slider->setSize(GuiElement::GuiSizeMax, 50);
+    (new GuiLabel(left, "SOUND_EFFECTS_LABEL", tr("Sound effects"), 30.0f))
+        ->addBackground()
+        ->setSize(GuiElement::GuiSizeMax, 50.0f);
 
-    // Override overlay label.
-    sound_volume_overlay_label = new GuiLabel(sound_volume_slider, "SOUND_VOLUME_SLIDER_LABEL", tr("Sound Volume: {volume}%").format({{"volume", string(int(soundManager->getMasterSoundVolume()))}}), 30);
-    sound_volume_overlay_label->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+    sound_volume_slider = new GuiSlider(left, "SOUND_VOLUME_SLIDER", 0.0f, 100.0f, soundManager->getMasterSoundVolume(),
+        [](float volume)
+        {
+            soundManager->setMasterSoundVolume(volume);
+        }
+    );
+    sound_volume_slider
+        ->addOverlay()
+        ->setOverlayPrefix(tr("options", "Sound effects volume: "))
+        ->setOverlaySuffix("%")
+        ->setSize(GuiElement::GuiSizeMax, 50.0f);
 
     // Music playback state.
-    (new GuiLabel(left, "MUSIC_PLAYBACK_LABEL", tr("Music Playback"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50)->layout.margin.top = 20;;
+    (new GuiLabel(left, "MUSIC_PLAYBACK_LABEL", tr("Music playback"), 30.0f))
+        ->addBackground()
+        ->setSize(GuiElement::GuiSizeMax, 50.0f)
+        ->layout.margin.top = 20;;
 
     // Determine when music is enabled.
     int music_enabled_index = PreferencesManager::get("music_enabled", "2").toInt();
-    (new GuiSelector(left, "MUSIC_ENABLED", [](int index, string value)
-    {
-        // 0: Always off
-        // 1: Always on
-        // 2: On if main screen, off otherwise (default)
-        PreferencesManager::set("music_enabled", string(index));
-    }))->setOptions({tr("Disabled"), tr("Enabled"), tr("Main Screen only")})->setSelectionIndex(music_enabled_index)->setSize(GuiElement::GuiSizeMax, 50);
+    (new GuiSelector(left, "MUSIC_ENABLED",
+        [](int index, string value)
+        {
+            // 0: Always off
+            // 1: Always on
+            // 2: On if main screen, off otherwise (default)
+            PreferencesManager::set("music_enabled", string(index));
+        }
+    ))
+        ->setOptions({tr("Disabled"), tr("Enabled"), tr("Main Screen only")})
+        ->setSelectionIndex(music_enabled_index)
+        ->setSize(GuiElement::GuiSizeMax, 50.0f);
 
     // Music volume slider.
-    music_volume_slider = new GuiSlider(left, "MUSIC_VOLUME_SLIDER", 0.0f, 100.0f, soundManager->getMusicVolume(), [this](float volume)
+    music_volume_slider = new GuiSlider(left, "MUSIC_VOLUME_SLIDER", 0.0f, 100.0f, soundManager->getMusicVolume(), [](float volume)
     {
         soundManager->setMusicVolume(volume);
-        music_volume_overlay_label->setText(tr("Music Volume: {volume}%").format({{"volume", string(int(soundManager->getMusicVolume()))}}));
     });
-    music_volume_slider->setSize(GuiElement::GuiSizeMax, 50);
-
-    // Override overlay label.
-    music_volume_overlay_label = new GuiLabel(music_volume_slider, "MUSIC_VOLUME_SLIDER_LABEL", tr("Music Volume: {volume}%").format({{"volume", string(int(soundManager->getMusicVolume()))}}), 30);
-    music_volume_overlay_label->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+    music_volume_slider
+        ->addOverlay()
+        ->setOverlayPrefix(tr("options", "Music volume: "))
+        ->setOverlaySuffix("%")
+        ->setSize(GuiElement::GuiSizeMax, 50.0f);
 
     // Engine playback state.
-    (new GuiLabel(left, "IMPULSE_SOUND_LABEL", tr("Impulse Engine sound"), 30))->addBackground()->setSize(GuiElement::GuiSizeMax, 50)->layout.margin.top = 20;;
+    (new GuiLabel(left, "IMPULSE_SOUND_LABEL", tr("Impulse engine sound"), 30.0f))
+        ->addBackground()
+        ->setSize(GuiElement::GuiSizeMax, 50.0f)
+        ->layout.margin.top = 20;;
 
     // Determine when engine sound effects are enabled.
     int impulse_enabled_index = PreferencesManager::get("impulse_sound_enabled", "2").toInt();
-    (new GuiSelector(left, "ENGINE_ENABLED", [](int index, string value)
-    {
-        // 0: Always off
-        // 1: Always on
-        // 2: On if main screen, off otherwise (default)
-        PreferencesManager::set("impulse_sound_enabled", string(index));
-    }))->setOptions({tr("Disabled"), tr("Enabled"), tr("Main Screen only")})->setSelectionIndex(impulse_enabled_index)->setSize(GuiElement::GuiSizeMax, 50);
+    (new GuiSelector(left, "ENGINE_ENABLED",
+        [](int index, string value)
+        {
+            // 0: Always off
+            // 1: Always on
+            // 2: On if main screen, off otherwise (default)
+            PreferencesManager::set("impulse_sound_enabled", string(index));
+        }
+    ))
+        ->setOptions({tr("Disabled"), tr("Enabled"), tr("Main Screen only")})
+        ->setSelectionIndex(impulse_enabled_index)
+        ->setSize(GuiElement::GuiSizeMax, 50.0f);
 
     // Impulse engine volume slider.
     impulse_volume_slider = new GuiSlider(left, "IMPULSE_VOLUME_SLIDER", 0.0f, 100.0f, static_cast<float>(PreferencesManager::get("impulse_sound_volume", "50").toInt()), [this](float volume)
     {
         PreferencesManager::set("impulse_sound_volume", volume);
-        impulse_volume_overlay_label->setText(tr("Impulse Volume: {volume}%").format({{"volume", string(PreferencesManager::get("impulse_sound_volume", "50").toInt())}}));
     });
-    impulse_volume_slider->setSize(GuiElement::GuiSizeMax, 50);
-
-    // Override overlay label.
-    impulse_volume_overlay_label = new GuiLabel(impulse_volume_slider, "IMPULSE_VOLUME_SLIDER_LABEL", tr("Impulse Volume: {volume}%").format({{"volume", string(PreferencesManager::get("impulse_sound_volume", "50").toInt())}}), 30);
-    impulse_volume_overlay_label->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+    impulse_volume_slider
+        ->addOverlay()
+        ->setOverlayPrefix(tr("options", "Impulse volume: "))
+        ->setOverlaySuffix(tr("options", "%"))
+        ->setSize(GuiElement::GuiSizeMax, 50.0f);
 
     // Music preview jukebox.
 

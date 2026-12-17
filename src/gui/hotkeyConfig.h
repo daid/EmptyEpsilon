@@ -197,6 +197,7 @@ public:
         sp::io::Keybinding toggle_ui;
         sp::io::Keybinding toggle_callsigns;
         sp::io::Keybinding lock_camera;
+        sp::io::Keybinding lock_camera_on_target;
         sp::io::Keybinding cycle_camera;
         sp::io::Keybinding previous_player_ship;
         sp::io::Keybinding next_player_ship;

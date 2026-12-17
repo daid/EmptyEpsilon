@@ -239,19 +239,14 @@ EngineeringScreen::EngineeringScreen(GuiContainer* owner, CrewPosition crew_posi
     box
         ->setPosition(0.0f, 0.0f, sp::Alignment::BottomRight)
         ->setSize(270.0f, 400.0f);
-    power_label = new GuiLabel(box, "POWER_LABEL", tr("slider", "Power"), 30.0f);
-    power_label
-        ->setVertical()
-        ->setAlignment(sp::Alignment::Center)
-        ->setPosition(20.0f, 20.0f, sp::Alignment::TopLeft)
-        ->setSize(30.0f, 360.0f);
-    coolant_label = new GuiLabel(box, "COOLANT_LABEL", tr("slider", "Coolant"), 30);
-    coolant_label
-        ->setVertical()
-        ->setAlignment(sp::Alignment::Center)
-        ->setPosition(110.0f, 20.0f, sp::Alignment::TopLeft)
-        ->setSize(30.0f, 360.0f)
-        ->setVisible(has_coolant);
+    if (has_coolant)
+    {
+        if (auto coolant = my_spaceship.getComponent<Coolant>())
+        {
+            if (coolant->max_coolant_per_system > 0.0f)
+                coolant_overlay_scale = 100.0f / coolant->max_coolant_per_system;
+        }
+    }
 
     power_slider = new GuiSlider(box, "POWER_SLIDER", power_max, 0.0f, 1.0f,
         [this](float value)
@@ -261,7 +256,13 @@ EngineeringScreen::EngineeringScreen(GuiContainer* owner, CrewPosition crew_posi
         }
     );
     power_slider
-        ->setPosition(50.0f, 20.0f, sp::Alignment::TopLeft)
+        ->addOverlay()
+        ->setOverlayPrefix(tr("slider", "Power"))
+        ->setOverlaySuffix("")
+        ->setOverlayShowValue(false)
+        ->setOverlayScale(100.0f)
+        ->setOverlayAlignment(sp::Alignment::TopCenter)
+        ->setPosition(52.5f, 20.0f, sp::Alignment::TopLeft)
         ->setSize(60.0f, 360.0f)
         ->disable();
     for (float snap_point = 0.0f; snap_point <= power_max; snap_point += 0.5f)
@@ -274,7 +275,13 @@ EngineeringScreen::EngineeringScreen(GuiContainer* owner, CrewPosition crew_posi
         }
     );
     coolant_slider
-        ->setPosition(140.0f, 20.0f, sp::Alignment::TopLeft)
+        ->addOverlay()
+        ->setOverlayPrefix(tr("slider", "Coolant"))
+        ->setOverlaySuffix("")
+        ->setOverlayShowValue(false)
+        ->setOverlayScale(coolant_overlay_scale)
+        ->setOverlayAlignment(sp::Alignment::TopCenter)
+        ->setPosition(187.5f, 20.0f, sp::Alignment::TopLeft)
         ->setSize(60.0f, 360.0f)
         ->disable()
         ->setVisible(has_coolant);
@@ -377,33 +384,54 @@ void EngineeringScreen::onDraw(sp::RenderTarget& renderer)
                 ->setValue(coolant->max - total_coolant_used);
         }
 
+        auto showOverlayTitles = [this]()
+        {
+            power_slider
+                ->setOverlayPrefix(tr("slider", "Power"))
+                ->setOverlaySuffix("")
+                ->setOverlayShowValue(false);
+            coolant_slider
+                ->setOverlayPrefix(tr("slider", "Coolant"))
+                ->setOverlaySuffix("")
+                ->setOverlayShowValue(false);
+        };
+
         if (selected_system != ShipSystem::Type::None)
         {
             auto system = ShipSystem::get(my_spaceship, selected_system);
             if (system)
             {
-                // Render power slider
-                power_label->setText(tr("slider", "Power: {current_level}% / {requested}%").format({
-                    {"current_level", toNearbyIntString(system->power_level * 100.0f)},
-                    {"requested", toNearbyIntString(system->power_request * 100.0f)}
-                }));
-
+                // Render power slider.
                 // Limit max power to 100% if lacking both Coolant and Reactor.
                 // Rotated bar takes the max value first.
                 power_slider
+                    ->setOverlayPrefix(tr("slider", "Power: {current_level}% / ").format({
+                        {"current_level", toNearbyIntString(system->power_level * 100.0f)}
+                    }))
+                    ->setOverlaySuffix("%")
+                    ->setOverlayShowValue(true)
                     ->setRange((coolant || reactor) ? 3.0f : 1.0f, 0.0f)
                     ->setValue(system->power_request);
 
-                // Render coolant slider
-                coolant_label->setVisible(coolant);
+                // Render coolant slider, if ship has Coolant.
                 coolant_slider->setVisible(coolant);
                 if (coolant)
                 {
-                    coolant_label->setText(tr("slider", "Coolant: {current_level}% / {requested}%").format({
-                        {"current_level", toNearbyIntString(system->coolant_level / coolant->max_coolant_per_system * 100.0f)},
-                        {"requested", toNearbyIntString(std::min(system->coolant_request, coolant->max) / coolant->max_coolant_per_system * 100.0f)}
-                    }));
+                    if (coolant->max_coolant_per_system > 0.0f)
+                    {
+                        float overlay_scale = 100.0f / coolant->max_coolant_per_system;
+                        if (overlay_scale != coolant_overlay_scale)
+                        {
+                            coolant_overlay_scale = overlay_scale;
+                            coolant_slider->setOverlayScale(overlay_scale);
+                        }
+                    }
                     coolant_slider
+                        ->setOverlayPrefix(tr("slider", "Coolant: {current_level}% / ").format({
+                            {"current_level", toNearbyIntString(system->coolant_level / coolant->max_coolant_per_system * 100.0f)}
+                        }))
+                        ->setOverlaySuffix("%")
+                        ->setOverlayShowValue(true)
                         ->setValue(std::min(system->coolant_request, coolant->max))
                         ->setEnable(!coolant->auto_levels);
                 }
@@ -515,7 +543,10 @@ void EngineeringScreen::onDraw(sp::RenderTarget& renderer)
                 for (size_t idx = system_effects_index; idx < system_effects.size(); idx++)
                     system_effects[idx]->hide();
             }
+            // If nothing's selected, show only the slider name.
+            else showOverlayTitles();
         }
+        else showOverlayTitles();
     }
     GuiOverlay::onDraw(renderer);
 }

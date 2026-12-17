@@ -411,23 +411,29 @@ function __fillDefaultDatabaseData()
 						string.format(_("database", "%.1f sec"), data.load_time)
 					)
 				end
-			end
-
-			--[[ TODO 
-			for(int n=0; n < MW_Count; n++)
-			{
-				if (ship_template->weapon_storage[n] > 0)
-				{
-					entry:addKeyValue(_("Storage {weapon}").format({{"weapon", getLocaleMissileWeaponName(EMissileWeapons(n))}}), string(ship_template->weapon_storage[n]));
+				local weapon_types = {
+						{"Homing", "max_homing"},
+						{"Nuke", "max_nuke"},
+						{"Mine", "max_mine"},
+						{"EMP", "max_emp"},
+						{"HVLI", "max_hvli"},
 				}
-			}
-			]]
+
+				for i, wt in ipairs(weapon_types) do
+					local t_name, t_max_key = wt[1], wt[2]
+					local t_max = ship_template.missile_tubes[t_max_key] or 0
+
+					if t_max > 0 then
+						entry:addKeyValue(string.format(_("database", "%s capacity"), t_name), t_max)
+					end
+				end
+			end
 
 			if ship_template.__description then
 				entry:setLongDescription(ship_template.__description)
 			end
 		end
-    end
+	end
 --[[
 #ifdef DEBUG
     // If debug mode is enabled, populate the ModelData entry.
