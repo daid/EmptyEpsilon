@@ -214,7 +214,7 @@ void DatabaseViewComponent::display()
         for (auto& kv : database->key_values)
         {
             (new GuiKeyValueDisplay(keyvalue_container, "", 0.37f, kv.key, kv.value))
-                ->setSize(GuiElement::GuiSizeMax, 40.0f);
+                ->setSize(GuiElement::GuiSizeMax, 30.0f);
         }
     }
     else
