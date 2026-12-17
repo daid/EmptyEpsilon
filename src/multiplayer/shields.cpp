@@ -4,8 +4,8 @@
 BASIC_REPLICATION_IMPL(ShieldsReplication, Shields)
     BASIC_REPLICATION_FIELD_GS(getActive, setActive);
 
-    BASIC_REPLICATION_FIELD_GS(front_system.getHealth, front_system.setHealth);
     BASIC_REPLICATION_FIELD_GS(front_system.getHealthMax, front_system.setHealthMax);
+    BASIC_REPLICATION_FIELD_GS(front_system.getHealth, front_system.setHealth);
     BASIC_REPLICATION_FIELD_GS(front_system.getPowerLevel, front_system.setPowerLevel);
     BASIC_REPLICATION_FIELD_GS(front_system.getPowerRequest, front_system.setPowerRequest);
     BASIC_REPLICATION_FIELD_GS(front_system.getHeatLevel, front_system.setHeatLevel);
@@ -20,8 +20,8 @@ BASIC_REPLICATION_IMPL(ShieldsReplication, Shields)
     BASIC_REPLICATION_FIELD_GS(front_system.getAutoRepairPerSecond, front_system.setAutoRepairPerSecond);
     BASIC_REPLICATION_FIELD_GS(front_system.getDamagePerSecondOnOverheat, front_system.setDamagePerSecondOnOverheat);
 
-    BASIC_REPLICATION_FIELD_GS(rear_system.getHealth, rear_system.setHealth);
     BASIC_REPLICATION_FIELD_GS(rear_system.getHealthMax, rear_system.setHealthMax);
+    BASIC_REPLICATION_FIELD_GS(rear_system.getHealth, rear_system.setHealth);
     BASIC_REPLICATION_FIELD_GS(rear_system.getPowerLevel, rear_system.setPowerLevel);
     BASIC_REPLICATION_FIELD_GS(rear_system.getPowerRequest, rear_system.setPowerRequest);
     BASIC_REPLICATION_FIELD_GS(rear_system.getHeatLevel, rear_system.setHeatLevel);

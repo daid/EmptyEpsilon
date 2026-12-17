@@ -3,8 +3,8 @@
 
 
 BASIC_REPLICATION_IMPL(JumpDriveReplication, JumpDrive)
-    BASIC_REPLICATION_FIELD_GS(getHealth, setHealth);
     BASIC_REPLICATION_FIELD_GS(getHealthMax, setHealthMax);
+    BASIC_REPLICATION_FIELD_GS(getHealth, setHealth);
     BASIC_REPLICATION_FIELD_GS(getPowerLevel, setPowerLevel);
     BASIC_REPLICATION_FIELD_GS(getPowerRequest, setPowerRequest);
     BASIC_REPLICATION_FIELD_GS(getHeatLevel, setHeatLevel);

@@ -2,8 +2,8 @@
 #include "multiplayer.h"
 
 BASIC_REPLICATION_IMPL(BeamWeaponSysReplication, BeamWeaponSys)
-    BASIC_REPLICATION_FIELD_GS(getHealth, setHealth);
     BASIC_REPLICATION_FIELD_GS(getHealthMax, setHealthMax);
+    BASIC_REPLICATION_FIELD_GS(getHealth, setHealth);
 
     BASIC_REPLICATION_FIELD_GS(getPowerLevel, setPowerLevel);
     BASIC_REPLICATION_FIELD_GS(getPowerRequest, setPowerRequest);
