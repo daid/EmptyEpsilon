@@ -43,8 +43,10 @@ BASIC_REPLICATION_IMPL(ShieldsReplication, Shields)
     BASIC_REPLICATION_FIELD_GS(getEnergyUsePerSecond, setEnergyUsePerSecond);
 
     BASIC_REPLICATION_VECTOR(entries)
-        VECTOR_REPLICATION_FIELD_GS(getLevel, setLevel);
+        // Replicate max before level so setLevel() does not clamp against the
+        // stale/default max when receiving.
         VECTOR_REPLICATION_FIELD_GS(getMax, setMax);
+        VECTOR_REPLICATION_FIELD_GS(getLevel, setLevel);
         VECTOR_REPLICATION_FIELD_GS(getHitEffect, setHitEffect);
     VECTOR_REPLICATION_END();
 }

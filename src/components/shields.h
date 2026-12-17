@@ -45,7 +45,7 @@ public:
         float getMax() const { return max; }
         // Sets max shield level. If the current level is greater than the new
         // max, drop it to the new max.
-        void setMax(float value) { this->max = std::max(0.0f, value); if (level > value) level = value; }
+        void setMax(float value) { this->max = std::max(0.0f, value); if (level > max) level = max; }
         // Returns the seconds remaining on the shield hit effect.
         float getHitEffect() const { return hit_effect; }
         // Returns the seconds remaining on the shield hit effect.
