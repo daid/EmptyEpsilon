@@ -1,7 +1,6 @@
-#include <memory>
-#ifndef MAIN_SCREEN_H
-#define MAIN_SCREEN_H
+#pragma once
 
+#include <memory>
 #include "engine.h"
 #include "screenComponents/helpOverlay.h"
 #include "gui/gui2_canvas.h"
@@ -34,5 +33,3 @@ public:
 
     virtual bool onPointerDown(sp::io::Pointer::Button button, glm::vec2 position, sp::io::Pointer::ID id) override;
 };
-
-#endif//MAIN_SCREEN_H
