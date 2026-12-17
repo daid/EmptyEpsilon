@@ -164,8 +164,8 @@ public:
     // consumption per second; negative values mean energy generation.
     float getPowerFactor() const { return power_factor; }
     // Sets the factor used to determine the system's passive energy consumption
-    // per second. Negative values are clamped to 0.0.
-    void setPowerFactor(float value) { this->power_factor = std::max(0.0f, value); }
+    // per second. Negative values mean energy generation.
+    void setPowerFactor(float value) { this->power_factor = value; }
     // Returns the maximum rate per second at which coolant level approaches the
     // coolant request.
     float getCoolantChangeRatePerSecond() const { return coolant_change_rate_per_second; }
