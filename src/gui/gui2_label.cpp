@@ -47,6 +47,12 @@ GuiLabel* GuiLabel::setVertical()
     return this;
 }
 
+GuiLabel* GuiLabel::setHorizontal()
+{
+    font_flag &= ~sp::Font::FlagVertical;
+    return this;
+}
+
 GuiLabel* GuiLabel::setWrapped()
 {
     font_flag |= sp::Font::FlagLineWrap;

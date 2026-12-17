@@ -45,19 +45,20 @@ void PathFindingSystem::update(float delta)
                 big_entities.push_back(entity);
                 ao.state = AvoidObject::InternalState::BigEntity;
             } else {
-                ao.position_hash = hashPosition(transform.getPosition());
-                small_entities[ao.position_hash].push_back(entity);
+                ao.setPositionHash(hashPosition(transform.getPosition()));
+                small_entities[ao.getPositionHash()].push_back(entity);
                 ao.state = AvoidObject::InternalState::SmallEntity;
             }
             break;
         case AvoidObject::InternalState::BigEntity:
             break;
         case AvoidObject::InternalState::SmallEntity:
-            if (ao.position_hash != hashPosition(transform.getPosition())) {
-                auto& so = small_entities[ao.position_hash];
+            if (ao.getPositionHash() != hashPosition(transform.getPosition()))
+            {
+                auto& so = small_entities[ao.getPositionHash()];
                 so.erase(std::remove_if(so.begin(), so.end(), [oe=entity](sp::ecs::Entity e) { return e == oe; } ), so.end());
-                ao.position_hash = hashPosition(transform.getPosition());
-                small_entities[ao.position_hash].push_back(entity);
+                ao.setPositionHash(hashPosition(transform.getPosition()));
+                small_entities[ao.getPositionHash()].push_back(entity);
             }
             break;
         }
