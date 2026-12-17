@@ -49,8 +49,8 @@ void PathFindingSystem::update(float delta)
                 big_entities.push_back(entity);
                 ao.state = AvoidObject::InternalState::BigEntity;
             } else {
-                ao.position_hash = hashPosition(transform.getPosition());
-                small_entities[ao.position_hash].push_back(entity);
+                ao.setPositionHash(hashPosition(transform.getPosition()));
+                small_entities[ao.getPositionHash()].push_back(entity);
                 ao.state = AvoidObject::InternalState::SmallEntity;
             }
             break;
@@ -59,8 +59,8 @@ void PathFindingSystem::update(float delta)
             // classified.
             if (ao.getRange() <= small_object_max_size) {
                 big_entities.erase(std::remove_if(big_entities.begin(), big_entities.end(), [oe=entity](sp::ecs::Entity e) { return e == oe; } ), big_entities.end());
-                ao.position_hash = hashPosition(transform.getPosition());
-                small_entities[ao.position_hash].push_back(entity);
+                ao.getPositionHash() = hashPosition(transform.getPosition());
+                small_entities[ao.getPositionHash()].push_back(entity);
                 ao.state = AvoidObject::InternalState::SmallEntity;
             }
             break;
@@ -68,15 +68,17 @@ void PathFindingSystem::update(float delta)
             // The avoidance range might've changed since this entity was
             // classified.
             if (ao.getRange() > small_object_max_size) {
-                auto& so = small_entities[ao.position_hash];
+                auto& so = small_entities[ao.getPositionHash()];
                 so.erase(std::remove_if(so.begin(), so.end(), [oe=entity](sp::ecs::Entity e) { return e == oe; } ), so.end());
                 big_entities.push_back(entity);
                 ao.state = AvoidObject::InternalState::BigEntity;
-            } else if (ao.position_hash != hashPosition(transform.getPosition())) {
-                auto& so = small_entities[ao.position_hash];
+            }
+            else if (ao.getPositionHash() != hashPosition(transform.getPosition()))
+            {
+                auto& so = small_entities[ao.getPositionHash()];
                 so.erase(std::remove_if(so.begin(), so.end(), [oe=entity](sp::ecs::Entity e) { return e == oe; } ), so.end());
-                ao.position_hash = hashPosition(transform.getPosition());
-                small_entities[ao.position_hash].push_back(entity);
+                ao.setPositionHash(hashPosition(transform.getPosition()));
+                small_entities[ao.getPositionHash()].push_back(entity);
             }
             break;
         }

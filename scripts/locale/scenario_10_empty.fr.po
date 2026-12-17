@@ -10,7 +10,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Poedit 3.2.2\n"
+"X-Generator: Poedit 3.5\n"
 "X-Poedit-Basepath: .\n"
 "X-Poedit-SourceCharset: UTF-8\n"
 
@@ -20,31 +20,40 @@ msgstr "Espace vide"
 
 # Scenario description
 msgid ""
-"Empty scenario, no enemies, no friendlies. Can be used by a GM player to "
-"setup a scenario in the GM screen. The F5 key can be used to copy the "
-"current layout to the clipboard for use in scenario scripts."
+"Empty scenario with no ships or terrain. Game masters can use this to set up "
+"a scenario in the GM screen. Use the F5 key or \"Copy scenario\" and \"Copy "
+"selection\" buttons on the GM screen to copy Lua code of the layout to the "
+"clipboard for use in scenario scripts."
 msgstr ""
 "Scénario vide.\n"
 "\n"
-"Aucun ennemis ni alliés.\n"
-"Peut être utilisé par un joueur MJ pour configurer un scénario à partir de "
-"l'écran MJ.\n"
+"Aucun vaisseau ni terrain.\n"
+"Les Maitres de Jeu peuvent l'utiliser pour configurer un scénario à partir "
+"de l'écran MJ. Peut servir aussi pour effectuer des tests.\n"
 "\n"
-"La touche F5 peut être utilisée pour copier la mise en page actuelle dans le "
-"presse-papiers pour une utilisation dans des scripts de scénario au format "
-"lua."
+"Utiliser la touche F5, les boutons \"Copier sélection\" ou \"Copier "
+"scénario\" pour copier le code Lua de la mise en page/sélection en cours "
+"dans le presse-papiers afin de l'utiliser dans des scripts de scénario."
 
-#: scripts/scenario_10_empty.lua:30
+#: scripts/scenario_10_empty.lua:102
 msgctxt "buttonGM"
-msgid "Random asteroid field"
-msgstr "Champ astér. aléatoire"
+msgid "Reset to asteroids"
+msgstr "Réinitialise + astér. aléat."
 
-#: scripts/scenario_10_empty.lua:40
+#: scripts/scenario_10_empty.lua:113
 msgctxt "buttonGM"
-msgid "Random nebula field"
-msgstr "Champ nébul. aléatoire"
+msgid "Reset to nebulae"
+msgstr "Réinitialise + nébul. aléat."
 
-#: scripts/scenario_10_empty.lua:49
+#: scripts/scenario_10_empty.lua:123
 msgctxt "buttonGM"
 msgid "Delete unselected"
 msgstr "Supprime non sélect."
+
+#~ msgctxt "buttonGM"
+#~ msgid "Random asteroid field"
+#~ msgstr "Champ astér. aléatoire"
+
+#~ msgctxt "buttonGM"
+#~ msgid "Random nebula field"
+#~ msgstr "Champ nébul. aléatoire"
