@@ -1,15 +1,16 @@
 #include "shipsystem.h"
 #include "i18n.h"
 #include "gameGlobalInfo.h"
-#include "components/reactor.h"
-#include "components/beamweapon.h"
-#include "components/missiletubes.h"
-#include "components/shields.h"
-#include "components/impulse.h"
-#include "components/maneuveringthrusters.h"
-#include "components/jumpdrive.h"
-#include "components/warpdrive.h"
 
+#include "components/beamweapon.h"
+#include "components/coolant.h"
+#include "components/impulse.h"
+#include "components/jumpdrive.h"
+#include "components/maneuveringthrusters.h"
+#include "components/missiletubes.h"
+#include "components/reactor.h"
+#include "components/shields.h"
+#include "components/warpdrive.h"
 
 float ShipSystem::getSystemEffectiveness()
 {
@@ -28,27 +29,18 @@ float ShipSystem::getSystemEffectiveness()
 
 void ShipSystem::addHeat(float amount)
 {
-    heat_level += amount;
+    const float new_heat_level = getHeatLevel() + amount;
 
-    if (heat_level > 1.0f)
+    if (new_heat_level > 1.0f)
     {
-        float overheat = heat_level - 1.0f;
-        heat_level = 1.0f;
-
+        // Heat damage is specified as damage per second while overheating.
+        // Calculate the amount of overheat back to a time, and use that to
+        // calculate the damage taken.
         if (gameGlobalInfo->use_system_damage)
-        {
-            // Heat damage is specified as damage per second while overheating.
-            // Calculate the amount of overheat back to a time, and use that to
-            // calculate the actual damage taken.
-            health -= overheat / heat_add_rate_per_second * damage_per_second_on_overheat;
-
-            if (health < -1.0f)
-                health = -1.0f;
-        }
+            setHealth(getHealth() - (new_heat_level - 1.0f) / heat_add_rate_per_second * damage_per_second_on_overheat);
     }
 
-    if (heat_level < 0.0f)
-        heat_level = 0.0f;
+    setHeatLevel(new_heat_level);
 }
 
 ShipSystem* ShipSystem::get(sp::ecs::Entity entity, Type type)
@@ -74,20 +66,29 @@ ShipSystem* ShipSystem::get(sp::ecs::Entity entity, Type type)
         return entity.getComponent<JumpDrive>();
     case Type::FrontShield:
         {
-            auto shields = entity.getComponent<Shields>();
-            if (shields)
+            if (auto shields = entity.getComponent<Shields>())
                 return &shields->front_system;
             return nullptr;
         }
     case Type::RearShield:
         {
             auto shields = entity.getComponent<Shields>();
-            if (shields && shields->entries.size() > 1)
+            if (shields && shields->getEntriesCount() > 1)
                 return &shields->rear_system;
             return nullptr;
         }
     }
     return nullptr;
+}
+
+void ShipSystem::setCoolantLevel(float value)
+{
+    this->coolant_level = std::clamp(value, 0.0f, Coolant::max_coolant_per_system);
+}
+
+void ShipSystem::setCoolantRequest(float value)
+{
+    this->coolant_request = std::clamp(value, 0.0f, Coolant::max_coolant_per_system);
 }
 
 string getSystemName(ShipSystem::Type system)

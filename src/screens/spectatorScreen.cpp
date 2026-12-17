@@ -267,7 +267,7 @@ void SpectatorScreen::update(float delta)
         {
             string shields_value = "";
             for (Shields::Shield& shield : shields->entries)
-                shields_value += string(shield.percentage()) + "% ";
+                shields_value += string(shield.getPercentage()) + "% ";
             info[trMark("gm_info", "Shields")] = shields_value;
         }
         if (auto hull = target.getComponent<Hull>())

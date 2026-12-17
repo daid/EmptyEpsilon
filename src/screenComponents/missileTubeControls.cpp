@@ -71,7 +71,7 @@ void GuiMissileTubeControls::onUpdate()
         return;
     }
     auto sys = ShipSystem::get(my_spaceship, ShipSystem::Type::MissileSystem);
-    float health = sys->health;
+    float health = sys->getHealth();
     float power_level = sys->power_level;
     for (int n = 0; n < MW_Count; n++)
     {

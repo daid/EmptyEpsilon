@@ -439,7 +439,7 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
                 for (size_t n = 0; n < shields->entries.size(); n++)
                 {
                     if (n > 0) str += ":";
-                    str += string(int(shields->entries[n].level));
+                    str += string(int(shields->entries[n].getLevel()));
                 }
                 info_shields->setValue(str);
             }
@@ -553,7 +553,7 @@ void ScienceScreen::onDraw(sp::RenderTarget& renderer)
             {
                 if (auto sys = ShipSystem::get(target, ShipSystem::Type(n)))
                 {
-                    const float system_health = sys->health;
+                    const float system_health = sys->getHealth();
                     info_system[n]
                         ->setValue(string(static_cast<int>(system_health * 100.0f)) + "%")
                         ->setBackColor(glm::u8vec4(255, static_cast<int>(127.5f * (system_health + 1)), static_cast<int>(127.5f * (system_health + 1)), 255));

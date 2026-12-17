@@ -47,28 +47,25 @@ void ThreatLevelEstimate::update(float delta)
 
 float ThreatLevelEstimate::getThreatFor(sp::ecs::Entity ship)
 {
-    if (!ship)
-        return 0.0;
+    if (!ship) return 0.0f;
 
-    float threat = 0.0;
+    float threat = 0.0f;
 
-    auto hull = ship.getComponent<Hull>();
-    if (hull)
+    if (auto hull = ship.getComponent<Hull>())
         threat += hull->max - hull->current;
-    auto shields = ship.getComponent<Shields>();
-    if (shields) {
-        if (shields->active)
-            threat += 200;
-        for(auto& shield : shields->entries)
-            threat += shield.max - shield.level;
+    if (auto shields = ship.getComponent<Shields>())
+    {
+        if (shields->active) threat += 200;
+        for (auto& shield : shields->entries)
+            threat += shield.getMax() - shield.getLevel();
     }
 
-    float radius = 7000.0;
+    float radius = 7000.0f;
     
-    auto transform = ship.getComponent<sp::Transform>();
-    if (transform) {
+    if (auto transform = ship.getComponent<sp::Transform>())
+    {
         auto ship_position = transform->getPosition();
-        for(auto entity : sp::CollisionSystem::queryArea(ship_position - glm::vec2(radius, radius), ship_position + glm::vec2(radius, radius)))
+        for (auto entity : sp::CollisionSystem::queryArea(ship_position - glm::vec2(radius, radius), ship_position + glm::vec2(radius, radius)))
         {
             bool is_shiplike = entity.hasComponent<BeamWeaponSys>() || entity.hasComponent<MissileTubes>();
             if (!is_shiplike || Faction::getRelation(ship, entity) == FactionRelation::Enemy)
@@ -81,20 +78,19 @@ float ThreatLevelEstimate::getThreatFor(sp::ecs::Entity ship)
             }
 
             bool is_being_attacked = false;
-            hull = entity.getComponent<Hull>();
             float score = 200.0f;
-            if (hull)
+            if (auto hull = entity.getComponent<Hull>())
                 score += hull->max;
-            auto shields = entity.getComponent<Shields>();
-            if (shields) {
-                for(auto& shield : shields->entries) {
-                    score += shield.max * 2.0f / float(shields->entries.size());
-                    if (shield.hit_effect > 0.0f)
+            if (auto shields = entity.getComponent<Shields>())
+            {
+                for (auto& shield : shields->entries)
+                {
+                    score += shield.getMax() * 2.0f / static_cast<float>(shields->getEntriesCount());
+                    if (shield.getHitEffect() > 0.0f)
                         is_being_attacked = true;
                 }
             }
-            if (is_being_attacked)
-                score += 500.0f;
+            if (is_being_attacked) score += 500.0f;
 
             threat += score;
         }

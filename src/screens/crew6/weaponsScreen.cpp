@@ -116,13 +116,13 @@ void WeaponsScreen::onDraw(sp::RenderTarget& renderer)
             energy_display->setValue(string(int(reactor->energy)));
         auto shields = my_spaceship.getComponent<Shields>();
         if (shields && shields->entries.size() > 0) {
-            front_shield_display->setValue(string(shields->entries[0].percentage()) + "%");
+            front_shield_display->setValue(string(shields->entries[0].getPercentage()) + "%");
             front_shield_display->show();
         } else {
             front_shield_display->hide();
         }
         if (shields && shields->entries.size() > 1) {
-            rear_shield_display->setValue(string(shields->entries[1].percentage()) + "%");
+            rear_shield_display->setValue(string(shields->entries[1].getPercentage()) + "%");
             rear_shield_display->show();
         } else {
             rear_shield_display->hide();

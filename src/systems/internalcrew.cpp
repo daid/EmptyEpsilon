@@ -130,19 +130,17 @@ void InternalCrewSystem::update(float delta)
                     auto system = ShipSystem::get(ic.ship, ir->getSystemAtRoom(pos));
                     if (system)
                     {
-                        system->health += irc->repair_per_second * delta;
-                        if (system->health > 1.0f)
-                            system->health = 1.0;
+                        system->setHealth(system->getHealth() + irc->repair_per_second * delta);
                         system->hacked_level -= irc->unhack_per_second * delta;
                         if (system->hacked_level < 0.0f)
                             system->hacked_level = 0.0;
                     }
-                    if (ir->auto_repair_enabled && pos == ic.target_position && (!system || system->health >= system->health_max))
+                    if (ir->auto_repair_enabled && pos == ic.target_position && (!system || system->getHealth() >= system->getHealthMax()))
                     {
                         int n=irandom(0, ShipSystem::COUNT - 1);
 
                         system = ShipSystem::get(ic.ship, ShipSystem::Type(n));
-                        if (system && system->health < system->health_max)
+                        if (system && system->getHealth() < system->getHealthMax())
                         {
                             for(unsigned int idx=0; idx<ir->rooms.size(); idx++)
                             {

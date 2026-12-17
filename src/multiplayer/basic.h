@@ -84,6 +84,16 @@ enum class BasicReplicationRequest {
     case BasicReplicationRequest::Receive: if (flags & flag) packet >> target.FIELD; break; \
     } \
     flag <<= 1;
+#define BASIC_REPLICATION_FIELD_GS(GET, SET) \
+    switch(BRR) { \
+    case BasicReplicationRequest::SendAll: flags |= flag; tmp << target.GET(); break; \
+    case BasicReplicationRequest::Update: { \
+        auto value = target.GET(); \
+        if (value != backup->GET()) { flags |= flag; tmp << value; backup->SET(value); } \
+    } break; \
+    case BasicReplicationRequest::Receive: if (flags & flag) { decltype(target.GET()) value; packet >> value; target.SET(value); } break; \
+    } \
+    flag <<= 1;
 #define BASIC_REPLICATION_VECTOR(FIELD) \
     switch(BRR) { \
     case BasicReplicationRequest::SendAll: flags |= flag; tmp << target.FIELD.size(); break; \
@@ -109,6 +119,16 @@ enum class BasicReplicationRequest {
         case BasicReplicationRequest::SendAll: vector_flags |= vector_flag; vector_tmp << vector_target->FIELD; break; \
         case BasicReplicationRequest::Update: if (vector_target->FIELD != vector_backup->FIELD) { vector_flags |= vector_flag; vector_tmp << vector_target->FIELD; vector_backup->FIELD = vector_target->FIELD; } break; \
         case BasicReplicationRequest::Receive: if (vector_flags & vector_flag) packet >> vector_target->FIELD; break; \
+        } \
+        vector_flag <<= 1;
+#define VECTOR_REPLICATION_FIELD_GS(GET, SET) \
+        switch(BRR) { \
+        case BasicReplicationRequest::SendAll: vector_flags |= vector_flag; vector_tmp << vector_target->GET(); break; \
+        case BasicReplicationRequest::Update: { \
+            auto value = vector_target->GET(); \
+            if (value != vector_backup->GET()) { vector_flags |= vector_flag; vector_tmp << value; vector_backup->SET(value); } \
+        } break; \
+        case BasicReplicationRequest::Receive: if (vector_flags & vector_flag) { decltype(vector_target->GET()) value; packet >> value; vector_target->SET(value); } break; \
         } \
         vector_flag <<= 1;
 

@@ -1,11 +1,10 @@
-#ifndef SCREEN_GM_TWEAK_H
-#define SCREEN_GM_TWEAK_H
+#pragma once
 
 #include "gui/gui2_panel.h"
 #include "ecs/entity.h"
 
-
 class GuiButton;
+
 class GuiTweakPage : public GuiElement
 {
 public:
@@ -36,5 +35,3 @@ private:
     GuiElement* content;
     std::vector<GuiTweakPage*> pages;
 };
-
-#endif//SCREEN_GM_TWEAK_H

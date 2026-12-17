@@ -378,16 +378,16 @@ bool HardwareController::getVariableValue(string variable_name, float& value)
         return true;
     }
     SHIP_VARIABLE("Hull", Hull, 100.0f * c->current / c->max);
-    SHIP_VARIABLE("FrontShield", Shields, c->entries.size() > 0 ? c->entries[0].percentage() : 0.0f);
-    SHIP_VARIABLE("RearShield", Shields, c->entries.size() > 1 ? c->entries[1].percentage() : 0.0f);
-    SHIP_VARIABLE("Shield0", Shields, c->entries.size() > 0 ? c->entries[0].percentage() : 0.0f);
-    SHIP_VARIABLE("Shield1", Shields, c->entries.size() > 1 ? c->entries[1].percentage() : 0.0f);
-    SHIP_VARIABLE("Shield2", Shields, c->entries.size() > 2 ? c->entries[2].percentage() : 0.0f);
-    SHIP_VARIABLE("Shield3", Shields, c->entries.size() > 3 ? c->entries[3].percentage() : 0.0f);
-    SHIP_VARIABLE("Shield4", Shields, c->entries.size() > 4 ? c->entries[4].percentage() : 0.0f);
-    SHIP_VARIABLE("Shield5", Shields, c->entries.size() > 5 ? c->entries[5].percentage() : 0.0f);
-    SHIP_VARIABLE("Shield6", Shields, c->entries.size() > 6 ? c->entries[6].percentage() : 0.0f);
-    SHIP_VARIABLE("Shield7", Shields, c->entries.size() > 7 ? c->entries[7].percentage() : 0.0f);
+    SHIP_VARIABLE("FrontShield", Shields, c->entries.size() > 0 ? c->entries[0].getPercentage() : 0.0f);
+    SHIP_VARIABLE("RearShield", Shields, c->entries.size() > 1 ? c->entries[1].getPercentage() : 0.0f);
+    SHIP_VARIABLE("Shield0", Shields, c->entries.size() > 0 ? c->entries[0].getPercentage() : 0.0f);
+    SHIP_VARIABLE("Shield1", Shields, c->entries.size() > 1 ? c->entries[1].getPercentage() : 0.0f);
+    SHIP_VARIABLE("Shield2", Shields, c->entries.size() > 2 ? c->entries[2].getPercentage() : 0.0f);
+    SHIP_VARIABLE("Shield3", Shields, c->entries.size() > 3 ? c->entries[3].getPercentage() : 0.0f);
+    SHIP_VARIABLE("Shield4", Shields, c->entries.size() > 4 ? c->entries[4].getPercentage() : 0.0f);
+    SHIP_VARIABLE("Shield5", Shields, c->entries.size() > 5 ? c->entries[5].getPercentage() : 0.0f);
+    SHIP_VARIABLE("Shield6", Shields, c->entries.size() > 6 ? c->entries[6].getPercentage() : 0.0f);
+    SHIP_VARIABLE("Shield7", Shields, c->entries.size() > 7 ? c->entries[7].getPercentage() : 0.0f);
     SHIP_VARIABLE("Energy", Reactor, c->energy * 100 / c->max_energy);
     SHIP_VARIABLE("ShieldsUp", Shields, c->active ? 1.0f : 0.0f);
     SHIP_VARIABLE("ShieldsCalibrating", Shields, c->calibration_delay / c->calibration_time);
@@ -414,7 +414,7 @@ bool HardwareController::getVariableValue(string variable_name, float& value)
     for(int n=0; n<ShipSystem::COUNT; n++)
     {
         auto c = ShipSystem::get(ship, static_cast<ShipSystem::Type>(n));
-        SHIP_VARIABLE2(getSystemName(ShipSystem::Type(n)).replace(" ", "") + "Health", c->health);
+        SHIP_VARIABLE2(getSystemName(ShipSystem::Type(n)).replace(" ", "") + "Health", c->getHealth());
         SHIP_VARIABLE2(getSystemName(ShipSystem::Type(n)).replace(" ", "") + "Power", c->power_level / 3.0f);
         SHIP_VARIABLE2(getSystemName(ShipSystem::Type(n)).replace(" ", "") + "Heat", c->heat_level);
         SHIP_VARIABLE2(getSystemName(ShipSystem::Type(n)).replace(" ", "") + "Coolant", c->coolant_level);

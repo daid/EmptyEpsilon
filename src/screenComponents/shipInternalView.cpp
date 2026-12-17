@@ -164,7 +164,7 @@ void GuiShipRoom::onDraw(sp::RenderTarget& renderer)
     float f = 1.0;
     ShipSystem* sys = nullptr;
     if (ship) sys = ShipSystem::get(ship, system);
-    if (sys) f = std::max(0.0f, sys->health);
+    if (sys) f = std::max(0.0f, sys->getHealth());
     renderer.drawStretchedHV(rect, rect.size.x * 0.25f, room_theme->get(getState()).texture, glm::u8vec4(255, 255 * f, 255 * f, 255));
 
     if (system != ShipSystem::Type::None && ship && sys)

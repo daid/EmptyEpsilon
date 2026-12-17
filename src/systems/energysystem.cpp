@@ -11,28 +11,27 @@
 
 void EnergySystem::update(float delta)
 {
-    for(auto[entity, reactor] : sp::ecs::Query<Reactor>()) {
-        // Consume power based on subsystem requests and state.
-        float net_power = 0.0;
-        // Determine each subsystem's energy draw.
-        for(int n = 0; n < ShipSystem::COUNT; n++)
+    // Consume power based on ship system requests and state.
+    for (auto[entity, reactor] : sp::ecs::Query<Reactor>())
+    {
+        float net_power = 0.0f;
+
+        // Determine each ship system's energy draw.
+        for (int n = 0; n < ShipSystem::COUNT; n++)
         {
             const auto sys = ShipSystem::get(entity, ShipSystem::Type(n));
             if (!sys) continue;
-            // Factor the subsystem's health into energy generation.
+
+            // Factor the ship system's effectiveness into energy generation.
             auto power_user_factor = sys->power_factor * sys->power_factor_rate;
 
             if (power_user_factor < 0)
             {
                 float f = sys->getSystemEffectiveness();
-                if (f > 1.0f)
-                    f = (1.0f + f) / 2.0f;
+                if (f > 1.0f) f = (1.0f + f) * 0.5f;
                 net_power -= power_user_factor * f;
             }
-            else
-            {
-                net_power -= power_user_factor * sys->power_level;
-            }
+            else net_power -= power_user_factor * sys->power_level;
         }
 
         reactor.energy += delta * net_power;
@@ -53,7 +52,7 @@ void EnergySystem::update(float delta)
 
         // If reactor health is worse than -90% and overheating, it explodes,
         // destroying the ship and damaging a 0.5U radius.
-        if (reactor.health < -0.9f && reactor.heat_level == 1.0f && reactor.overload_explode && game_server)
+        if (reactor.getHealth() < -0.9f && reactor.heat_level == 1.0f && reactor.overload_explode && game_server)
         {
             auto hull = entity.getComponent<Hull>();
             if (hull && hull->allow_destruction) {

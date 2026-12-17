@@ -314,7 +314,7 @@ void EngineeringScreen::onDraw(sp::RenderTarget& renderer)
 
             if (gameGlobalInfo->use_system_damage)
             {
-                float health = system->health;
+                float health = system->getHealth();
                 if (health < 0.0f)
                 {
                     info.damage_bar
@@ -328,7 +328,7 @@ void EngineeringScreen::onDraw(sp::RenderTarget& renderer)
                         ->setColor(glm::u8vec4(64, static_cast<int>(128.0f * health), static_cast<int>(64.0f * health), 192));
                 }
                 info.damage_label->setText(toNearbyIntString(health * 100.0f) + "%");
-                float health_max = system->health_max;
+                float health_max = system->getHealthMax();
                 info.damage_icon->setVisible(health_max < 1.0f);
             }
 
@@ -439,7 +439,7 @@ void EngineeringScreen::onDraw(sp::RenderTarget& renderer)
                 system_effects_index = 0;
                 float effectiveness = system->getSystemEffectiveness();
 
-                float health_max = system->health_max;
+                float health_max = system->getHealthMax();
                 if (health_max < 1.0f)
                     addSystemEffect(tr("Engineer", "Maximal health"), toNearbyIntString(health_max * 100.0f) + "%");
                 switch (selected_system)

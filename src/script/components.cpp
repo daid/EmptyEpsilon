@@ -185,22 +185,21 @@
         } \
     };
 #define BIND_SHIP_SYSTEM(T) \
-    BIND_MEMBER(T, health); \
-    BIND_MEMBER(T, health_max); \
-    BIND_MEMBER(T, power_level); \
-    BIND_MEMBER(T, power_request); \
-    BIND_MEMBER(T, heat_level); \
-    BIND_MEMBER(T, coolant_level); \
-    BIND_MEMBER(T, coolant_request); \
-    BIND_MEMBER(T, can_be_hacked); \
-    BIND_MEMBER(T, hacked_level); \
-    BIND_MEMBER(T, power_factor); \
-    BIND_MEMBER(T, coolant_change_rate_per_second); \
-    BIND_MEMBER(T, heat_add_rate_per_second); \
-    BIND_MEMBER(T, power_change_rate_per_second); \
-    BIND_MEMBER(T, auto_repair_per_second); \
-    BIND_MEMBER(T, damage_per_second_on_overheat);
-
+    BIND_MEMBER_GS(T, "health", getHealth, setHealth); \
+    BIND_MEMBER_GS(T, "health_max", getHealthMax, setHealthMax); \
+    BIND_MEMBER_GS(T, "power_level", getPowerLevel, setPowerLevel); \
+    BIND_MEMBER_GS(T, "power_request", getPowerRequest, setPowerRequest); \
+    BIND_MEMBER_GS(T, "heat_level", getHeatLevel, setHeatLevel); \
+    BIND_MEMBER_GS(T, "coolant_level", getCoolantLevel, setCoolantLevel); \
+    BIND_MEMBER_GS(T, "coolant_request", getCoolantRequest, setCoolantRequest); \
+    BIND_MEMBER_GS(T, "can_be_hacked", getCanBeHacked, setCanBeHacked); \
+    BIND_MEMBER_GS(T, "hacked_level", getHackedLevel, setHackedLevel); \
+    BIND_MEMBER_GS(T, "power_factor", getPowerFactor, setPowerFactor); \
+    BIND_MEMBER_GS(T, "coolant_change_rate_per_second", getCoolantChangeRatePerSecond, setCoolantChangeRatePerSecond); \
+    BIND_MEMBER_GS(T, "heat_add_rate_per_second", getHeatAddRatePerSecond, setHeatAddRatePerSecond); \
+    BIND_MEMBER_GS(T, "power_change_rate_per_second", getPowerChangeRatePerSecond, setPowerChangeRatePerSecond); \
+    BIND_MEMBER_GS(T, "auto_repair_per_second", getAutoRepairPerSecond, setAutoRepairPerSecond); \
+    BIND_MEMBER_GS(T, "damage_per_second_on_overheat", getDamagePerSecondOnOverheat, setDamagePerSecondOnOverheat);
 
 void initComponentScriptBindings()
 {
@@ -401,46 +400,47 @@ void initComponentScriptBindings()
     BIND_MEMBER_FLAG(Hull, damaged_by_flags, "damaged_by_emp", (1 << int(DamageType::EMP)));
 
     sp::script::ComponentHandler<Shields>::name("shields");
-    BIND_MEMBER_NAMED(Shields, front_system.health, "front_health");
-    BIND_MEMBER_NAMED(Shields, front_system.health_max, "front_health_max");
-    BIND_MEMBER_NAMED(Shields, front_system.power_level, "front_power_level");
-    BIND_MEMBER_NAMED(Shields, front_system.power_request, "front_power_request");
-    BIND_MEMBER_NAMED(Shields, front_system.heat_level, "front_heat_level");
-    BIND_MEMBER_NAMED(Shields, front_system.coolant_level, "front_coolant_level");
-    BIND_MEMBER_NAMED(Shields, front_system.coolant_request, "front_coolant_request");
-    BIND_MEMBER_NAMED(Shields, front_system.can_be_hacked, "front_can_be_hacked");
-    BIND_MEMBER_NAMED(Shields, front_system.hacked_level, "front_hacked_level");
-    BIND_MEMBER_NAMED(Shields, front_system.power_factor, "front_power_factor");
-    BIND_MEMBER_NAMED(Shields, front_system.coolant_change_rate_per_second, "front_coolant_change_rate_per_second");
-    BIND_MEMBER_NAMED(Shields, front_system.heat_add_rate_per_second, "front_heat_add_rate_per_second");
-    BIND_MEMBER_NAMED(Shields, front_system.power_change_rate_per_second, "front_power_change_rate_per_second");
-    BIND_MEMBER_NAMED(Shields, front_system.auto_repair_per_second, "front_auto_repair_per_second");
-    BIND_MEMBER_NAMED(Shields, front_system.damage_per_second_on_overheat, "front_damage_per_second_on_overheat");
-    BIND_MEMBER_NAMED(Shields, rear_system.health, "rear_health");
-    BIND_MEMBER_NAMED(Shields, rear_system.health_max, "rear_health_max");
-    BIND_MEMBER_NAMED(Shields, rear_system.power_level, "rear_power_level");
-    BIND_MEMBER_NAMED(Shields, rear_system.power_request, "rear_power_request");
-    BIND_MEMBER_NAMED(Shields, rear_system.heat_level, "rear_heat_level");
-    BIND_MEMBER_NAMED(Shields, rear_system.coolant_level, "rear_coolant_level");
-    BIND_MEMBER_NAMED(Shields, rear_system.coolant_request, "rear_coolant_request");
-    BIND_MEMBER_NAMED(Shields, rear_system.can_be_hacked, "rear_can_be_hacked");
-    BIND_MEMBER_NAMED(Shields, rear_system.hacked_level, "rear_hacked_level");
-    BIND_MEMBER_NAMED(Shields, rear_system.power_factor, "rear_power_factor");
-    BIND_MEMBER_NAMED(Shields, rear_system.coolant_change_rate_per_second, "rear_coolant_change_rate_per_second");
-    BIND_MEMBER_NAMED(Shields, rear_system.heat_add_rate_per_second, "rear_heat_add_rate_per_second");
-    BIND_MEMBER_NAMED(Shields, rear_system.power_change_rate_per_second, "rear_power_change_rate_per_second");
-    BIND_MEMBER_NAMED(Shields, rear_system.auto_repair_per_second, "rear_auto_repair_per_second");
-    BIND_MEMBER_NAMED(Shields, rear_system.damage_per_second_on_overheat, "rear_damage_per_second_on_overheat");
+    BIND_MEMBER_GS(Shields, "front_health", front_system.getHealth, front_system.setHealth);
+    BIND_MEMBER_GS(Shields, "front_health_max", front_system.getHealthMax, front_system.setHealthMax);
+    BIND_MEMBER_GS(Shields, "front_power_level", front_system.getPowerLevel, front_system.setPowerLevel);
+    BIND_MEMBER_GS(Shields, "front_power_request", front_system.getPowerRequest, front_system.setPowerRequest);
+    BIND_MEMBER_GS(Shields, "front_heat_level", front_system.getHeatLevel, front_system.setHeatLevel);
+    BIND_MEMBER_GS(Shields, "front_coolant_level", front_system.getCoolantLevel, front_system.setCoolantLevel);
+    BIND_MEMBER_GS(Shields, "front_coolant_request", front_system.getCoolantRequest, front_system.setCoolantRequest);
+    BIND_MEMBER_GS(Shields, "front_can_be_hacked", front_system.getCanBeHacked, front_system.setCanBeHacked);
+    BIND_MEMBER_GS(Shields, "front_hacked_level", front_system.getHackedLevel, front_system.setHackedLevel);
+    BIND_MEMBER_GS(Shields, "front_power_factor", front_system.getPowerFactor, front_system.setPowerFactor);
+    BIND_MEMBER_GS(Shields, "front_coolant_change_rate_per_second", front_system.getCoolantChangeRatePerSecond, front_system.setCoolantChangeRatePerSecond);
+    BIND_MEMBER_GS(Shields, "front_heat_add_rate_per_second", front_system.getHeatAddRatePerSecond, front_system.setHeatAddRatePerSecond);
+    BIND_MEMBER_GS(Shields, "front_power_change_rate_per_second", front_system.getPowerChangeRatePerSecond, front_system.setPowerChangeRatePerSecond);
+    BIND_MEMBER_GS(Shields, "front_auto_repair_per_second", front_system.getAutoRepairPerSecond, front_system.setAutoRepairPerSecond);
+    BIND_MEMBER_GS(Shields, "front_damage_per_second_on_overheat", front_system.getDamagePerSecondOnOverheat, front_system.setDamagePerSecondOnOverheat);
 
-    BIND_MEMBER(Shields, active);
-    BIND_MEMBER(Shields, calibration_time);
-    BIND_MEMBER(Shields, calibration_delay);
-    BIND_MEMBER(Shields, frequency);
-    BIND_MEMBER(Shields, energy_use_per_second);
+    BIND_MEMBER_GS(Shields, "rear_health", rear_system.getHealth, rear_system.setHealth);
+    BIND_MEMBER_GS(Shields, "rear_health_max", rear_system.getHealthMax, rear_system.setHealthMax);
+    BIND_MEMBER_GS(Shields, "rear_power_level", rear_system.getPowerLevel, rear_system.setPowerLevel);
+    BIND_MEMBER_GS(Shields, "rear_power_request", rear_system.getPowerRequest, rear_system.setPowerRequest);
+    BIND_MEMBER_GS(Shields, "rear_heat_level", rear_system.getHeatLevel, rear_system.setHeatLevel);
+    BIND_MEMBER_GS(Shields, "rear_coolant_level", rear_system.getCoolantLevel, rear_system.setCoolantLevel);
+    BIND_MEMBER_GS(Shields, "rear_coolant_request", rear_system.getCoolantRequest, rear_system.setCoolantRequest);
+    BIND_MEMBER_GS(Shields, "rear_can_be_hacked", rear_system.getCanBeHacked, rear_system.setCanBeHacked);
+    BIND_MEMBER_GS(Shields, "rear_hacked_level", rear_system.getHackedLevel, rear_system.setHackedLevel);
+    BIND_MEMBER_GS(Shields, "rear_power_factor", rear_system.getPowerFactor, rear_system.setPowerFactor);
+    BIND_MEMBER_GS(Shields, "rear_coolant_change_rate_per_second", rear_system.getCoolantChangeRatePerSecond, rear_system.setCoolantChangeRatePerSecond);
+    BIND_MEMBER_GS(Shields, "rear_heat_add_rate_per_second", rear_system.getHeatAddRatePerSecond, rear_system.setHeatAddRatePerSecond);
+    BIND_MEMBER_GS(Shields, "rear_power_change_rate_per_second", rear_system.getPowerChangeRatePerSecond, rear_system.setPowerChangeRatePerSecond);
+    BIND_MEMBER_GS(Shields, "rear_auto_repair_per_second", rear_system.getAutoRepairPerSecond, rear_system.setAutoRepairPerSecond);
+    BIND_MEMBER_GS(Shields, "rear_damage_per_second_on_overheat", rear_system.getDamagePerSecondOnOverheat, rear_system.setDamagePerSecondOnOverheat);
+
+    BIND_MEMBER_GS(Shields, "active", getActive, setActive);
+    BIND_MEMBER_GS(Shields, "calibration_time", getCalibrationTime, setCalibrationTime);
+    BIND_MEMBER_GS(Shields, "calibration_delay", getCalibrationDelay, setCalibrationDelay);
+    BIND_MEMBER_GS(Shields, "frequency", getFrequency, setFrequency);
+    BIND_MEMBER_GS(Shields, "energy_use_per_second", getEnergyUsePerSecond, setEnergyUsePerSecond);
     BIND_MEMBER(Shields, on_taking_damage);
     BIND_ARRAY(Shields, entries);
-    BIND_ARRAY_MEMBER(Shields, entries, level);
-    BIND_ARRAY_MEMBER(Shields, entries, max);
+    BIND_ARRAY_MEMBER_GS(Shields, entries, "level", getLevel, setLevel);
+    BIND_ARRAY_MEMBER_GS(Shields, entries, "max", getMax, setMax);
 
     sp::script::ComponentHandler<DockingPort>::name("docking_port");
     BIND_MEMBER(DockingPort, dock_class);
@@ -636,7 +636,13 @@ void initComponentScriptBindings()
 
     sp::script::ComponentHandler<Coolant>::name("coolant");
     BIND_MEMBER(Coolant, max);
-    BIND_MEMBER(Coolant, max_coolant_per_system);
+    sp::script::ComponentHandler<Coolant>::members["max_coolant_per_system"] = {
+        [](lua_State* L, const void* ptr) {
+            return sp::script::Convert<float>::toLua(L, Coolant::max_coolant_per_system);
+        }, [](lua_State* L, void* ptr) {
+            luaL_error(L, "Trying to set read-only component coolant member max_coolant_per_system");
+        }
+    };
     BIND_MEMBER(Coolant, auto_levels);
 
     sp::script::ComponentHandler<SelfDestruct>::name("self_destruct");

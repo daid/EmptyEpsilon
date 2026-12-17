@@ -61,32 +61,25 @@ void DamageSystem::applyDamage(sp::ecs::Entity entity, float amount, const Damag
             frequency_damage_factor = frequencyVsFrequencyDamageFactor(info.frequency, shields->frequency);
         }
 
-        //Shield damage reduction curve. Damage reduction gets slightly exponetial effective with power.
+        // Shield damage reduction curve. Damage reduction gets slightly exponetially effective with power.
         // This also greatly reduces the ineffectiveness at low power situations.
-        float shield_damage_factor = shields->getDamageFactor(shield_index);
+        const float shield_damage_factor = shields->getDamageFactor(shield_index);
+        const float shield_damage = amount * shield_damage_factor * frequency_damage_factor;
 
-        float shield_damage = amount * shield_damage_factor * frequency_damage_factor;
-        amount -= shield.level;
-        shield.level -= shield_damage;
-        if (shield.level < 0)
-        {
-            shield.level = 0.0;
-        } else {
-            shield.hit_effect = 1.0;
-        }
-        if (amount < 0.0f)
-        {
-            amount = 0.0;
-        }
+        // Apply damage to shields.
+        amount = std::max(0.0f, amount - shield.getLevel());
+        shield.setLevel(shield.getLevel() - shield_damage);
 
+        // Enable shield hit effect.
+        if (shield.getLevel() > 0.0f) shield.setHitEffect(1.0f);
+
+        // Run shield on_taking_damage callback.
         if (shields->on_taking_damage)
         {
             if (info.instigator)
-            {
                 LuaConsole::checkResult(shields->on_taking_damage.call<void>(entity, info.instigator));
-            } else {
+            else
                 LuaConsole::checkResult(shields->on_taking_damage.call<void>(entity));
-            }
         }
     }
 
@@ -120,9 +113,7 @@ void DamageSystem::takeHullDamage(sp::ecs::Entity entity, float amount, const Da
             float system_damage = (amount / hull->max) * 2.0f;
             if (info.type == DamageType::Energy)
                 system_damage *= 3.0f;   //Beam weapons do more system damage, as they penetrate the hull easier.
-            sys->health -= system_damage;
-            if (sys->health < -1.0f)
-                sys->health = -1.0f;
+            sys->setHealth(sys->getHealth() - system_damage);
 
             for(int n=0; n<2; n++)
             {
@@ -131,9 +122,7 @@ void DamageSystem::takeHullDamage(sp::ecs::Entity entity, float amount, const Da
                 float system_damage = (amount / hull->max) * 1.0f;
                 sys = ShipSystem::get(entity, random_system);
                 if (sys) {
-                    sys->health -= system_damage;
-                    if (sys->health < -1.0f)
-                        sys->health = -1.0f;
+                    sys->setHealth(sys->getHealth() - system_damage);
                 }
             }
 
@@ -150,9 +139,7 @@ void DamageSystem::takeHullDamage(sp::ecs::Entity entity, float amount, const Da
             auto random_system = ShipSystem::Type(irandom(0, ShipSystem::COUNT - 1));
             sys = ShipSystem::get(entity, random_system);
             if (sys) {
-                sys->health -= system_damage;
-                if (sys->health < -1.0f)
-                    sys->health = -1.0f;
+                sys->setHealth(sys->getHealth() - system_damage);
             }
         }
     }
@@ -204,7 +191,7 @@ void DamageSystem::destroyedByDamage(sp::ecs::Entity entity, const DamageInfo& i
         auto shields = entity.getComponent<Shields>();
         if (shields && !shields->entries.empty()) {
             for(auto& shield : shields->entries)
-                points += shield.max * 0.1f;
+                points += shield.getMax() * 0.1f;
             points /= shields->entries.size();
         }
         

@@ -35,7 +35,7 @@ void JumpSystem::update(float delta)
             jump.delay -= delta * jump.getSystemEffectiveness();
             if (jump.delay <= 0.0f)
             {
-                float f = jump.health;
+                float f = jump.getHealth();
                 if (f <= 0.0f)
                     return;
 
@@ -110,7 +110,7 @@ void JumpSystem::abortJump(sp::ecs::Entity entity)
     if (entity.hasComponent<Coolant>())
         jump->addHeat(abort_penalty);
     else
-        jump->health -= abort_penalty; // If not using coolant, directly damage the system.
+        jump->setHealth(jump->getHealth() - abort_penalty); // If not using coolant, directly damage the system.
 
     // Reset the fixed jump delay.
     jump->delay = 0.0f;

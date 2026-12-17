@@ -57,32 +57,40 @@ void GuiIndicatorOverlays::onDraw(sp::RenderTarget& renderer)
 {
     if (my_spaceship)
     {
+        // Draw alert indicator if enabled.
         drawAlertLevel(renderer);
 
-        float shield_hit = 0.0;
+        float shield_hit = 0.0f;
         bool low_shields = false;
-        auto shields = my_spaceship.getComponent<Shields>();
-        if (shields) {
-            for(auto& shield : shields->entries)
+
+        // If the shield's been hit, enable the hit indicator.
+        // If a shield's level is < 10%, enable the low-shield indicator.
+        if (auto shields = my_spaceship.getComponent<Shields>())
+        {
+            for (auto& shield : shields->entries)
             {
-                shield_hit = std::max(shield_hit, shield.hit_effect);
-                if (shield.level < shield.max / 10.0f)
+                shield_hit = std::max(shield_hit, shield.getHitEffect());
+                if (shield.getLevel() < shield.getMax() * 0.1f)
                     low_shields = true;
             }
         }
+
+        // Pulse and tick the shield hit indicator if enabled.
         shield_hit = (shield_hit - 0.5f) / 0.5f;
         shield_hit_overlay->setAlpha(32 * shield_hit);
 
-        if (low_shields)
-        {
-            shield_low_warning_overlay->setAlpha(glow(16, 48, 0.5));
-        }else{
-            shield_low_warning_overlay->setAlpha(0);
-        }
+        // Pulse low-shields indicator if enabled.
+        shield_low_warning_overlay->setAlpha(
+            low_shields ? glow(16, 48, 0.5) : 0
+        );
 
+        // Pulse the hull hit indicator if taking hull damage.
         if (auto hull = my_spaceship.getComponent<Hull>())
             hull_hit_overlay->setAlpha(128 * (hull->damage_indicator / 1.5f));
-    }else{
+    }
+    else
+    {
+        // Clear shield and hull hit indicators.
         shield_hit_overlay->setAlpha(0);
         shield_low_warning_overlay->setAlpha(0);
         hull_hit_overlay->setAlpha(0);

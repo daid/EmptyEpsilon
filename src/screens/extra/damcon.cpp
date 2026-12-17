@@ -51,10 +51,11 @@ void DamageControlScreen::onDraw(sp::RenderTarget& renderer)
             auto sys = ShipSystem::get(my_spaceship, ShipSystem::Type(n));
             system_health[n]->setVisible(sys);
             if (sys) {
-                system_health[n]->setValue(string(int(sys->health * 100)) + "%");
-                if (sys->health < 0)
+                const float health = sys->getHealth();
+                system_health[n]->setValue(string(int(health * 100)) + "%");
+                if (health < 0)
                     system_health[n]->setBackColor(glm::u8vec4(255, 0, 0, 255));
-                else if (sys->health_max < 1.0f)
+                else if (sys->getHealthMax() < 1.0f)
                     system_health[n]->setBackColor(glm::u8vec4(255, 255, 0, 255));
                 else
                     system_health[n]->setBackColor(glm::u8vec4{255,255,255,255});

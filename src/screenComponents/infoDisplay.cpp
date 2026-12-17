@@ -126,9 +126,9 @@ void ShieldsInfoDisplay::onUpdate()
     auto shields = my_spaceship.getComponent<Shields>();
     if (shield_index == -1) {
         if (shields && shields->entries.size() > 0) {
-            string shields_value = string(shields->entries[0].percentage()) + "%";
+            string shields_value = string(shields->entries[0].getPercentage()) + "%";
             if (shields->entries.size() > 1)
-                shields_value += " " + string(shields->entries[1].percentage()) + "%";
+                shields_value += " " + string(shields->entries[1].getPercentage()) + "%";
             setValue(shields_value);
             show();
         } else {
@@ -136,7 +136,7 @@ void ShieldsInfoDisplay::onUpdate()
         }
     } else {
         if (shields && int(shields->entries.size()) > shield_index) {
-            setValue(string(shields->entries[shield_index].percentage()) + "%");
+            setValue(string(shields->entries[shield_index].getPercentage()) + "%");
             show();
         } else {
             hide();

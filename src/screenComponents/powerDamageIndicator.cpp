@@ -36,7 +36,7 @@ void GuiPowerDamageIndicator::onDraw(sp::RenderTarget& renderer)
     string display_text;
 
     float power = sys->power_level;
-    float health = sys->health;
+    float health = sys->getHealth();
     float heat = sys->heat_level;
     float hacked_level = sys->hacked_level;
     if (system == ShipSystem::Type::FrontShield)
@@ -44,7 +44,7 @@ void GuiPowerDamageIndicator::onDraw(sp::RenderTarget& renderer)
         if (auto rear = ShipSystem::get(my_spaceship, ShipSystem::Type::RearShield))
         {
             power = std::max(power, rear->power_level);
-            health = std::max(health, rear->health);
+            health = std::max(health, rear->getHealth());
             heat = std::max(heat, rear->heat_level);
             hacked_level = std::max(hacked_level, rear->hacked_level);
         }
