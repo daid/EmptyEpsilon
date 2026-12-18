@@ -23,7 +23,18 @@ function Entity:setTemplate(template_name)
     -- print("Setting template:" .. template_name)
     for key, value in next, template, nil do
         if string.sub(key, 1, 2) ~= "__" then
-            comp[key] = value
+            if key == "shields" then
+                comp.shields = {}
+                for i, shield in ipairs(value) do
+                    comp.shields[i] = {}
+                    -- Manually set shield max first, then level, because Lua
+                    -- doesn't order by table declaration.
+                    comp.shields[i].max = shield.max
+                    comp.shields[i].level = shield.level
+                end
+            else
+                comp[key] = value
+            end
             -- Validate turret directions after assigning mounts.
             if key == "beam_weapons" then
                 for i = 1, #value do
@@ -216,7 +227,11 @@ function Entity:setShieldsMax(...)
             if self.components.shields[i] then
                 self.components.shields[i].max = max
             else
-                self.components.shields[i] = {max=max, level=max}
+                -- Manually set shield max first, then level, because Lua
+                -- doesn't order by table declaration.
+                self.components.shields[i] = {}
+                self.components.shields[i].max = max
+                self.components.shields[i].level = max
             end
         end
         while select('#', ...) < #self.components.shields do
