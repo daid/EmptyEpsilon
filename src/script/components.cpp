@@ -93,6 +93,19 @@
             t->MEMBER = result; \
         } \
     };
+// Bind a member flag using getter and setter functions.
+#define BIND_MEMBER_FLAG_GS(T, GET, SET, NAME, MASK) \
+    sp::script::ComponentHandler<T>::members[NAME] = { \
+        [](lua_State* L, const void* ptr) { \
+            auto t = reinterpret_cast<const T*>(ptr); \
+            return sp::script::Convert<bool>::toLua(L, ((t->GET()) & (MASK)) == (MASK) ); \
+        }, [](lua_State* L, void* ptr) { \
+            auto t = reinterpret_cast<T*>(ptr); \
+            auto result = t->GET() & ~(MASK); \
+            if (sp::script::Convert<bool>::fromLua(L, -1)) result |= (MASK); \
+            t->SET(result); \
+        } \
+    };
 #define BIND_ARRAY(T, A) \
     sp::script::ComponentHandler<T>::array_count_func = [](const T& t) -> int { return t.A.size(); }; \
     sp::script::ComponentHandler<T>::array_resize_func = [](T& t, int new_size) { t.A.resize(new_size); }; \
