@@ -54,7 +54,7 @@ Mesh::Mesh(std::vector<MeshVertex>&& unindexed_vertices)
                 // (a lot of systems should have it, but SP doesn't have support for it yet).
                 // Forego the indices, and inform the user.
                 vertices = std::move(unindexed_vertices);
-                LOG(WARNING) << "Loading mesh with a large number of vertices (" << vertices.size() << ").";
+                LOG(Warning) << "[mesh] Loading mesh with a large number of vertices (" << vertices.size() << ")";
             }
             else
             {
@@ -181,12 +181,14 @@ struct IndexInfo
 Mesh* Mesh::getMesh(const string& filename)
 {
     Mesh* ret = meshMap[filename];
-    if (ret)
-        return ret;
+    if (ret) return ret;
 
     P<ResourceStream> stream = getResourceStream(filename);
     if (!stream)
+    {
+        LOG(Debug, "[mesh] Failed to load mesh at path '", string(filename), "' as a resource stream.");
         return NULL;
+    }
 
     std::vector<MeshVertex> mesh_vertices;
     if (filename.endswith(".obj"))
@@ -213,7 +215,7 @@ Mesh* Mesh::getMesh(const string& filename)
                     }
                     else
                     {
-                        LOG(ERROR, "Bad vertex line: ", line);
+                        LOG(Error, "[mesh] Bad vertex line: ", line);
                         parsing_ok = false;
                     }
 
@@ -225,7 +227,7 @@ Mesh* Mesh::getMesh(const string& filename)
                     }
                     else
                     {
-                        LOG(ERROR, "Bad normal line: ", line);
+                        LOG(Error, "[mesh] Bad normal line: ", line);
                         parsing_ok = false;
                     }
 
@@ -237,7 +239,7 @@ Mesh* Mesh::getMesh(const string& filename)
                     }
                     else
                     {
-                        LOG(ERROR, "Bad vertex texcoord line: ", line);
+                        LOG(Error, "[mesh] Bad vertex texcoord line: ", line);
                         parsing_ok = false;
                     }
 
@@ -269,18 +271,18 @@ Mesh* Mesh::getMesh(const string& filename)
                             }
                             else
                             {
-                                LOG(ERROR, "Bad face triangle: ", line);
+                                LOG(Error, "[mesh] Bad face triangle: ", line);
                                 parsing_ok = false;
                             }
                         }
                     }
                     else
                     {
-                        LOG(ERROR, "Bad face line: ", line);
+                        LOG(Error, "[mesh] Bad face line: ", line);
                         parsing_ok = false;
                     }
                 }else{
-                    LOG(DEBUG, "mesh: ignored: ", line);
+                    LOG(Debug, "[mesh] Ignored: ", line);
                 }
             }
         }while(parsing_ok && stream->tell() < stream->getSize());
@@ -302,7 +304,7 @@ Mesh* Mesh::getMesh(const string& filename)
         }
         else
         {
-            LOG(ERROR, "Failed to parse ", filename);
+            LOG(Error, "[mesh] Failed to parse: ", filename);
         }
 
 
@@ -323,7 +325,7 @@ Mesh* Mesh::getMesh(const string& filename)
             mesh_vertices[idx].uv[1] = model_data_vertices[idx].uv[1];
         }
     }else{
-        LOG(ERROR) << "Unknown mesh format: " << filename;
+        LOG(Error, "[mesh] Unknown format: ", filename);
     }
 
     if (!mesh_vertices.empty())
@@ -363,11 +365,9 @@ Mesh* Mesh::getMesh(const string& filename)
             }
         }
 
-
         ret = new Mesh(std::move(mesh_vertices));
         meshMap[filename] = ret;
     }
-
 
     return ret;
 }
