@@ -344,7 +344,8 @@ function Entity:getSystemHeat(system_name)
 end
 --- Sets the given system's heat level on this ship.
 --- CPU ships don't generate or manage heat. Setting this has no effect on them.
---- Valid range is 0.0 (no heat) to 1.0 (overheating).
+--- Valid range is 0.0 (no heat) to 1.0 (overheating). Values above 1.0 set the
+--- heat level to 1.0 and apply the remaining value as overheating damage.
 --- Example: ship:setSystemHeat("impulse", 0.5) -- sets the ship's impulse drive heat to half of capacity
 function Entity:setSystemHeat(system_name, amount)
     __setSystemPropertyByName(self, system_name, "heat_level", amount)

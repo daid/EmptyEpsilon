@@ -1,15 +1,16 @@
 #include "shipsystem.h"
 #include "i18n.h"
 #include "gameGlobalInfo.h"
-#include "components/reactor.h"
-#include "components/beamweapon.h"
-#include "components/missiletubes.h"
-#include "components/shields.h"
-#include "components/impulse.h"
-#include "components/maneuveringthrusters.h"
-#include "components/jumpdrive.h"
-#include "components/warpdrive.h"
 
+#include "components/beamweapon.h"
+#include "components/coolant.h"
+#include "components/impulse.h"
+#include "components/jumpdrive.h"
+#include "components/maneuveringthrusters.h"
+#include "components/missiletubes.h"
+#include "components/reactor.h"
+#include "components/shields.h"
+#include "components/warpdrive.h"
 
 float ShipSystem::getSystemEffectiveness()
 {
@@ -26,6 +27,18 @@ float ShipSystem::getSystemEffectiveness()
     return std::max(0.0f, power * (1.0f - heat_level));
 }
 
+void ShipSystem::setHeatLevel(float value)
+{
+    // Let setHeatLevel overheat a system with a value > 1.0.
+    // Hand off overheating to addHeat() for consistency.
+    if (value > 1.0f)
+    {
+        heat_level = 1.0f;
+        addHeat(value - 1.0f);
+    }
+    else this->heat_level = std::clamp(value, 0.0f, 1.0f);
+}
+
 void ShipSystem::addHeat(float amount)
 {
     heat_level += amount;
@@ -35,7 +48,7 @@ void ShipSystem::addHeat(float amount)
         float overheat = heat_level - 1.0f;
         heat_level = 1.0f;
 
-        if (gameGlobalInfo->use_system_damage)
+        if (gameGlobalInfo && gameGlobalInfo->use_system_damage)
         {
             // Heat damage is specified as damage per second while overheating.
             // Calculate the amount of overheat back to a time, and use that to
@@ -74,8 +87,7 @@ ShipSystem* ShipSystem::get(sp::ecs::Entity entity, Type type)
         return entity.getComponent<JumpDrive>();
     case Type::FrontShield:
         {
-            auto shields = entity.getComponent<Shields>();
-            if (shields)
+            if (auto shields = entity.getComponent<Shields>())
                 return &shields->front_system;
             return nullptr;
         }
@@ -88,6 +100,16 @@ ShipSystem* ShipSystem::get(sp::ecs::Entity entity, Type type)
         }
     }
     return nullptr;
+}
+
+void ShipSystem::setCoolantLevel(float value)
+{
+    this->coolant_level = std::clamp(value, 0.0f, Coolant::max_coolant_per_system);
+}
+
+void ShipSystem::setCoolantRequest(float value)
+{
+    this->coolant_request = std::clamp(value, 0.0f, Coolant::max_coolant_per_system);
 }
 
 string getSystemName(ShipSystem::Type system)
