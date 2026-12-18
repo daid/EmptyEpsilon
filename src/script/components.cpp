@@ -636,7 +636,13 @@ void initComponentScriptBindings()
 
     sp::script::ComponentHandler<Coolant>::name("coolant");
     BIND_MEMBER(Coolant, max);
-    BIND_MEMBER(Coolant, max_coolant_per_system);
+    sp::script::ComponentHandler<Coolant>::members["max_coolant_per_system"] = {
+        [](lua_State* L, const void* ptr) {
+            return sp::script::Convert<float>::toLua(L, Coolant::max_coolant_per_system);
+        }, [](lua_State* L, void* ptr) {
+            luaL_error(L, "Trying to set read-only component coolant member max_coolant_per_system");
+        }
+    };
     BIND_MEMBER(Coolant, auto_levels);
 
     sp::script::ComponentHandler<SelfDestruct>::name("self_destruct");

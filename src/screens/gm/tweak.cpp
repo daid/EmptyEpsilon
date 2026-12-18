@@ -615,7 +615,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 
     ADD_PAGE(tr("tweak-tab", "Coolant"), Coolant);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max:"), Coolant, max);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max per system:"), Coolant, max_coolant_per_system);
+    // Max coolant per system is a static constant and cannot be tweaked.
     ADD_BOOL_TWEAK(tr("tweak-text", "Auto levels:"), Coolant, auto_levels);
 
     ADD_PAGE(tr("tweak-tab", "Hull"), Hull);
