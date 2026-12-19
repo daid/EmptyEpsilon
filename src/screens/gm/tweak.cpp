@@ -309,6 +309,15 @@ private:
         ui->addOverlay(2u, 20.0f); \
         ui->update_func = [this]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return 0.0f; }; \
     } while(0)
+#define ADD_NUM_SLIDER_DYNMAX_TWEAK(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        auto ui = new GuiSliderTweak(row, "", MIN_VALUE, 0.0f, 0.0f, [this](float number) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = number; }); \
+        ui->addOverlay(2u, 20.0f); \
+        ui->update_func = [this, ui]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) ui->setRange(MIN_VALUE, v->MAX_VALUE); return v->VALUE; return 0.0f; }; \
+    } while(0)
 #define ADD_INT_SLIDER_TWEAK(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
@@ -329,6 +338,16 @@ private:
         auto ui = new GuiProgressbarTweak(row, "", MIN_VALUE, MAX_VALUE, 0.0f); \
         ui->update_func = [this]() -> float { \
             if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; \
+            return 0.0f; \
+        }; \
+    } while(0)
+#define ADD_NUM_BAR_DYNMAX_TWEAK(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
+        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        auto ui = new GuiProgressbarTweak(row, "", MIN_VALUE, 0.0f, 0.0f); \
+        ui->update_func = [this, ui]() -> float { \
+            if (auto v = entity.getComponent<COMPONENT>()) { ui->setRange(MIN_VALUE, v->MAX_VALUE); return v->VALUE; } \
             return 0.0f; \
         }; \
     } while(0)
@@ -448,8 +467,8 @@ private:
         }; \
     } while(0)
 #define ADD_SHIP_SYSTEM_TWEAK(COMPONENT) \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health:"), COMPONENT, health); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health max:"), COMPONENT, health_max); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Health max:"), COMPONENT, -1.0f, 1.0f, health_max); \
+      ADD_NUM_SLIDER_DYNMAX_TWEAK(tr("tweak-text", "Health:"), COMPONENT, -1.0f, health_max, health); \
       ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Heat:"), COMPONENT, 0.0f, 1.0f, heat_level); \
       ADD_BOOL_TWEAK(tr("tweak-text", "Can be hacked"), COMPONENT, can_be_hacked); \
       ADD_NUM_BAR_TWEAK(tr("tweak-text", "Power level:"), COMPONENT, 0.0f, 3.0f, power_level); \
@@ -471,8 +490,8 @@ private:
 // As ADD_SHIP_SYSTEM_TWEAK, but for a ShipSystem that is a member of another
 // component (i.e. front/rear shields as ship systems of the Shields component)
 #define ADD_SHIP_SUBSYSTEM_TWEAK(COMPONENT, SUBSYSTEM) \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health:"), COMPONENT, SUBSYSTEM.health); \
       ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health max:"), COMPONENT, SUBSYSTEM.health_max); \
+      ADD_NUM_SLIDER_DYNMAX_TWEAK(tr("tweak-text", "Health:"), COMPONENT, 0.0f, SUBSYSTEM.health_max, SUBSYSTEM.health); \
       ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Heat:"), COMPONENT, 0.0f, 1.0f, SUBSYSTEM.heat_level); \
       ADD_BOOL_TWEAK(tr("tweak-text", "Can be hacked"), COMPONENT, SUBSYSTEM.can_be_hacked); \
       ADD_NUM_BAR_TWEAK(tr("tweak-text", "Power level:"), COMPONENT, 0.0f, 3.0f, SUBSYSTEM.power_level); \
@@ -619,8 +638,8 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_BOOL_TWEAK(tr("tweak-text", "Auto levels:"), Coolant, auto_levels);
 
     ADD_PAGE(tr("tweak-tab", "Hull"), Hull);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Current:"), Hull, current);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max:"), Hull, max);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Hull max:"), Hull, max);
+    ADD_NUM_SLIDER_DYNMAX_TWEAK(tr("tweak-text", "Hull remaining:"), Hull, 0.0f, max, current);
     ADD_BOOL_TWEAK(tr("tweak-text", "Allow destruction:"), Hull, allow_destruction);
     ADD_NUM_BAR_TWEAK(tr("tweak-text", "Damage indicator:"), Hull, 0.0f, 1.5f, damage_indicator);
 
@@ -709,7 +728,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 
     ADD_PAGE(tr("tweak-tab", "Warp drive"), WarpDrive);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max level:"), WarpDrive, max_level);
-    ADD_NUM_BAR_TWEAK(tr("tweak-text", "Current level:"), WarpDrive, 0.0f, 4.0f, current);
+    ADD_NUM_BAR_DYNMAX_TWEAK(tr("tweak-text", "Current level:"), WarpDrive, 0.0f, max_level, current);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Speed per level:"), WarpDrive, speed_per_level);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy per second:"), WarpDrive, energy_warp_per_second);
     ADD_LABEL(tr("tweak-text", "Warp drive system"));
@@ -730,8 +749,8 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_UPPER_TEXT_TWEAK(tr("tweak-text", "Control code:"), PlayerControl, control_code);
 
     ADD_PAGE(tr("tweak-tab", "Reactor"), Reactor);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy:"), Reactor, energy);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max energy:"), Reactor, max_energy);
+    ADD_NUM_SLIDER_DYNMAX_TWEAK(tr("tweak-text", "Energy:"), Reactor, 0.0f, max_energy, energy); \
     ADD_BOOL_TWEAK(tr("tweak-text", "Explode on overload:"), Reactor, overload_explode);
     ADD_LABEL(tr("tweak-text", "Reactor system"));
     ADD_SHIP_SYSTEM_TWEAK(Reactor);
@@ -741,8 +760,8 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Long-range radar range:"), LongRangeRadar, long_range);
 
     ADD_PAGE(tr("tweak-tab", "Scanner"), ScienceScanner);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Countdown delay:"), ScienceScanner, delay);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max delay:"), ScienceScanner, max_scanning_delay);
+    ADD_NUM_BAR_DYNMAX_TWEAK(tr("tweak-text", "Countdown delay:"), ScienceScanner, 0.0f, max_scanning_delay, delay);
 
     ADD_PAGE(tr("tweak-tab", "Comms receiver"), CommsReceiver);
     ADD_PAGE(tr("tweak-tab", "Comms transmitter"), CommsTransmitter);
