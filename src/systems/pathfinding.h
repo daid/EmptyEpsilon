@@ -24,7 +24,6 @@ private:
 class PathPlanner
 {
 private:
-    unsigned int insert_idx, remove_idx, remove_idx2;
     float my_size = 0.0f;
 
 public:
@@ -36,5 +35,5 @@ public:
     void clear();
 private:
     void recursivePlan(glm::vec2 start, glm::vec2 end, int& recursion_counter);
-    bool checkToAvoid(glm::vec2 start, glm::vec2 end, glm::vec2& new_point, glm::vec2* alt_point=NULL);
+    bool checkToAvoid(glm::vec2 start, glm::vec2 end, glm::vec2& new_point, glm::vec2* alt_point=NULL, bool strict=false);
 };
