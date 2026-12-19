@@ -467,7 +467,7 @@ private:
         }; \
     } while(0)
 #define ADD_SHIP_SYSTEM_TWEAK(COMPONENT) \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health max:"), COMPONENT, health_max); \
+      ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Health max:"), COMPONENT, -1.0f, 1.0f, health_max); \
       ADD_NUM_SLIDER_DYNMAX_TWEAK(tr("tweak-text", "Health:"), COMPONENT, -1.0f, health_max, health); \
       ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Heat:"), COMPONENT, 0.0f, 1.0f, heat_level); \
       ADD_BOOL_TWEAK(tr("tweak-text", "Can be hacked"), COMPONENT, can_be_hacked); \
