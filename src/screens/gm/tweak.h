@@ -1,11 +1,10 @@
-#ifndef SCREEN_GM_TWEAK_H
-#define SCREEN_GM_TWEAK_H
+#pragma once
 
 #include "gui/gui2_panel.h"
 #include "ecs/entity.h"
 
-
 class GuiButton;
+
 class GuiTweakPage : public GuiElement
 {
 public:
@@ -30,11 +29,10 @@ public:
     GuiEntityTweak(GuiContainer* owner);
 
     void open(sp::ecs::Entity target);
+    virtual void onDraw(sp::RenderTarget& renderer) override;
 
 private:
     sp::ecs::Entity entity;
     GuiElement* content;
     std::vector<GuiTweakPage*> pages;
 };
-
-#endif//SCREEN_GM_TWEAK_H
