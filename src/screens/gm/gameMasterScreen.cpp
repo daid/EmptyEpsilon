@@ -92,6 +92,14 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
                 float bar_height = is_short_range ? 5.0f : 2.0f;
                 float bar_offset = bar_width * 0.5f;
 
+                // Draw a dot for entities without a radar trace.
+                for (auto [entity, transform, trace] : sp::ecs::Query<sp::Transform, sp::ecs::optional<RadarTrace>>())
+                {
+                    if (trace) continue;
+
+                    renderer.fillCircle(main_radar->worldToScreen(transform.getPosition()), 2.0f, glm::u8vec4(128, 128, 128, 128));
+                }
+
                 // Draw hull health bars
                 if (show_health_bars)
                 {
