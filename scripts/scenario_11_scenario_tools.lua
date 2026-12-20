@@ -99,6 +99,7 @@ local playerShipsMenu
 local controlCodesMenu
 local selectionMenu
 local scenarioMenu
+local helpMenu
 local confirmDestroySelectedMenu
 local confirmDestroyUnselectedMenu
 local confirmClearNonPlayerMenu
@@ -116,7 +117,7 @@ local function beginClickPlacement(message, on_click, cancel_menu)
     click_placement_active = false
     onGMClick(nil)
     clearGMFunctions()
-    addGMFunction(_("buttonGM", "-Cancel placement"), cancel_menu)
+    addGMFunction(_("buttonGM", "< Cancel placement"), cancel_menu)
     addGMMessage(message)
     click_placement_active = true
     onGMClick(function(x, y)
@@ -1084,6 +1085,7 @@ function mainGMButtons()
     addGMFunction(_("buttonGM", "Player ships >"), playerShipsMenu)
     addGMFunction(_("buttonGM", "Modify selection >"), selectionMenu)
     addGMFunction(_("buttonGM", "Scenario tools >"), scenarioMenu)
+    addGMFunction(_("buttonGM", "Help >"), helpMenu)
 end
 
 spawnMenu = function()
@@ -1152,7 +1154,7 @@ stationMenu = function()
         state.station_spacing_index = state.station_spacing_index % #station_spacings + 1
         stationMenu()
     end)
-    addGMFunction(_("buttonGM", "Spawn stations at click"), spawnStationsAtClick)
+    addGMFunction(_("buttonGM", "Spawn stations"), spawnStationsAtClick)
 end
 
 terrainMenu = function()
@@ -1195,7 +1197,7 @@ selectionMenu = function()
     addGMFunction(_("buttonGM", "< Main"), mainGMButtons)
     addGMFunction(_("buttonGM", "Inspect selection"), inspectSelection)
     addGMFunction(_("buttonGM", "Repair/supply selection"), repairSelection)
-    addGMFunction(_("buttonGM", "Move selection to click"), moveSelectionToClick)
+    addGMFunction(_("buttonGM", "Move selection"), moveSelectionToClick)
     addGMFunction(_("buttonGM", "Destroy selection >"), confirmDestroySelectedMenu)
     addGMFunction(_("buttonGM", "Destroy unselected >"), confirmDestroyUnselectedMenu)
 end
@@ -1260,6 +1262,215 @@ factionVictoryMenu = function()
         addGMMessage(string.format(_("msgGM", "%s victory declared."), faction))
         mainGMButtons()
     end)
+end
+
+function helpWhatIsThis()
+    addGMMessage(_("msgGM", [[<h3>What is this?</>
+
+The Scenario Toolkit is a sandbox scenario for building and testing EmptyEpsilon scenarios live from the GM screen.
+
+Use the GM buttons on the left to spawn stations, fleets, terrain, and other entities, adjust player ships, modify selected objects, and declare victory or clear the map.
+
+Anything you create here can be exported as Lua code for a scenario script. See <color=#C0C0FFFF>"Creating scenarios"</> and <color=#C0C0FFFF>"Copying Lua code"</> in the Help menu.
+
+This scenario has no default victory or defeat conditions or timers, and the GM screen doesn't save changes.
+]]))
+    addGMMessage(_("msgGM", [[<h3>What is this?</>
+
+You're looking at the <color=#C0C0FFFF>Game Master (GM) Screen</>. This shows the live state of the running game, and is available only from the server instance of EmptyEpsilon.
+
+From this screen, you can see, edit, and control every entity that exists in the game world, pause the game, communicate with players, and copy parts of the game world to <color=#C0C0FFFF>Lua</>, the programming language used in scenario scripts.
+]]))
+    addGMMessage(_("msgGM", [[<h3>What is this?</>
+
+It doesn't look like very much right now, however, because the game world is empty!
+
+The empty grid in the background shows sectors as they appear on players' radar screens. It begins centered at the default origin point of the map, ner sector F5. If you create a new player ship from the ship selection screen, for example, it appears at these origin coordinates.
+]]))
+end
+
+function helpCreatingEntities()
+    addGMMessage(_("msgGM", [[<h3>Creating entities</>
+
+An <color=#C0C0FFFF>Entity</> in EmptyEpsilon is anything that exists in a scenario. This includes things that don't show up on the map, like fighter ships docked inside of a carrier, or even science database entries and faction information.
+
+The GM screen includes a <color=#C0C0FFFF>"Create..."</> button at the lower left. Click that to view a searchable menu of entity templates that you can use to spawn something in the game world.
+
+Let's start by creating a player ship. Click the create button, and in the panel that appears, click the <color=#C0C0FFFF>"Player ship"</> button on the left side, and then click <color=#C0C0FFFF>"Atlantis"</> in the middle column. That displays the template's 3D model and a description in the right column.
+]]))
+    addGMMessage(_("msgGM", [[<h3>Creating entities</>
+
+Click <color=#C0C0FFFF>"Atlantis"</> again. The panel goes away, replaced by a crosshair cursor, and the create button is now a cancel button.
+
+When you click on the map, you'll place a new ship created from that template. Drag the cursor after clicking to set the ship's heading.
+
+You can click again and again to continue placing ships of that template, or click the cancel button to stop.
+]]))
+    addGMMessage(_("msgGM", [[<h3>Creating entities</>
+
+You've placed at least one player-controlled ship, but you can use the Create menu to place entities of many other types, including:
+
+- <color=#C0C0FFFF>"CPU ships"</>, which are controlled by the game
+- <color=#C0C0FFFF>"Stations"</>, stationary places to dock and resupply
+- <color=#C0C0FFFF>"Various"</>, which includes terrain objects like asteroids, nebulae, wormholes, black holes, mines, and more
+]]))
+    addGMMessage(_("msgGM", [[<h3>Creating entities</>
+
+The selector above those types sets the faction of any entities you place. A faction defines who's friendly or hostile to each other in the game.
+
+In most scenarios, the player ship is in the Human Navy faction, and enemy ships are in factions hostile to the Human Navy, such as the <color=#FF0000FF>Kraylor</> or <color=#00FF00FF>Ghosts</>.
+
+The GM screen communicates an entity's faction through its color. When you select an entity, the faction selector at the top left of the GM screen also changes to the selected entity's faction, and that entity's radar icon changes color accordingly.
+]]))
+    addGMMessage(_("msgGM", [[<h3>Creating entities</>
+
+The create button is available on the GM screen regardless of the running scenario. But the GM screen can also have scenario-specific <color=#C0C0FFFF>GM functions</>, which appear as buttons along the left side of the screen.
+
+The Scenario Toolbox provides several GM functions to help you quickly build a scenario.
+]]))
+    addGMMessage(_("msgGM", [[<h3>Creating entities</>
+
+Use the <color=#C0C0FFFF>"Spawn entities"</> menu in the GM functions to quickly place groups of related entities:
+
+- <color=#C0C0FFFF>"Spawn stations"</>: Place up to 12 space stations a defined distance from each other around a single point.
+- <color=#C0C0FFFF>"Spawn fleet"</>: Place up to 12 ships of various related templates in a single-faction fleet, configured to fly in a formation with a leader and orders (or not, if you choose).
+- <color=#C0C0FFFF>"Spawn terrain"</>: Place fields of many asteroids, nebulae, or mines of varying sizes with one or two clicks.
+
+After clicking a spawn button, click the GM map to place the entities. The left buttons show "< Cancel placement" while placement is active.
+]]))
+end
+
+function helpEditingEntities()
+    addGMMessage(_("msgGM", [[<h3>Editing entities</>
+
+An entity's properties are defined by its <color=#C0C0FFFF>components</>. For example, a ship has components for each of its systems, like its impulse engine component for propulsion, beam and missile components for its weapons, and hull component for its ability to take damage and be destroyed. For a ship to be controlled by a player ship, it must have the Player control component.
+
+Almost every component has at least one member that defines some aspect of how it works. For example, the hull component defines its current and maximum hull points, whether the entity is destroyed when it runs out of hull points, and a timer for effects related to how recently it took damage.
+]]))
+    addGMMessage(_("msgGM", [[<h3>Editing entities</>
+
+To view some of these details, you can select an entity by clicking it. (For large entities like nebulae, black holes, wormholes, and planets, click near its center point.) This displays a targeting reticule around the selected entity, and adds a list of notable properties to the top-right of the GM screen.
+
+If you click one of the player ships you added to select it, you can see details like its position, callsign, faction, template type, shield strength, and hull points. You'll also see at least one new button at the bottom left, labeled <color=#C0C0FFFF>"Tweak"</>.
+
+Click the tweak button to open that entity's tweaks panel, which has pages for many of its editable components.
+]]))
+-- TODO: Expand this when the tweaks panel covers all components, and especially when it has any form of inline help
+    addGMMessage(_("msgGM", [[<h3>Editing entities</>
+
+The tweaks panel has many, many features. To better understand many of these features, read the scripting reference document (script_reference.html) that comes with EmptyEpsilon. It covers how most of those features work in detail.
+]]))
+    addGMMessage(_("msgGM", [[<h3>Editing entities</>
+
+You can also select multiple entities at once. If you do so, the selection's details show values for only the properties those entities have in common, and hide or show "*mixed*" for the rest. (The Tweak panel will edit only one entity in the selection, prioritizing player ships first, then other ships.)
+
+- To clear your current selection, click on any empty part of the map.
+- To select several objects at once, click and drag. You'll see a box on the screen, and you'll select every entity inside that box.
+- Hold <color=#C0C0FFFF>Shift</> while clicking to add entities to the selection.
+- Hold <color=#C0C0FFFF>Ctrl</> while clicking to select only ships and stations.
+- Hold <color=#C0C0FFFF>Alt</> to select only entities of the faction shown in the faction selector.
+]]))
+    addGMMessage(_("msgGM", [[<h3>Editing entities</>
+
+If you click and drag on a selected entity, you can move its position on the map. If you've selected multiple entities, you'll move all of them at once.
+
+To delete the selected entities, press the <color=#C0C0FFFF>Delete</> key on your keyboard. Be careful, because this deletes all selected entities immediately and can't be undone!
+
+You can also issue orders to selected CPU ships. Some general orders appear in an <color=#C0C0FFFF>"Orders"</> list at the bottom right of the screen. You can also order ships to move to, attack, defend, or dock with a target by right-clicking on the map.
+]]))
+    addGMMessage(_("msgGM", [[<h3>Editing entities</>
+
+The Scenario Toolbox uniquely provides a "Modify selection" GM function menu, which includes tools that work on only the selected entities:
+
+- <color=#C0C0FFFF>"Inspect selection"</>: List the position, faction, hull, and shields of all selected entities.
+- <color=#C0C0FFFF>"Repair/supply selection"</>: Restore the hull, shields, systems, energy, and missile stocks of ships in the selection.
+- <color=#C0C0FFFF>"Move selection"</>: Click a destination to instantly move all selected entities at once.
+- <color=#C0C0FFFF>"Destroy selection/unselected"</>: Remove entities with an extra confirmation step.
+]]))
+    addGMMessage(_("msgGM", [[<h3>Editing entities</>
+
+The Scenario Toolbox also provides a "Player ships" menu that lists all active player ships, repairs and resupplies them, adjusts reputation for selected objects' factions, and manages player ship control codes.
+
+Control codes require players to enter a password before they can join a player ship. New player ships start without control codes by default.
+]]))
+end
+
+function helpCreatingScenarios()
+    addGMMessage(_("msgGM", [[<h3>Creating scenarios</>
+
+As a game master, you can play simple games of EmptyEpsilon entirely from the GM screen by adding player ships, hostile ships, stations, and terrain. You can communicate your own rules and objectives to players by sending messages to players through:
+
+- the <color=#C0C0FFFF>"Global message"</> button, which displays a banner on all player ships' main screen
+- the <color=#C0C0FFFF>"Hail ship"</> button when a player ship is selected, which attempts to open comms with that ship's Relay officer
+- the <color=#C0C0FFFF>"Intercept all comms"</> button, which converts any player attempt to open comms with a station or CPU ship into a live chat with the GM
+]]))
+    addGMMessage(_("msgGM", [[<h3>Creating scenarios</>
+
+The Scenario Toolkit also provides GM functions in the "Scenario tools" menu:
+
+- <color=#C0C0FFFF>"Players win"</> and <color=#C0C0FFFF>"Other faction wins"</> end the scenario by declaring a victorious faction.
+- <color=#C0C0FFFF>"Show scenario status"</> displays the elapsed mission time, active player ship, and a count of all remaining entities on the map.
+- <color=#C0C0FFFF>"Clear non-player"</> deletes all non-player entities, to clear and reset the map without disconnecting players from their current ships
+]]))
+    addGMMessage(_("msgGM", [[<h3>Creating scenarios</>
+
+However, many people prefer to play scenarios from scripts. These scenarios can be fully scripted with no GM required to play, such as the Basic battle scenario, or partially scripted with GM functions.
+
+Scenarios are Lua scripts in the <color=#C0C0FFFF>scripts/</> directory, such as <color=#C0C0FFFF>scenario_00_basic.lua</> or <color=#C0C0FFFF>scenario_10_empty.lua</>. When you start an EmptyEpsilon server, Lua files that start with <color=#C0C0FFFF>"scenario_"</> are added to the scenario selection list.
+
+Each scenario script has:
+
+- Header metadata comments, which set its name and category, and defines options specific to that scenario.
+- An <color=#C0C0FFFF>init()</> function, which runs when the script is started.
+- An <color=#C0C0FFFF>update()</> function, which runs each "tick" (many times per second) to update the game state.
+]]))
+    addGMMessage(_("msgGM", [[<h3>Creating scenarios</>
+
+There are several ways to create a new scenario, but all of them require at least basic familiarity with the Lua scripting language.
+
+The GM screen lets you visually place and modify entities, but you'll need a text editor and the included scripting reference (script_reference.html) to add other features, such as mission progression logic, scripted communications dialog with NPC entities, and victory/defeat conditions.
+
+The easiest way to start is by copying and editing an existing scenario. For example, <color=#C0C0FFFF>scenario_10_empty.lua</> has no defined entities or logic, but has comments with examples of basic entity creation and functions. <color=#C0C0FFFF>scenario_00_basic.lua</> demonstrates more complex scripting features, like comms messages, GM functions, scenario options, and victory conditions.
+]]))
+end
+
+function helpCopyingLuaCode()
+    addGMMessage(_("msgGM", [[<h3>Copying Lua code</>
+
+You can export your GM screen map layout as Lua API calls:
+
+- <color=#C0C0FFFF>"Copy scenario"</> (or the <color=#C0C0FFFF>F5</> key) copies every exportable object.
+- <color=#C0C0FFFF>"Copy selected"</> copies only the selected objects.
+
+These buttons don't change the running scenario.
+
+Paste the clipboard into your new scenario's <color=#C0C0FFFF>init()</> function, and when you launch your new scenario, it recreates the exported entities with any exported properties and locations.
+]]))
+    addGMMessage(_("msgGM", [[<h3>Copying Lua code</>
+
+The generated lines use the same constructors and setters as scenario scripts, such as <color=#C0C0FFFF>SpaceStation():setTemplate("Medium Station"):setPosition(...)</>. They include positions, templates, factions, callsigns, hull/shield/missile changes, and most ship and AI order settings. Use the scripting reference to learn what each of these functions do.
+
+Not every property or entity type can be exported. For example, some AI orders and custom scenario logic aren't copied and must be added in Lua.
+]]))
+    addGMMessage(_("msgGM", [[<h3>Copying Lua code</>
+
+You can also run Lua code during the running game. Press the <color=#C0C0FFFF>tilde key (`)</> to open a Lua console over the top of the screen.
+
+Click the bottom outlined row of the console to enter Lua code, the press <color=#C0C0FFFF>Enter</> or <color=#C0C0FFFF>Return</> on your keyboard to run it. The results appear in the log above that line.
+
+You can select text in the log by clicking and dragging over the text, and you can copy text from it by pressing <color=#C0C0FFFF>Ctrl+C</>. You can also paste text into the editing row by pressing <color=#C0C0FFFF>Ctrl+V</>
+]]))
+end
+
+helpMenu = function()
+    cancelPlacement()
+    clearGMFunctions()
+    addGMFunction(_("buttonGM", "< Main"), mainGMButtons)
+    addGMFunction(_("buttonGM", "What is this?"), helpWhatIsThis)
+    addGMFunction(_("buttonGM", "Creating entities"), helpCreatingEntities)
+    addGMFunction(_("buttonGM", "Editing entities"), helpEditingEntities)
+    addGMFunction(_("buttonGM", "Creating scenarios"), helpCreatingScenarios)
+    addGMFunction(_("buttonGM", "Copying Lua code"), helpCopyingLuaCode)
 end
 
 function init()
