@@ -44,6 +44,10 @@ private:
     GuiGlobalMessageEntryView* global_message_entry;
     GuiObjectCreationView* object_creation_view;
     GuiEntityTweak* tweak_dialog;
+    GuiEntityTweak* transformless_tweak_dialog;
+    GuiPanel* transformless_entity_panel;
+    GuiTextEntry* entity_filter;
+    GuiListbox* transformless_entity_list;
 
     GuiElement* info_layout;
     std::vector<GuiKeyValueDisplay*> info_items;
@@ -109,7 +113,7 @@ private:
     bool show_health_bars = true;
 
     GuiButton* create_button;
-    GuiButton* cancel_action_button;
+    GuiToggleButton* cancel_action_button;
 
     GameMasterChatDialog* getChatDialog(sp::ecs::Entity entity);
 

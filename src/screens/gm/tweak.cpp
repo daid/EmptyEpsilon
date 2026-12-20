@@ -1,7 +1,10 @@
 #include <i18n.h>
 #include "tweak.h"
 #include "playerInfo.h"
+#include "engine.h"
+#include "ecs/query.h"
 #include "components/collision.h"
+#include "components/database.h"
 #include "components/name.h"
 #include "components/ai.h"
 #include "components/avoidobject.h"
@@ -9,6 +12,7 @@
 #include "components/comms.h"
 #include "components/coolant.h"
 #include "components/docking.h"
+#include "components/faction.h"
 #include "components/gravity.h"
 #include "components/hacking.h"
 #include "components/hull.h"
@@ -45,6 +49,63 @@
 #include "gui/gui2_togglebutton.h"
 
 
+using EntityCollector = std::function<void(const std::function<void(sp::ecs::Entity)>&)>;
+
+static std::vector<EntityCollector>& getEntityCollectors()
+{
+    static std::vector<EntityCollector> collectors;
+    return collectors;
+}
+
+template<typename T>
+static void registerEntityCollector()
+{
+    static bool registered = false;
+    if (registered) return;
+    registered = true;
+
+    getEntityCollectors().push_back([](const std::function<void(sp::ecs::Entity)>& callback) {
+        for (auto [entity, component] : sp::ecs::Query<T>())
+        {
+            (void)component;
+            callback(entity);
+        }
+    });
+}
+
+std::vector<sp::ecs::Entity> getNonSpatialEntities()
+{
+    std::vector<sp::ecs::Entity> result;
+    std::unordered_set<sp::ecs::Entity> seen;
+    for (auto& collect : getEntityCollectors())
+    {
+        collect([&](sp::ecs::Entity entity) {
+            if (!entity || entity.hasComponent<sp::Transform>()) return;
+            if (seen.insert(entity).second) result.push_back(entity);
+        });
+    }
+    return result;
+}
+
+// Convert a faction relation to a localized string.
+static string factionRelationToString(FactionRelation relation)
+{
+    switch (relation)
+    {
+    case FactionRelation::Friendly: return tr("faction_relation", "Friendly");
+    case FactionRelation::Neutral:  return tr("faction_relation", "Neutral");
+    case FactionRelation::Enemy:    return tr("faction_relation", "Enemy");
+    }
+
+    return tr("Unknown");
+}
+
+// Display name for a faction, preferring its localized name.
+static string getFactionDisplayName(const FactionInfo& info)
+{
+    return info.locale_name.empty() ? info.name : info.locale_name;
+}
+
 class GuiTextTweak : public GuiTextEntry {
 public:
     GuiTextTweak(GuiContainer* owner) : GuiTextEntry(owner, "", "") {
@@ -70,6 +131,242 @@ public:
     }
     std::function<float()> update_func;
 };
+
+// GuiElement for tweaking 3D vector coordinate (X, Y, Z) values.
+class GuiVec3Tweak : public GuiElement
+{
+public:
+    GuiVec3Tweak(GuiContainer* owner) : GuiElement(owner, "")
+    {
+        setSize(GuiElement::GuiSizeMax, 30.0f);
+        setAttribute("layout", "horizontal");
+
+        (new GuiLabel(this, "", "X:", 20.0f))
+            ->setSize(20.0f, GuiElement::GuiSizeMax);
+
+        x_input = new GuiTextEntry(this, "", "");
+        x_input
+            ->setTextSize(20.0f)
+            ->callback(
+                [this](string text)
+                {
+                    if (callback)
+                    {
+                        glm::vec3 value = update_func
+                            ? update_func()
+                            : glm::vec3(0.0f, 0.0f, 0.0f);
+                        value.x = text.toFloat();
+                        callback(value);
+                    }
+                }
+            )
+            ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+
+        (new GuiLabel(this, "", "Y:", 20.0f))
+            ->setSize(20.0f, GuiElement::GuiSizeMax);
+
+        y_input = new GuiTextEntry(this, "", "");
+        y_input
+            ->setTextSize(20.0f)
+            ->callback(
+                [this](string text)
+                {
+                    if (callback)
+                    {
+                        glm::vec3 value = update_func
+                            ? update_func()
+                            : glm::vec3(0.0f, 0.0f, 0.0f);
+                        value.y = text.toFloat();
+                        callback(value);
+                    }
+                }
+            )
+            ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+
+        (new GuiLabel(this, "", "Z:", 20.0f))
+            ->setSize(20.0f, GuiElement::GuiSizeMax);
+
+        z_input = new GuiTextEntry(this, "", "");
+        z_input
+            ->setTextSize(20.0f)
+            ->callback(
+                [this](string text)
+                {
+                    if (callback)
+                    {
+                        glm::vec3 value = update_func
+                            ? update_func()
+                            : glm::vec3(0.0f, 0.0f, 0.0f);
+                        value.z = text.toFloat();
+                        callback(value);
+                    }
+                }
+            )
+            ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        // Update only if text hasn't been manually changed.
+        if (update_func)
+        {
+            glm::vec3 value = update_func();
+
+            if (x_input->getText().toFloat() != value.x)
+                x_input->setText(string(value.x, display_precision));
+            if (y_input->getText().toFloat() != value.y)
+                y_input->setText(string(value.y, display_precision));
+            if (z_input->getText().toFloat() != value.z)
+                z_input->setText(string(value.z, display_precision));
+        }
+
+        GuiElement::onDraw(target);
+    }
+
+    GuiVec3Tweak* setDisplayPrecision(int precision)
+    {
+        display_precision = precision;
+        return this;
+    }
+
+    std::function<glm::vec3()> update_func;
+    std::function<void(glm::vec3)> callback;
+    GuiTextEntry* x_input;
+    GuiTextEntry* y_input;
+    GuiTextEntry* z_input;
+private:
+    int display_precision = 1;
+};
+
+// Sliders and a preview for editing RGBA or RGB color values.
+class GuiColorPicker : public GuiElement
+{
+public:
+    GuiColorPicker(GuiContainer* owner, bool with_alpha = true) : GuiElement(owner, "")
+    {
+        setSize(GuiElement::GuiSizeMax, with_alpha ? 150.0f : 120.0f);
+        setAttribute("layout", "vertical");
+
+        auto row = new GuiElement(this, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        (new GuiLabel(row, "", tr("tweak-color-red", "R:"), 20.0f))
+            ->setSize(30.0f, GuiElement::GuiSizeMax);
+
+        r_slider = new GuiSliderTweak(row, "", 0.0f, 255.0f, 0.0f,
+            [this](float value)
+            {
+                if (callback && update_func)
+                {
+                    auto color = update_func();
+                    color.r = static_cast<uint8_t>(value);
+                    callback(color);
+                }
+            }
+        );
+        r_slider->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+
+        row = new GuiElement(this, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        (new GuiLabel(row, "", tr("tweak-color-green", "G:"), 20.0f))
+            ->setSize(30.0f, GuiElement::GuiSizeMax);
+
+        g_slider = new GuiSliderTweak(row, "", 0.0f, 255.0f, 0.0f,
+            [this](float value)
+            {
+                if (callback && update_func)
+                {
+                    auto color = update_func();
+                    color.g = static_cast<uint8_t>(value);
+                    callback(color);
+                }
+            }
+        );
+        g_slider->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+
+        row = new GuiElement(this, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        (new GuiLabel(row, "", tr("tweak-color-blue", "B:"), 20.0f))
+            ->setSize(30.0f, GuiElement::GuiSizeMax);
+
+        b_slider = new GuiSliderTweak(row, "", 0.0f, 255.0f, 0.0f,
+            [this](float value)
+            {
+                if (callback && update_func)
+                {
+                    auto color = update_func();
+                    color.b = static_cast<uint8_t>(value);
+                    callback(color);
+                }
+            }
+        );
+        b_slider->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+
+        if (with_alpha)
+        {
+            row = new GuiElement(this, "");
+            row
+                ->setSize(GuiElement::GuiSizeMax, 30.0f)
+                ->setAttribute("layout", "horizontal");
+
+            (new GuiLabel(row, "", tr("tweak-color-alpha", "A:"), 20.0f))
+                ->setSize(30.0f, GuiElement::GuiSizeMax);
+
+            a_slider = new GuiSliderTweak(row, "", 0.0f, 255.0f, 255.0f,
+                [this](float value)
+                {
+                    if (callback && update_func)
+                    {
+                        auto color = update_func();
+                        color.a = static_cast<uint8_t>(value);
+                        callback(color);
+                    }
+                }
+            );
+            a_slider->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+        }
+
+        // Preview row.
+        row = new GuiElement(this, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        glm::u8vec4 color{255, 255, 255, 255};
+
+        if (update_func)
+        {
+            color = update_func();
+            r_slider->setValue(static_cast<float>(color.r));
+            g_slider->setValue(static_cast<float>(color.g));
+            b_slider->setValue(static_cast<float>(color.b));
+            if (a_slider) a_slider->setValue(static_cast<float>(color.a));
+        }
+        GuiElement::onDraw(target);
+
+        const float preview_y = rect.position.y + (a_slider ? 120.0f : 90.0f);
+        target.fillRect(sp::Rect(rect.position.x, preview_y, rect.size.x, 30.0f), color);
+    }
+
+    std::function<glm::u8vec4()> update_func;
+    std::function<void(glm::u8vec4)> callback;
+    GuiSliderTweak* r_slider;
+    GuiSliderTweak* g_slider;
+    GuiSliderTweak* b_slider;
+    GuiSliderTweak* a_slider = nullptr;
+};
+
 class GuiToggleTweak : public GuiToggleButton {
 public:
     GuiToggleTweak(GuiContainer* owner, const string& label, GuiToggleButton::func_t callback) : GuiToggleButton(owner, "", label, callback) {
@@ -117,6 +414,350 @@ public:
         GuiSelector::onDraw(target);
     }
     std::function<int()> update_func;
+};
+
+// GM tweak for editing a faction's relationships with all other factions.
+class GuiFactionRelationListTweak : public GuiElement
+{
+public:
+    GuiFactionRelationListTweak(GuiContainer* owner) : GuiElement(owner, "")
+    {
+        setSize(GuiElement::GuiSizeMax, 30.0f);
+        setAttribute("layout", "vertical");
+    }
+
+    virtual void onUpdate() override
+    {
+        auto subject = getSubject();
+        auto entries = getOtherFactions(subject);
+
+        // Update list only if cache is stale.
+        bool rebuild = subject != cached_subject || entries.size() != rows.size();
+        for (size_t i = 0; !rebuild && i < entries.size(); i++)
+        {
+            if (rows[i].faction != entries[i].faction || rows[i].name != entries[i].name)
+                rebuild = true;
+        }
+        if (!rebuild) return;
+
+        cached_subject = subject;
+        for (auto& row : rows)
+            row.container->destroy();
+        rows.clear();
+
+        for (const auto& entry : entries)
+        {
+            auto row = new GuiElement(this, "");
+            row
+                ->setSize(GuiElement::GuiSizeMax, 30.0f)
+                ->setAttribute("layout", "horizontal");
+
+            (new GuiLabel(row, "", entry.name, 20.0f))
+                ->setAlignment(sp::Alignment::CenterRight)
+                ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+
+            auto selector = new GuiSelectorTweak(row, "FACTION_RELATION",
+                [this, other = entry.faction](int index, string value)
+                {
+                    if (index < 0 || index > static_cast<int>(FactionRelation::Enemy))
+                        return;
+
+                    auto subject = getSubject();
+                    if (!subject) return;
+
+                    auto relation = static_cast<FactionRelation>(index);
+                    if (auto info = subject.getComponent<FactionInfo>())
+                        info->setRelation(other, relation);
+
+                    // Copy the entity before requesting a mutable component pointer.
+                    auto other_faction = other;
+                    if (auto other_info = other_faction.getComponent<FactionInfo>())
+                        other_info->setRelation(subject, relation);
+                }
+            );
+            for (int relation = static_cast<int>(FactionRelation::Friendly);
+                 relation <= static_cast<int>(FactionRelation::Enemy);
+                 relation++)
+            {
+                selector->addEntry(
+                    factionRelationToString(static_cast<FactionRelation>(relation)),
+                    string(relation)
+                );
+            }
+            selector->update_func = [this, other = entry.faction]() -> int
+            {
+                auto subject = getSubject();
+                if (subject)
+                {
+                    if (auto info = subject.getComponent<FactionInfo>())
+                        return static_cast<int>(info->getRelation(other));
+                }
+                return static_cast<int>(FactionRelation::Neutral);
+            };
+            selector->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+
+            rows.push_back({entry.faction, entry.name, row});
+        }
+
+        setSize(GuiElement::GuiSizeMax, std::max(30.0f, 30.0f * static_cast<float>(rows.size())));
+    }
+
+    std::function<sp::ecs::Entity()> faction_getter;
+
+private:
+    struct FactionEntry
+    {
+        sp::ecs::Entity faction;
+        string name;
+    };
+
+    struct RelationRow
+    {
+        sp::ecs::Entity faction;
+        string name;
+        GuiElement* container;
+    };
+
+    sp::ecs::Entity getSubject() const
+    {
+        return faction_getter ? faction_getter() : sp::ecs::Entity();
+    }
+
+    static std::vector<FactionEntry> getOtherFactions(sp::ecs::Entity subject)
+    {
+        std::vector<FactionEntry> entries;
+        for (auto [faction_entity, info] : sp::ecs::Query<FactionInfo>())
+        {
+            if (faction_entity == subject) continue;
+
+            string display_name = getFactionDisplayName(info);
+            if (display_name.empty()) display_name = tr("tweak-faction", "(unnamed)");
+            entries.push_back({faction_entity, display_name});
+        }
+
+        std::sort(entries.begin(), entries.end(),
+            [](const FactionEntry& a, const FactionEntry& b)
+            {
+                return a.name.lower() < b.name.lower();
+            }
+        );
+        return entries;
+    }
+
+    sp::ecs::Entity cached_subject;
+    std::vector<RelationRow> rows;
+};
+
+// Selects a Database component entity as another Database entry's parent.
+class GuiDatabaseParentPicker : public GuiSelector
+{
+public:
+    GuiDatabaseParentPicker(GuiContainer* owner, string id, GuiSelector::func_t callback)
+    : GuiSelector(owner, id, callback)
+    {
+        setSize(GuiElement::GuiSizeMax, 30.0f);
+        setTextSize(20.0f);
+        addEntry(tr("tweak-entity", "(None)"), "");
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        updateEntityList();
+        if (update_func)
+        {
+            auto entity = update_func();
+            if (!entity)
+                setSelectionIndex(0);
+            else
+            {
+                string search_key = entity.toString();
+                for (int i = 0; i < entryCount(); i++)
+                {
+                    if (getEntryValue(i) == search_key)
+                    {
+                        if (getSelectionIndex() != i) setSelectionIndex(i);
+                        break;
+                    }
+                }
+            }
+        }
+
+        GuiSelector::onDraw(target);
+    }
+
+    std::function<sp::ecs::Entity()> update_func;
+    sp::ecs::Entity exclude;
+
+private:
+    float last_update_time = -1000.0f;
+
+    void updateEntityList()
+    {
+        if (engine->getElapsedTime() - last_update_time < 1.0f) return;
+        last_update_time = engine->getElapsedTime();
+
+        int current_selection = getSelectionIndex();
+        string current_value = current_selection >= 0 ? getEntryValue(current_selection) : "";
+
+        while (entryCount() > 1) removeEntry(entryCount() - 1);
+
+        std::vector<std::pair<string, string>> entries;
+        for (auto [entity, db] : sp::ecs::Query<Database>())
+        {
+            if (entity == exclude) continue;
+
+            // Exclude descendants so selecting a parent cannot create a cycle.
+            bool is_descendant = false;
+            for (auto ancestor = db.parent; ancestor; )
+            {
+                if (ancestor == exclude)
+                {
+                    is_descendant = true;
+                    break;
+                }
+                if (auto ancestor_db = ancestor.getComponent<Database>())
+                    ancestor = ancestor_db->parent;
+                else
+                    break;
+            }
+            if (is_descendant) continue;
+
+            string label = db.name.empty() ? tr("(unnamed)") : db.name;
+            if (db.parent)
+            {
+                if (auto parent_db = db.parent.getComponent<Database>())
+                    label = parent_db->name + " > " + label;
+            }
+            entries.emplace_back(label, entity.toString());
+        }
+        std::sort(entries.begin(), entries.end(),
+            [](const auto& a, const auto& b)
+            {
+                return a.first.lower() < b.first.lower();
+            }
+        );
+        for (const auto& entry : entries)
+            addEntry(entry.first, entry.second);
+
+        if (!current_value.empty())
+        {
+            for (int i = 0; i < entryCount(); i++)
+            {
+                if (getEntryValue(i) == current_value)
+                {
+                    setSelectionIndex(i);
+                    return;
+                }
+            }
+        }
+
+        setSelectionIndex(0);
+    }
+};
+
+// Lists and adds add, edit, and delete controls to tweak Database key-value pairs.
+class GuiDatabaseKeyValueTweak : public GuiElement
+{
+public:
+    GuiDatabaseKeyValueTweak(GuiContainer* owner)
+    : GuiElement(owner, "")
+    {
+        setSize(GuiElement::GuiSizeMax, 180.0f);
+        setAttribute("layout", "vertical");
+
+        item_list = new GuiListbox(this, "",
+            [this](int index, string value)
+            {
+                selected_index = index;
+            }
+        );
+        item_list
+            ->setTextSize(18.0f)
+            ->setButtonHeight(20.0f)
+            ->setSize(GuiElement::GuiSizeMax, 120.0f);
+
+        auto row = new GuiElement(this, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        key_entry = new GuiTextEntry(row, "", "");
+        key_entry
+            ->setTextSize(18.0f)
+            ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+
+        value_entry = new GuiTextEntry(row, "", "");
+        value_entry
+            ->setTextSize(18.0f)
+            ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+
+        (new GuiButton(row, "", tr("tweak-button", "Add"),
+            [this]()
+            {
+                string key = key_entry->getText();
+                string value = value_entry->getText();
+
+                if (!key.empty() && on_add)
+                {
+                    on_add(key, value);
+                    key_entry->setText("");
+                    value_entry->setText("");
+                }
+            }
+        ))
+            ->setTextSize(18.0f)
+            ->setSize(60.0f, GuiElement::GuiSizeMax);
+
+        (new GuiButton(row, "", tr("tweak-button", "Del"),
+            [this]()
+            {
+                if (selected_index >= 0
+                    && selected_index < item_list->entryCount()
+                    && on_remove)
+                {
+                    on_remove(selected_index);
+                    selected_index = -1;
+                }
+            }
+        ))
+            ->setTextSize(18.0f)
+            ->setSize(60.0f, GuiElement::GuiSizeMax);
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        if (update_func)
+        {
+            auto current_vector = update_func();
+
+            if (current_vector.size() != static_cast<size_t>(item_list->entryCount()))
+            {
+                item_list->clear();
+                for (size_t i = 0; i < current_vector.size(); i++)
+                {
+                    const auto& kv = current_vector[i];
+                    string display = string("{key} = {value}").format({
+                        {"key", kv.key},
+                        {"value", kv.value}
+                    });
+                    item_list->addEntry(display, string(static_cast<int>(i)));
+                }
+                selected_index = -1;
+            }
+        }
+
+        GuiElement::onDraw(target);
+    }
+
+    std::function<std::vector<Database::KeyValue>()> update_func;
+    std::function<void(const string&, const string&)> on_add;
+    std::function<void(int)> on_remove;
+
+private:
+    GuiListbox* item_list;
+    GuiTextEntry* key_entry;
+    GuiTextEntry* value_entry;
+    int selected_index = -1;
 };
 
 // Scrollable container for tweak rows.
@@ -240,7 +881,8 @@ private:
     new_page->add_component = [](sp::ecs::Entity e) { e.addComponent<COMPONENT>(); }; \
     new_page->remove_component = [](sp::ecs::Entity e) { e.removeComponent<COMPONENT>(); }; \
     pages.push_back(new_page); \
-    list->addEntry(LABEL, "");
+    page_list->addEntry(LABEL, ""); \
+    registerEntityCollector<COMPONENT>();
 #define ADD_LABEL(LABEL) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
@@ -320,6 +962,66 @@ private:
         ui->addOverlay(0u, 20.0f); \
         ui->update_func = [this]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return 0u; }; \
     } while(0)
+// Add sliders and a preview to tweak an RGBA color value for a component.
+#define ADD_COLOR_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 150.0f)->setAttribute("layout", "horizontal"); \
+        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        auto ui = new GuiColorPicker(row); \
+        ui->update_func = [this, ui]() -> glm::u8vec4 { \
+            if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; \
+            return glm::u8vec4( \
+                static_cast<uint8_t>(ui->r_slider->getValue()), \
+                static_cast<uint8_t>(ui->g_slider->getValue()), \
+                static_cast<uint8_t>(ui->b_slider->getValue()), \
+                static_cast<uint8_t>(ui->a_slider->getValue())); \
+        }; \
+        ui->callback = [this](glm::u8vec4 val) { \
+            if (auto v = entity.getComponent<COMPONENT>()) v->VALUE = val; \
+        }; \
+    } while(0)
+// Select an entity from the list of Database entries as a Database entry's parent.
+#define ADD_DATABASE_PARENT_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
+        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        auto ui = new GuiDatabaseParentPicker(row, "DATABASE_PARENT_PICKER", [this](int index, string value) { \
+            if (auto v = entity.getComponent<COMPONENT>()) v->VALUE = value.empty() ? sp::ecs::Entity() : sp::ecs::Entity::fromString(value); \
+        }); \
+        ui->exclude = entity; \
+        ui->update_func = [this, ui]() -> sp::ecs::Entity { \
+            if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; \
+            int idx = ui->getSelectionIndex(); \
+            if (idx < 0) return sp::ecs::Entity(); \
+            string val = ui->getEntryValue(idx); \
+            return val.empty() ? sp::ecs::Entity() : sp::ecs::Entity::fromString(val); \
+        }; \
+    } while(0)
+// Add controls to add, remove, and view key/value entries in a Database component.
+#define ADD_DATABASE_KEYVALUE_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 180.0f)->setAttribute("layout", "horizontal"); \
+        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        auto ui = new GuiDatabaseKeyValueTweak(row); \
+        ui->update_func = [this]() -> std::vector<Database::KeyValue> { \
+            if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; \
+            return {}; \
+        }; \
+        ui->on_add = [this](const string& key, const string& value) { \
+            if (auto v = entity.getComponent<COMPONENT>()) { \
+                v->VALUE.push_back({key, value}); \
+                v->VALUE##_dirty = true; \
+            } \
+        }; \
+        ui->on_remove = [this](int index) { \
+            if (auto v = entity.getComponent<COMPONENT>()) { \
+                if (index >= 0 && index < static_cast<int>(v->VALUE.size())) { \
+                    v->VALUE.erase(v->VALUE.begin() + index); \
+                    v->VALUE##_dirty = true; \
+                } \
+            } \
+        }; \
+    } while(0)
 // Add a read-only progress bar to display a float runtime value for the given
 // component.
 #define ADD_NUM_BAR_TWEAK(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, VALUE) do { \
@@ -339,6 +1041,21 @@ private:
         label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
         auto ui = new GuiToggleTweak(row, "", [this](bool value) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = value; }); \
         ui->update_func = [this]() -> bool { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return false; }; \
+    } while(0)
+// Add fields to tweak a float X/Y/Z-coordinate value for the given component.
+#define ADD_VEC3_TWEAK(LABEL, COMPONENT, VALUE, PRECISION) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
+        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        auto ui = new GuiVec3Tweak(row); \
+        ui->setDisplayPrecision(PRECISION); \
+        ui->update_func = [this, ui]() -> glm::vec3 { \
+            if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; \
+            return glm::vec3(ui->x_input->getText().toFloat(), ui->y_input->getText().toFloat(), ui->z_input->getText().toFloat()); \
+        }; \
+        ui->callback = [this](glm::vec3 val) { \
+            if (auto v = entity.getComponent<COMPONENT>()) v->VALUE = val; \
+        }; \
     } while(0)
 #define ADD_VECTOR(LABEL, COMPONENT, VECTOR) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
@@ -492,8 +1209,8 @@ private:
       ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Auto repair/sec:"), COMPONENT, SUBSYSTEM.auto_repair_per_second); \
       ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Overheat damage/sec:"), COMPONENT, SUBSYSTEM.damage_per_second_on_overheat);
 
-GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
-: GuiPanel(owner, "GM_TWEAK_DIALOG")
+GuiEntityTweak::GuiEntityTweak(GuiContainer* owner, bool include_faction_info)
+: GuiPanel(owner, "GM_TWEAK_DIALOG"), include_faction_info(include_faction_info)
 {
     setPosition(0, -100, sp::Alignment::BottomCenter);
     setSize(1000, 700);
@@ -502,15 +1219,16 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     content = new GuiElement(this, "GM_TWEAK_DIALOG_CONTENT");
     content->setSize(GuiElement::GuiSizeMax,GuiElement::GuiSizeMax)->setAttribute("layout", "horizontal");
 
-    GuiListbox* list = new GuiListbox(content, "", [this](int index, string value)
+    page_list = new GuiListbox(content, "", [this](int index, string value)
     {
+        if (index < 0 || index >= static_cast<int>(pages.size())) return;
         for(GuiTweakPage* page : pages)
             page->hide();
         pages[index]->show();
     });
 
-    list->setSize(300, GuiElement::GuiSizeMax);
-    list->setPosition(0, 0, sp::Alignment::TopLeft);
+    page_list->setSize(300, GuiElement::GuiSizeMax);
+    page_list->setPosition(0, 0, sp::Alignment::TopLeft);
 
     GuiTweakPage* new_page;
     GuiVectorTweak* vector_selector;
@@ -770,13 +1488,51 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Force:"), Gravity, force);
     ADD_BOOL_TWEAK(tr("tweak-text", "Black hole damage:"), Gravity, damage);
 
+    registerEntityCollector<FactionInfo>();
+    if (include_faction_info)
+    {
+        // FactionInfo component, faction presentation and relationships
+        ADD_PAGE(tr("tweak-tab", "Faction info"), FactionInfo);
+        ADD_TEXT_TWEAK(tr("tweak-text", "Internal name:"), FactionInfo, name);
+        ADD_TEXT_TWEAK(tr("tweak-text", "Display name:"), FactionInfo, locale_name);
+        ADD_COLOR_TWEAK(tr("tweak-text", "GM color:"), FactionInfo, gm_color);
+        ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Description:"), FactionInfo, description);
+        ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Reputation points:"), FactionInfo, reputation_points);
+        ADD_LABEL(tr("tweak-text", "Relationships"));
+        {
+            auto ui = new GuiFactionRelationListTweak(new_page->tweaks);
+            ui->faction_getter = [this]() { return entity; };
+        }
+    }
+
+    // Database component, science database entries
+    ADD_PAGE(tr("tweak-tab", "Database"), Database);
+    ADD_DATABASE_PARENT_TWEAK(tr("tweak-text", "Parent entry:"), Database, parent);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Name:"), Database, name);
+    ADD_DATABASE_KEYVALUE_TWEAK(tr("tweak-text", "Key-value pairs:"), Database, key_values);
+    ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Description:"), Database, description);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Image:"), Database, image);
+
+    // MeshRenderComponent, optional model preview on database entries
+    ADD_PAGE(tr("tweak-tab", "Mesh render"), MeshRenderComponent);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Mesh:"), MeshRenderComponent, mesh.name);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Texture:"), MeshRenderComponent, texture.name);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Specular texture:"), MeshRenderComponent, specular_texture.name);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Illumination texture:"), MeshRenderComponent, illumination_texture.name);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Normal texture:"), MeshRenderComponent, normal_texture.name);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Scale:"), MeshRenderComponent, scale);
+    ADD_VEC3_TWEAK(tr("tweak-text", "Mesh offset:"), MeshRenderComponent, mesh_offset, 3);
+
     for(GuiTweakPage* page : pages)
     {
         page->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->hide();
     }
 
-    pages[0]->show();
-    list->setSelectionIndex(0);
+    if (!pages.empty())
+    {
+        pages[0]->show();
+        page_list->setSelectionIndex(0);
+    }
 
     (new GuiButton(this, "CLOSE_BUTTON", tr("button", "Close"), [this]() {
         hide();
@@ -788,6 +1544,8 @@ void GuiEntityTweak::open(sp::ecs::Entity e)
     entity = e;
     for(auto page : pages)
         page->open(e);
+
+    moveToFront();
     show();
 }
 
