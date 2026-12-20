@@ -1,5 +1,4 @@
-#ifndef GUI_SCROLLTEXT_H
-#define GUI_SCROLLTEXT_H
+#pragma once
 
 #include "gui2_element.h"
 
@@ -26,6 +25,7 @@ public:
     GuiScrollText* setTextSize(float text_size) { this->text_size = text_size; return this; }
 
     GuiScrollText* setScrollbarWidth(float width);
+    GuiScrollText* setScrollPosition(float position);
 
     virtual void onDraw(sp::RenderTarget& renderer) override;
     virtual bool onMouseWheelScroll(glm::vec2 position, float value) override;
@@ -39,5 +39,3 @@ public:
     virtual void onDraw(sp::RenderTarget& renderer) override;
     virtual bool onMouseWheelScroll(glm::vec2 position, float value) override;
 };
-
-#endif//GUI_SCROLLTEXT_H

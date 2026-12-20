@@ -62,6 +62,12 @@ void GuiScrollText::onDraw(sp::RenderTarget& renderer)
     }
 }
 
+GuiScrollText* GuiScrollText::setScrollPosition(float position)
+{
+    scrollbar->setValue(position / (text_size * 3.0f));
+    return this;
+}
+
 bool GuiScrollText::onMouseWheelScroll(glm::vec2 position, float value)
 {
     scrollbar->setValue(scrollbar->getValue() - value * text_size * 3.0f);
