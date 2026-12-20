@@ -271,26 +271,6 @@ local function repairEntity(obj)
     return repaired
 end
 
-local function templateDurability(template)
-    local hull_max = 0
-    if template.hull ~= nil and template.hull.max ~= nil then
-        hull_max = template.hull.max
-    end
-    local shield_max = 0
-    if template.shields ~= nil then
-        for _, shield in ipairs(template.shields) do
-            shield_max = shield_max + (shield.max or 0)
-        end
-    end
-    return hull_max + shield_max
-end
-
-local function templateIsArmed(template)
-    if template.beam_weapons ~= nil and #template.beam_weapons > 0 then return true end
-    if template.missile_tubes ~= nil and #template.missile_tubes > 0 then return true end
-    return false
-end
-
 local function templateIsCarrier(template)
     if template.docking_bay == nil then return false end
     if template.docking_bay.internal_dock_classes ~= nil then
@@ -322,14 +302,35 @@ local function templateIsFighter(template)
     return false
 end
 
--- Roles use combined hull and shield durability so pools stay independent of localized class names.
 local function getFleetRoleKey(template)
-    local durability = templateDurability(template)
-    if not templateIsArmed(template) and durability <= 1000 then return "support" end
-    if durability <= 150 then return "strike" end
-    if durability <= 400 then return "frigate" end
-    if durability <= 1000 then return "corvette" end
-    return "capital"
+    if template.docking_port == nil then return "support" end
+    local dock_class = template.docking_port.dock_class
+    local dock_subclass = template.docking_port.dock_subclass
+    if dock_class == _("class", "Starfighter") then return "strike" end
+    if dock_class == _("class", "Frigate") then
+        if dock_subclass == _("subclass", "Light transport") then return "support" end
+        return "frigate"
+    end
+    if dock_class == _("class", "Corvette") then
+        if dock_subclass == _("subclass", "Freighter")
+            or dock_subclass == _("subclass", "Support")
+        then
+            return "support"
+        end
+        return "corvette"
+    end
+    if dock_class == _("class", "Dreadnought") then return "capital" end
+    if dock_class == _("class", "Satellite") then return "support" end
+    if dock_class == _("class", "Exuari") then
+        if dock_subclass == _("subclass", "Carrier") then return "carrier" end
+        if dock_subclass == _("subclass", "Frigate")
+            or dock_subclass == _("subclass", "Artillery")
+        then
+            return "frigate"
+        end
+        return "strike"
+    end
+    return "support"
 end
 
 local function populateCpuTemplates()
@@ -354,7 +355,7 @@ local function getFleetTemplatePool(role_key)
     local pool = {}
     for _, entry in ipairs(state.cpu_templates) do
         if role_key == "mixed" then
-            if entry.role ~= "capital" and entry.role ~= "support" then
+            if entry.role ~= "capital" and entry.role ~= "carrier" and entry.role ~= "support" then
                 table.insert(pool, entry.key)
             end
         elseif role_key == "carrier" then
