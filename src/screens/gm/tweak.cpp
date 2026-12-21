@@ -9,6 +9,7 @@
 #include "components/comms.h"
 #include "components/coolant.h"
 #include "components/docking.h"
+#include "components/faction.h"
 #include "components/gravity.h"
 #include "components/hacking.h"
 #include "components/hull.h"
@@ -32,6 +33,8 @@
 #include "components/shields.h"
 #include "components/spin.h"
 #include "components/warpdrive.h"
+#include "systems/beamweapon.h"
+#include "tween.h"
 
 
 #include "gui/gui2_listbox.h"
@@ -43,6 +46,7 @@
 #include "gui/gui2_scrollbar.h"
 #include "gui/gui2_slider.h"
 #include "gui/gui2_togglebutton.h"
+#include "gui/theme.h"
 
 
 class GuiTextTweak : public GuiTextEntry {
@@ -117,6 +121,125 @@ public:
         GuiSelector::onDraw(target);
     }
     std::function<int()> update_func;
+};
+
+// Preview an entity's radar trace, beam arcs, and/or missile tubes.
+class GuiEntityTweakPreview : public GuiElement
+{
+public:
+    enum class ShowDetails
+    {
+        None = 0,
+        BeamArcs = 1 << 0,
+        MissileTubes = 1 << 1,
+    } show_options = ShowDetails::None;
+
+    GuiEntityTweakPreview(GuiContainer* owner)
+    : GuiElement(owner, "")
+    {
+    }
+
+    bool has(ShowDetails detail) const
+    {
+        return (static_cast<uint32_t>(show_options) & static_cast<uint32_t>(detail)) != 0;
+    }
+
+    std::function<sp::ecs::Entity()> getEntity;
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        // Don't bother if we don't have an entity or a radar trace.
+        auto preview_entity = getEntity ? getEntity() : sp::ecs::Entity();
+        auto trace = preview_entity.getComponent<RadarTrace>();
+        if (!trace) return;
+
+        // Default heading is pointing up (east is rotation 0).
+        float rotation = 270.0f;
+        if (auto transform = preview_entity.getComponent<sp::Transform>())
+            rotation = transform->getRotation();
+
+        auto beams = preview_entity.getComponent<BeamWeaponSys>();
+        auto tubes = preview_entity.getComponent<MissileTubes>();
+        bool draw_beams = beams && has(ShowDetails::BeamArcs);
+        bool draw_tubes = tubes && has(ShowDetails::MissileTubes);
+
+        // Set camera distance.
+        float range = 1500.0f;
+
+        // If the trace is big, expand the distance.
+        if (trace)
+            range = std::max(range, trace->radius * 2.0f);
+
+        // If drawing beam arcs and they're big, expand the distance.
+        if (draw_beams)
+        {
+            for (auto& mount : beams->mounts)
+                range = std::max(range, mount.getRange());
+        }
+
+        float preview_radius = std::min(rect.size.x, rect.size.y) * 0.5f - 10.0f;
+        if (preview_radius <= 0.0f) return;
+
+        float scale = preview_radius / range;
+        glm::vec2 center = rect.center();
+
+        // Draw the radar trace.
+        if (trace)
+        {
+            glm::u8vec4 color = (trace->flags & RadarTrace::ColorByFaction)
+                ? Faction::getInfo(preview_entity).gm_color
+                : trace->color;
+            float size = std::clamp(trace->radius * scale * 2.0f, trace->min_size, trace->max_size);
+
+            if ((trace->flags & RadarTrace::BlendAdd) && (trace->flags & RadarTrace::Rotate))
+                target.drawRotatedSpriteBlendAdd(trace->icon, center, size, rotation);
+            else if (trace->flags & RadarTrace::BlendAdd)
+                target.drawRotatedSpriteBlendAdd(trace->icon, center, size, 0);
+            else if (trace->flags & RadarTrace::Rotate)
+                target.drawRotatedSprite(trace->icon, center, size, rotation, color);
+            else
+                target.drawSprite(trace->icon, center, size, color);
+        }
+
+        // Draw beam arcs just like Weapons does.
+        if (draw_beams)
+        {
+            for (auto& mount : beams->mounts)
+            {
+                // If the beam has no range, don't bother.
+                if (mount.getRange() == 0.0f) continue;
+
+                // Draw the arc just like we do on Weapons.
+                glm::u8vec4 color = Tween<glm::u8vec4>::linear(std::max(0.0f, mount.getCooldown()), 0, mount.getCycleTime(), mount.getArcColor(), mount.getArcColorFire());
+
+                auto arc_center = center + rotateVec2(glm::vec2(mount.getPosition().x, mount.getPosition().y) * scale, rotation);
+
+                drawBeamArc(target, arc_center, rotation + (mount.getDirection() - mount.getArc() * 0.5f), mount.getArc(), mount.getRange() * scale, color);
+
+                // Draw the turret arc only if it has one.
+                if (mount.getTurretArc() == 0.0f) continue;
+
+                // Draw the beam arc.
+                color.a /= 4;
+                drawBeamArc(target, arc_center, rotation + (mount.getTurretDirection() - mount.getTurretArc() * 0.5f), mount.getTurretArc(), mount.getRange() * scale, color);
+            }
+        }
+
+        // Draw missile tubes just like Helms does.
+        if (draw_tubes)
+        {
+            const auto& color = theme->getStyle("radar.missile_tubes")->get(getState()).color;
+            for (auto& mount : tubes->mounts)
+            {
+                auto fire_position = center + rotateVec2(glm::vec2(mount.position.x, mount.position.y) * scale, rotation);
+
+                float fire_angle = rotation + mount.direction;
+
+                // Draw the missile tube indicator.
+                target.drawLine(fire_position, fire_position + vec2FromAngle(fire_angle) * 1000.0f * scale, color, glm::u8vec4{color.r, color.g, color.b, 0});
+            }
+        }
+    }
 };
 
 // Scrollable container for tweak rows.
@@ -492,6 +615,17 @@ private:
       ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Auto repair/sec:"), COMPONENT, SUBSYSTEM.auto_repair_per_second); \
       ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Overheat damage/sec:"), COMPONENT, SUBSYSTEM.damage_per_second_on_overheat);
 
+// Add a tweak preview to the page for a given entity.
+static void addEntityTweakPreview(GuiTweakPage* page, std::function<sp::ecs::Entity()> get_entity, GuiEntityTweakPreview::ShowDetails show_options)
+{
+    auto preview = new GuiEntityTweakPreview(page);
+    preview
+        ->setPosition(0.0f, 0.0f, sp::Alignment::BottomLeft)
+        ->setSize(250.0f, 250.0f);
+    preview->getEntity = get_entity;
+    preview->show_options = show_options;
+}
+
 GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 : GuiPanel(owner, "GM_TWEAK_DIALOG")
 {
@@ -532,6 +666,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     // Transform component, custom implementation since it uses functions
     // instead of direct access to members
     ADD_PAGE(tr("tweak-tab", "Transform"), sp::Transform);
+    addEntityTweakPreview(new_page, [this]() { return entity; }, GuiEntityTweakPreview::ShowDetails::None);
     {
         // Position X text field
         auto row = new GuiElement(new_page->tweaks, "");
@@ -659,6 +794,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_SHIP_SYSTEM_TWEAK(BeamWeaponSys);
 
     ADD_PAGE(tr("tweak-tab", "Beam mounts"), BeamWeaponSys);
+    addEntityTweakPreview(new_page, [this]() { return entity; }, GuiEntityTweakPreview::ShowDetails::BeamArcs);
     ADD_VECTOR(tr("tweak-vector", "Mounts"), BeamWeaponSys, mounts);
     ADD_VECTOR_NUM_SLIDER_TWEAK(tr("tweak-text", "Arc:"), BeamWeaponSys, mounts, 0.0f, 360.0f, arc);
     ADD_VECTOR_NUM_SLIDER_TWEAK(tr("tweak-text", "Direction:"), BeamWeaponSys, mounts, 0.0f, 360.0f, direction);
@@ -684,6 +820,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_SHIP_SYSTEM_TWEAK(MissileTubes);
 
     ADD_PAGE(tr("tweak-tab", "Missile mounts"), MissileTubes);
+    addEntityTweakPreview(new_page, [this]() { return entity; }, GuiEntityTweakPreview::ShowDetails::MissileTubes);
     ADD_VECTOR(tr("tweak-vector", "Mounts"), MissileTubes, mounts);
     ADD_VECTOR_NUM_SLIDER_TWEAK(tr("tweak-text", "Direction:"), MissileTubes, mounts, 0.0f, 360.0f, direction);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Load time:"), MissileTubes, mounts, load_time);
