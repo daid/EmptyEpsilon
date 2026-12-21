@@ -35,6 +35,7 @@ void GuiBasicSlider::onDraw(sp::RenderTarget& renderer)
 
 bool GuiBasicSlider::onMouseDown(sp::io::Pointer::Button button, glm::vec2 position, sp::io::Pointer::ID id)
 {
+    dragging = true;
     onMouseDrag(position, id);
     return true;
 }
@@ -65,17 +66,30 @@ void GuiBasicSlider::onMouseDrag(glm::vec2 position, sp::io::Pointer::ID id)
         if (func)
         {
             func_t f = func;
+            // Allow the callback itself to adjust the value (e.g. snap or round it) while dragging.
+            bool was_dragging = dragging;
+            dragging = false;
             f(value);
+            dragging = was_dragging;
         }
     }
 }
 
 void GuiBasicSlider::onMouseUp(glm::vec2 position, sp::io::Pointer::ID id)
 {
+    dragging = false;
+}
+
+void GuiBasicSlider::onFocusLost()
+{
+    dragging = false;
 }
 
 GuiBasicSlider* GuiBasicSlider::setValue(float value)
 {
+    // Don't update while dragging.
+    if (dragging) return this;
+
     if (min_value < max_value)
     {
         if (value < min_value)
@@ -105,12 +119,9 @@ float GuiBasicSlider::getValue() const
     return value;
 }
 
-
-
 GuiSlider::GuiSlider(GuiContainer* owner, string id, float min_value, float max_value, float start_value, func_t func)
 : GuiBasicSlider(owner, id, min_value, max_value, start_value, func)
 {
-    overlay_label = nullptr;
     tick_style = theme->getStyle("slider.tick");
 }
 
@@ -148,14 +159,34 @@ void GuiSlider::onDraw(sp::RenderTarget& renderer)
         renderer.drawSprite(front.texture, glm::vec2(rect.position.x + rect.size.x * 0.5f, y + rect.size.x * 0.5f), rect.size.x, front.color);
     }
 
-    if (overlay_label)
+    // Modify the overlay label's presentation if necessary.
+    if (overlay_label && value != overlay_label_properties.old_value)
     {
-        overlay_label->setText(string(value, int(overlay_label_precision)));
+        if (overlay_label_properties.show_value)
+        {
+            float displayed_value = value * overlay_label_properties.scale;
+            if (overlay_label_properties.inverted && value != 0.0f)
+                displayed_value = overlay_label_properties.scale / value;
+            overlay_label->setText(
+                overlay_label_properties.prefix
+                + string(
+                    overlay_label_properties.offset + displayed_value,
+                    static_cast<int>(overlay_label_properties.precision)
+                )
+                + overlay_label_properties.suffix
+            );
+        }
+        else
+        {
+            overlay_label->setText(overlay_label_properties.prefix + overlay_label_properties.suffix);
+        }
+        overlay_label_properties.old_value = value;
     }
 }
 
 bool GuiSlider::onMouseDown(sp::io::Pointer::Button button, glm::vec2 position, sp::io::Pointer::ID id)
 {
+    dragging = true;
     onMouseDrag(position, id);
     return true;
 }
@@ -191,13 +222,18 @@ void GuiSlider::onMouseDrag(glm::vec2 position, sp::io::Pointer::ID id)
         if (func)
         {
             func_t f = func;
+            // Allow the callback to override dragging.
+            bool was_dragging = dragging;
+            dragging = false;
             f(value);
+            dragging = was_dragging;
         }
     }
 }
 
 void GuiSlider::onMouseUp(glm::vec2 position, sp::io::Pointer::ID id)
 {
+    dragging = false;
 }
 
 GuiSlider* GuiSlider::clearSnapValues()
@@ -214,17 +250,198 @@ GuiSlider* GuiSlider::addSnapValue(float value, float range)
     return this;
 }
 
-GuiSlider* GuiSlider::addOverlay(unsigned int precision, float font_size)
+GuiSlider* GuiSlider::setOverlayPrecision(unsigned int precision)
+{
+    overlay_label_properties.precision = precision;
+    overlay_label_properties.old_value = std::numeric_limits<float>::max();
+    return this;
+}
+
+GuiSlider* GuiSlider::setOverlayOffset(float offset)
+{
+    overlay_label_properties.offset = std::max(0.0f, offset);
+    overlay_label_properties.old_value = std::numeric_limits<float>::max();
+    return this;
+}
+
+GuiSlider* GuiSlider::setOverlayScale(float scale)
+{
+    overlay_label_properties.scale = std::max(0.001f, scale);
+    overlay_label_properties.old_value = std::numeric_limits<float>::max();
+    return this;
+}
+
+GuiSlider* GuiSlider::setOverlayInvertedScale(bool inverted)
+{
+    overlay_label_properties.inverted = inverted;
+    overlay_label_properties.old_value = std::numeric_limits<float>::max();
+    return this;
+}
+
+GuiSlider* GuiSlider::setOverlayShowValue(bool show_value)
+{
+    overlay_label_properties.show_value = show_value;
+    overlay_label_properties.old_value = std::numeric_limits<float>::max();
+    return this;
+}
+
+GuiSlider* GuiSlider::setOverlayPrefix(string prefix)
+{
+    overlay_label_properties.prefix = prefix;
+    overlay_label_properties.old_value = std::numeric_limits<float>::max();
+    return this;
+}
+
+GuiSlider* GuiSlider::setOverlaySuffix(string suffix)
+{
+    overlay_label_properties.suffix = suffix;
+    overlay_label_properties.old_value = std::numeric_limits<float>::max();
+    return this;
+}
+
+GuiSlider* GuiSlider::setOverlayAlignment(sp::Alignment alignment)
+{
+    overlay_label_properties.alignment = alignment;
+    applyOverlayAlignment();
+    return this;
+}
+
+void GuiSlider::onUpdate()
+{
+    // Re-apply the overlay alignment before layout so the label follows the
+    // slider's orientation if it is resized between horizontal and vertical.
+    applyOverlayAlignment();
+}
+
+void GuiSlider::applyOverlayAlignment()
+{
+    // If no overlay, don't bother.
+    if (!overlay_label) return;
+
+    const auto alignment = overlay_label_properties.alignment;
+    const float label_height = overlay_label_properties.font_size;
+
+    // A slider's rotated when it's taller than its width.
+    glm::vec2 size = rect.size;
+    if (size.x <= 0.0f && size.y <= 0.0f) size = getSize();
+    const bool rotated = !(size.x > size.y);
+
+    sp::Alignment text_alignment = alignment;
+    if (rotated)
+    {
+        // Translate slider-local text alignment to vertical (Left = bottom).
+        switch (alignment)
+        {
+            case sp::Alignment::TopLeft:
+            case sp::Alignment::CenterLeft:
+            case sp::Alignment::BottomLeft:
+                text_alignment = sp::Alignment::BottomCenter;
+                break;
+            case sp::Alignment::TopRight:
+            case sp::Alignment::CenterRight:
+            case sp::Alignment::BottomRight:
+                text_alignment = sp::Alignment::TopCenter;
+                break;
+            case sp::Alignment::TopCenter:
+            case sp::Alignment::Center:
+            case sp::Alignment::BottomCenter:
+            default:
+                text_alignment = sp::Alignment::Center;
+                break;
+        }
+    }
+    overlay_label->setAlignment(text_alignment);
+
+    if (rotated)
+    {
+        // Translate slider-local anchor alignment to vertical (Left = top).
+        overlay_label->setVertical();
+        switch (alignment)
+        {
+            // Anchor to slider's left edge, offset left by label width.
+            case sp::Alignment::TopLeft:
+            case sp::Alignment::TopCenter:
+            case sp::Alignment::TopRight:
+                overlay_label->layout.fill_width = false;
+                overlay_label
+                    ->setSize(label_height, GuiElement::GuiSizeMax)
+                    ->setPosition(-label_height, 0.0f, sp::Alignment::TopLeft);
+                break;
+            // Anchored to slider's right edge, offset right by label width.
+            case sp::Alignment::BottomLeft:
+            case sp::Alignment::BottomCenter:
+            case sp::Alignment::BottomRight:
+                overlay_label->layout.fill_width = false;
+                overlay_label
+                    ->setSize(label_height, GuiElement::GuiSizeMax)
+                    ->setPosition(label_height, 0.0f, sp::Alignment::TopRight);
+                break;
+            // Centered to slider.
+            case sp::Alignment::Center:
+            case sp::Alignment::CenterLeft:
+            case sp::Alignment::CenterRight:
+            default:
+                overlay_label
+                    ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)
+                    ->setPosition(0.0f, 0.0f, alignment);
+                break;
+        }
+        return;
+    }
+
+    // We aren't vertical, so ensure the label isn't.
+    overlay_label->setHorizontal();
+
+    // Move label above or below the slider according to the alignment.
+    switch (alignment)
+    {
+        // Anchored to slider's top edge, offset up by label height.
+        case sp::Alignment::TopLeft:
+        case sp::Alignment::TopCenter:
+        case sp::Alignment::TopRight:
+            overlay_label->layout.fill_height = false;
+            overlay_label
+                ->setSize(GuiElement::GuiSizeMax, label_height)
+                ->setPosition(0.0f, -label_height, alignment);
+            break;
+        // Anchored to slider's bottom edge, offset down by label height.
+        case sp::Alignment::BottomLeft:
+        case sp::Alignment::BottomCenter:
+        case sp::Alignment::BottomRight:
+            overlay_label->layout.fill_height = false;
+            overlay_label
+                ->setSize(GuiElement::GuiSizeMax, label_height)
+                ->setPosition(0.0f, label_height, alignment);
+            break;
+        // Centered to slider.
+        case sp::Alignment::Center:
+        case sp::Alignment::CenterLeft:
+        case sp::Alignment::CenterRight:
+        default:
+            overlay_label
+                ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)
+                ->setPosition(0.0f, 0.0f, alignment);
+            break;
+    }
+}
+
+GuiSlider* GuiSlider::addOverlay(unsigned int precision, float font_size, float offset, float scale, string prefix, string suffix, sp::Alignment alignment)
 {
     if (!overlay_label)
     {
         overlay_label = new GuiLabel(this, "", "", font_size);
-        overlay_label->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
-        overlay_label_precision = precision;
+        overlay_label_properties.precision = precision;
+        overlay_label_properties.offset = offset;
+        overlay_label_properties.scale = scale;
+        overlay_label_properties.prefix = prefix;
+        overlay_label_properties.suffix = suffix;
+        overlay_label_properties.font_size = font_size;
+        overlay_label_properties.alignment = alignment;
+        applyOverlayAlignment();
     }
+
     return this;
 }
-
 
 GuiSlider2D::GuiSlider2D(GuiContainer* owner, string id, glm::vec2 min_value, glm::vec2 max_value, glm::vec2 start_value, func_t func)
 : GuiElement(owner, id), min_value(min_value), max_value(max_value), value(start_value), func(func)

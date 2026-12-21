@@ -137,6 +137,18 @@
             t->A[n].MEMBER = sp::script::Convert<decltype(t->A[n].MEMBER)>::fromLua(L, -1); \
         } \
     };
+// Bind an array member using getter and setter functions for validation.
+// The getter must be const.
+#define BIND_ARRAY_MEMBER_GS(T, A, NAME, GET, SET) \
+    sp::script::ComponentHandler<T>::indexed_members[NAME] = { \
+        [](lua_State* L, const void* ptr, int n) { \
+            auto t = reinterpret_cast<const T*>(ptr); \
+            return sp::script::Convert<decltype(std::declval<T>().A[0].GET())>::toLua(L, t->A[n].GET()); \
+        }, [](lua_State* L, void* ptr, int n) { \
+            auto t = reinterpret_cast<T*>(ptr); \
+            t->A[n].SET(sp::script::Convert<decltype(std::declval<T>().A[0].GET())>::fromLua(L, -1)); \
+        } \
+    };
 #define BIND_ARRAY_DIRTY_FLAG(T, A, DIRTY) \
     sp::script::ComponentHandler<T>::array_count_func = [](const T& t) -> int { return t.A.size(); }; \
     sp::script::ComponentHandler<T>::array_resize_func = [](T& t, int new_size) { t.A.resize(new_size); t.DIRTY = true; };
@@ -300,7 +312,7 @@ void initComponentScriptBindings()
     BIND_MEMBER_GS(AvoidObject, "range", getRange, setRange);
 
     sp::script::ComponentHandler<DelayedAvoidObject>::name("delayed_avoid_object");
-    BIND_MEMBER(DelayedAvoidObject, delay);
+    BIND_MEMBER_GS(DelayedAvoidObject, "delay", getDelay, setDelay);
     BIND_MEMBER_GS(DelayedAvoidObject, "range", getRange, setRange);
 
     sp::script::ComponentHandler<ExplodeOnTouch>::name("explode_on_touch");
@@ -310,6 +322,7 @@ void initComponentScriptBindings()
     BIND_MEMBER(ExplodeOnTouch, owner);
     BIND_MEMBER(ExplodeOnTouch, damage_type);
     BIND_MEMBER(ExplodeOnTouch, explosion_sfx);
+    BIND_MEMBER(ExplodeOnTouch, full_damage_after);
 
     sp::script::ComponentHandler<DelayedExplodeOnTouch>::name("delayed_explode_on_touch");
     BIND_MEMBER(DelayedExplodeOnTouch, delay);
@@ -424,6 +437,7 @@ void initComponentScriptBindings()
     BIND_MEMBER(Shields, calibration_delay);
     BIND_MEMBER(Shields, frequency);
     BIND_MEMBER(Shields, energy_use_per_second);
+    BIND_MEMBER(Shields, on_taking_damage);
     BIND_ARRAY(Shields, entries);
     BIND_ARRAY_MEMBER(Shields, entries, level);
     BIND_ARRAY_MEMBER(Shields, entries, max);
@@ -509,7 +523,7 @@ void initComponentScriptBindings()
     BIND_ARRAY_MEMBER(BeamWeaponSys, mounts, direction);
     BIND_ARRAY_MEMBER(BeamWeaponSys, mounts, range);
     BIND_ARRAY_MEMBER(BeamWeaponSys, mounts, turret_arc);
-    BIND_ARRAY_MEMBER(BeamWeaponSys, mounts, turret_direction);
+    BIND_ARRAY_MEMBER_GS(BeamWeaponSys, mounts, "turret_direction", getTurretDirection, setTurretDirection);
     BIND_ARRAY_MEMBER(BeamWeaponSys, mounts, turret_rotation_rate);
     BIND_ARRAY_MEMBER(BeamWeaponSys, mounts, cycle_time);
     BIND_ARRAY_MEMBER(BeamWeaponSys, mounts, damage);
@@ -605,6 +619,7 @@ void initComponentScriptBindings()
     BIND_MEMBER_NAMED(MissileTubes, storage_max[int(MW_EMP)], "max_emp");
     BIND_MEMBER_NAMED(MissileTubes, storage[int(MW_HVLI)], "storage_hvli");
     BIND_MEMBER_NAMED(MissileTubes, storage_max[int(MW_HVLI)], "max_hvli");
+    BIND_MEMBER(MissileTubes, on_launch);
     BIND_ARRAY(MissileTubes, mounts);
     BIND_ARRAY_MEMBER(MissileTubes, mounts, position);
     BIND_ARRAY_MEMBER(MissileTubes, mounts, load_time);
@@ -621,7 +636,13 @@ void initComponentScriptBindings()
 
     sp::script::ComponentHandler<Coolant>::name("coolant");
     BIND_MEMBER(Coolant, max);
-    BIND_MEMBER(Coolant, max_coolant_per_system);
+    sp::script::ComponentHandler<Coolant>::members["max_coolant_per_system"] = {
+        [](lua_State* L, const void* ptr) {
+            return sp::script::Convert<float>::toLua(L, Coolant::max_coolant_per_system);
+        }, [](lua_State* L, void* ptr) {
+            luaL_error(L, "Trying to set read-only component coolant member max_coolant_per_system");
+        }
+    };
     BIND_MEMBER(Coolant, auto_levels);
 
     sp::script::ComponentHandler<SelfDestruct>::name("self_destruct");
@@ -642,6 +663,9 @@ void initComponentScriptBindings()
     BIND_MEMBER(ScanState, allow_simple_scan);
     BIND_MEMBER(ScanState, complexity);
     BIND_MEMBER(ScanState, depth);
+    BIND_MEMBER(ScanState, on_scan_initiated);
+    BIND_MEMBER(ScanState, on_scan_completed);
+    BIND_MEMBER(ScanState, on_scan_cancelled);
     BIND_ARRAY_DIRTY_FLAG(ScanState, per_faction, per_faction_dirty);
     BIND_ARRAY_DIRTY_FLAG_MEMBER(ScanState, per_faction, faction, per_faction_dirty);
     BIND_ARRAY_DIRTY_FLAG_MEMBER(ScanState, per_faction, state, per_faction_dirty);
@@ -665,7 +689,8 @@ void initComponentScriptBindings()
     BIND_MEMBER(MoveTo, target);
     BIND_MEMBER(MoveTo, on_arrival);
     sp::script::ComponentHandler<LifeTime>::name("lifetime");
-    BIND_MEMBER(LifeTime, lifetime);
+    BIND_MEMBER(LifeTime, maximum);
+    BIND_MEMBER(LifeTime, alive_for);
     BIND_MEMBER(LifeTime, on_expire);
 
     sp::script::ComponentHandler<Faction>::name("faction");
@@ -804,8 +829,8 @@ void initComponentScriptBindings()
             lua_newtable(L);
             for(size_t n=0; n<zone->outline.size(); n++) {
                 lua_newtable(L);
-                lua_pushnumber(L, zone->outline[n].x); lua_seti(L, -2, 1);
-                lua_pushnumber(L, zone->outline[n].y); lua_seti(L, -2, 2);
+                lua_pushnumber(L, static_cast<lua_Number>(zone->outline[n].x)); lua_seti(L, -2, 1);
+                lua_pushnumber(L, static_cast<lua_Number>(zone->outline[n].y)); lua_seti(L, -2, 2);
                 lua_seti(L, -2, n+1);
             }
             return 1;

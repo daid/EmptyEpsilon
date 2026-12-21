@@ -2372,7 +2372,7 @@ function handleDockedState()
 				for good, goodData in pairs(comms_target.comms_data.goods) do
 					addCommsReply(string.format(_("trade-comms", "Trade luxury for %s"),good), function()
 						local goodTransactionMessage = string.format(_("trade-comms", "Type: %s,  Quantity: %i"),good,goodData["quantity"])
-						if goodData[quantity] < 1 then
+						if goodData["quantity"] < 1 then
 							goodTransactionMessage = goodTransactionMessage .. _("trade-comms", "\nInsufficient station inventory")
 						else
 							goodData["quantity"] = goodData["quantity"] - 1
@@ -3375,7 +3375,11 @@ function neutralComms()
 			setCommsMessage(_("trade-comms", "Yes?"))
 			-- Offer destination information
 			addCommsReply(_("trade-comms", "Where are you headed?"), function()
-				setCommsMessage(comms_target.target:getCallSign())
+				if comms_target.target ~= nil and comms_target.target:isValid() then
+					setCommsMessage(comms_target.target:getCallSign())
+				else
+					setCommsMessage(_("shipAssist-comms", "I no longer have a destination."))
+				end
 				addCommsReply(_("Back"), commsShip)
 			end)
 			-- Offer to trade goods if goods or equipment freighter
@@ -3452,7 +3456,11 @@ function neutralComms()
 				if not comms_source:takeReputationPoints(destRep) then
 					setCommsMessage(_("needRep-comms", "Insufficient reputation"))
 				else
-					setCommsMessage(comms_target.target:getCallSign())
+					if comms_target.target ~= nil and comms_target.target:isValid() then
+						setCommsMessage(comms_target.target:getCallSign())
+					else
+						setCommsMessage(_("shipAssist-comms", "I no longer have a destination."))
+					end
 				end
 				addCommsReply(_("Back"), commsShip)
 			end)
@@ -4676,7 +4684,7 @@ function pickHullGood(delta)
 		plot4 = cleanUpHullers
 		hullReveal = 0
 		hullUpgradeAvailable = true
-		pickhullGoodBase = "done"
+		pickHullGoodBase = "done"
 	end
 end
 function cleanUpHullers(delta)
@@ -5115,7 +5123,7 @@ function visitShieldExpertStation(delta)
 				if p ~= nil and p:isValid() then
 					p:addToShipLog(string.format(_("Maria-shipLog", "We received word that station %s has been destroyed. However, in some of their final records we see that Maria Shrivner left the station to take a job on freighter %s which was last reported in %s"),shieldExpertTransport:getCallSign(),shieldExpertTransport:getSectorName()),"Magenta")
 					plot4 = meetShieldExportTransport
-					plot4reminder = stringFormat(_("MariaOrders-comms", "Meet transport %s last reported in %s to find Maria Shrivner"),shieldExpertTransport:getCallSign(),shieldExpertTransport:getSectorName())
+					plot4reminder = string.format(_("MariaOrders-comms", "Meet transport %s last reported in %s to find Maria Shrivner"),shieldExpertTransport:getCallSign(),shieldExpertTransport:getSectorName())
 				end
 			end
 		else
@@ -5356,7 +5364,7 @@ function setWormArt()
 end
 function moveWormArt(delta)
 	plotWname = "moveWormArt"
-	if wormart ~= nil and wormart:isValid() then
+	if wormArt ~= nil and wormArt:isValid() then
 		if wormArt:isScannedByFaction("Human Navy") then
 			wormDelayTimer = 5
 			plotW = wormBirth
@@ -6226,7 +6234,7 @@ function endStatistics()
 	survivedNeutralStations = 0
 	for idx, station in pairs(originalStationList) do
 		tp = getPlayerShip(-1)
-		if tp ~= nil and tp:isValid() then
+		if tp ~= nil and tp:isValid() and station:isValid() then
 			if station:isFriendly(tp) then
 				if station:isValid() then
 					survivedStations = survivedStations + 1

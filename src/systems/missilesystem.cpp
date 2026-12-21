@@ -16,6 +16,7 @@
 #include "multiplayer_server.h"
 #include "particleEffect.h"
 #include "random.h"
+#include "menus/luaConsole.h"
 
 
 MissileSystem::MissileSystem()
@@ -115,37 +116,28 @@ void MissileSystem::update(float delta)
             explode(entity, {}, deot);
         }
     }
-
-    if (game_server) {
-        // TODO: Not really part of missile
-        for(auto [entity, lifetime] : sp::ecs::Query<LifeTime>()) {
-            lifetime.lifetime -= delta;
-            if (lifetime.lifetime <= 0.0f) {
-                if (entity.hasComponent<ExplodeOnTimeout>()) {
-                    if (auto eot = entity.getComponent<ExplodeOnTouch>()) {
-                        explode(entity, {}, *eot);
-                    }
-                }
-                entity.destroy();
-            }
-        }
-    }
 }
 
 void MissileSystem::collision(sp::ecs::Entity a, sp::ecs::Entity b, float force)
 {
     if (!game_server) return;
+
+    // Missiles should detonate on anything solid they hit, including planets.
+    // Planets have no Hull and can't take damage, but the missile should still
+    // collide with them instead of passing through.
+    auto is_collidable = [](sp::ecs::Entity e) {
+        return e.hasComponent<Hull>() || e.hasComponent<PlanetRender>();
+    };
+
     auto deot = a.getComponent<DelayedExplodeOnTouch>();
     if (deot && deot->trigger_holdoff_delay <= 0.0f) {
-        auto hull = b.getComponent<Hull>();
-        if (!hull) return;
+        if (!is_collidable(b)) return;
         deot->triggered = true;
     }
     auto eot = a.getComponent<ExplodeOnTouch>();
     if (!eot) return;
     if (eot->owner == b) return;
-    auto hull = b.getComponent<Hull>();
-    if (!hull) return;
+    if (!is_collidable(b)) return;
 
     explode(a, b, *eot);
 }
@@ -166,7 +158,16 @@ void MissileSystem::explode(sp::ecs::Entity source, sp::ecs::Entity target, Expl
     if (eot.blast_range > 100.0f || !target) {
         DamageSystem::damageArea(transform->getPosition(), eot.blast_range, eot.damage_at_edge, eot.damage_at_center, info, eot.blast_range / 2);
     } else {
-        DamageSystem::applyDamage(target, eot.damage_at_center, info);
+        if (eot.full_damage_after > 0.0f){
+            auto lifetime = source.getComponent<LifeTime>();
+            if (lifetime->alive_for > eot.full_damage_after){
+                DamageSystem::applyDamage(target, eot.damage_at_center, info);
+            } else {
+                DamageSystem::applyDamage(target, eot.damage_at_center * (lifetime->alive_for / eot.full_damage_after), info);
+            }
+        } else {
+            DamageSystem::applyDamage(target, eot.damage_at_center, info);
+        }
     }
 
     auto e = sp::ecs::Entity::create();
@@ -281,6 +282,7 @@ void MissileSystem::spawnProjectile(sp::ecs::Entity source, MissileTubes::MountP
             mc.blast_range = 1000.0f * category_modifier;
             mc.explosion_sfx = "sfx/explosion.wav";
             missile.addComponent<RawRadarSignatureInfo>(0.0f, 0.05f, 0.0f);
+            missile.addComponent<DelayedAvoidObject>(mwd.lifetime, 1000.0f * category_modifier);
         }
         break;
     case MW_HVLI:
@@ -292,6 +294,7 @@ void MissileSystem::spawnProjectile(sp::ecs::Entity source, MissileTubes::MountP
             mc.damage_at_edge = 10.0f * category_modifier;
             mc.blast_range = 20.0f * category_modifier;
             mc.explosion_sfx = "sfx/explosion.wav";
+            mc.full_damage_after = 1000.0f / (mwd.speed / category_modifier); // Full damage after 1U
             missile.addComponent<RawRadarSignatureInfo>(0.1f, 0.0f, 0.0f);
         }
         break;
@@ -349,8 +352,10 @@ void MissileSystem::spawnProjectile(sp::ecs::Entity source, MissileTubes::MountP
             cpe.life_time = 10.0f;
         }
 
-        if (tube.type_loaded != MW_Mine)
-            missile.addComponent<LifeTime>().lifetime = mwd.lifetime * category_modifier;
+        if (tube.type_loaded != MW_Mine){
+            auto& lifetime = missile.addComponent<LifeTime>();
+            lifetime.maximum = mwd.lifetime * category_modifier;
+        }
 
         if (tube.type_loaded != MW_Mine) {
             auto& dbad = missile.addComponent<DestroyedByAreaDamage>();
@@ -361,13 +366,20 @@ void MissileSystem::spawnProjectile(sp::ecs::Entity source, MissileTubes::MountP
         trace.icon = mwd.radar_trace;
         trace.radius = 32.0f;
         trace.max_size = trace.min_size = 32 * (0.25f + 0.25f * category_modifier);
+        // LongRange intentionally omitted for gameplay
         trace.flags = RadarTrace::Rotate;
+        // Exempt mines from LongRange restriction.
+        if (tube.type_loaded == MW_Mine) trace.flags |= RadarTrace::LongRange;
         trace.color = mwd.color;
 
         auto& sfx = missile.addComponent<Sfx>();
         sfx.sound = mwd.fire_sound;
         sfx.volume = 55.0f + 15.0f * category_modifier;
         sfx.pitch += random(-0.1f, 0.1f);
+
+        auto source_tubes = source.getComponent<MissileTubes>();
+        if (source_tubes && source_tubes->on_launch)
+            LuaConsole::checkResult(source_tubes->on_launch.call<void>(source, missile));
     }
 }
 

@@ -13,7 +13,6 @@ GuiSelector::GuiSelector(GuiContainer* owner, string id, func_t func)
     back_style = theme->getStyle("selector.back");
     front_style = theme->getStyle("selector.front");
     left = new GuiArrowButton(this, id + "_ARROW_LEFT", 0, [this]() {
-        soundManager->playSound("sfx/button.wav");
         if (getSelectionIndex() <= 0)
             setSelectionIndex(entries.size() - 1);
         else
@@ -22,7 +21,6 @@ GuiSelector::GuiSelector(GuiContainer* owner, string id, func_t func)
     });
     left->setPosition(0, 0, sp::Alignment::TopLeft)->setSize(GuiSizeMatchHeight, GuiSizeMax);
     right = new GuiArrowButton(this, id + "_ARROW_RIGHT", 180, [this]() {
-        soundManager->playSound("sfx/button.wav");
         if (getSelectionIndex() >= (int)entries.size() - 1)
             setSelectionIndex(0);
         else
@@ -33,6 +31,16 @@ GuiSelector::GuiSelector(GuiContainer* owner, string id, func_t func)
 
     popup = new GuiPanel(getTopLevelContainer(), "");
     popup->hide();
+}
+
+GuiSelector::~GuiSelector()
+{
+    popup->destroy();
+}
+
+void GuiSelector::onUpdate()
+{
+    if (!isVisible()) popup->hide();
 }
 
 void GuiSelector::onDraw(sp::RenderTarget& renderer)
@@ -49,12 +57,18 @@ void GuiSelector::onDraw(sp::RenderTarget& renderer)
 
     if (!focus)
         popup->hide();
+
+    // Synchronize popup button state with selection.
+    if (popup->isVisible())
+    {
+        for (unsigned int n = 0; n < popup_buttons.size(); n++)
+            popup_buttons[n]->setValue(static_cast<int>(n) == selection_index);
+    }
     float top = rect.position.y;
     float height = entries.size() * 50;
     if (selection_index >= 0)
         top -= selection_index * 50;
-    top = std::max(0.0f, top);
-    top = std::min(900.0f - height, top);
+    top = std::clamp(top, 0.0f, renderer.getVirtualSize().y - height);
     popup->setPosition(rect.position.x, top, sp::Alignment::TopLeft)->setSize(rect.size.x, height);
 }
 

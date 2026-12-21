@@ -33,6 +33,11 @@ TutorialGame::TutorialGame(bool repeated_tutorial, string filename)
 {
     instance = this;
     new LocalOnlyGame();
+    if (!game_server) // => failed to start the local server (for example: port already in use)
+    {
+        LOG(Error, "Failed to start tutorial server on port " + string(defaultServerPort));
+        exit(1);
+    }
 
     new GuiOverlay(this, "", GuiTheme::getColor("background"));
     (new GuiOverlay(this, "", glm::u8vec4{255,255,255,255}))->setTextureTiledThemed("background.crosses");
@@ -66,7 +71,7 @@ void TutorialGame::createScreens()
     tactical_radar = new GuiRadarView(this, "TACTICAL", nullptr);
     tactical_radar->setPosition(0, 0, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
     tactical_radar->setRangeIndicatorStepSize(1000.0f)->shortRange()->enableCallsigns()->hide();
-    long_range_radar = new GuiRadarView(this, "TACTICAL", nullptr);
+    long_range_radar = new GuiRadarView(this, "LONG_RANGE", nullptr);
     long_range_radar->setPosition(0, 0, sp::Alignment::TopLeft)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
     long_range_radar->setRangeIndicatorStepSize(5000.0f)->longRange()->enableCallsigns()->hide();
     long_range_radar->setFogOfWarStyle(GuiRadarView::NebulaFogOfWar);
@@ -96,7 +101,7 @@ void TutorialGame::createScreens()
 
     if (repeated_tutorial)
     {
-        (new GuiButton(this, "", tr("Reset"), [this]()
+        (new GuiButton(this, "", tr("Reset"), []()
         {
             finish();
         }))->setPosition(-20, 20, sp::Alignment::TopRight)->setSize(120, 50);

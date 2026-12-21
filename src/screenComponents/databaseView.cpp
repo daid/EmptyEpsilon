@@ -180,8 +180,14 @@ void DatabaseViewComponent::display()
 
         if (mrc)
         {
+#ifdef DEBUG
+            visual->setAttribute("height", "1.5");
+            (new GuiRotatingModelDebugView(visual, "DB_MODEL_VIEW", selected_entry))
+                ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+#else
             (new GuiRotatingModelView(visual, "DB_MODEL_VIEW", selected_entry))
                 ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+#endif
 
             if (database->image != "")
             {
@@ -208,7 +214,7 @@ void DatabaseViewComponent::display()
         for (auto& kv : database->key_values)
         {
             (new GuiKeyValueDisplay(keyvalue_container, "", 0.37f, kv.key, kv.value))
-                ->setSize(GuiElement::GuiSizeMax, 40.0f);
+                ->setSize(GuiElement::GuiSizeMax, 30.0f);
         }
     }
     else

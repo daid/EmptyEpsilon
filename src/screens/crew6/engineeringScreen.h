@@ -17,17 +17,17 @@ class GuiThemeStyle;
 class EngineeringScreen : public GuiOverlay
 {
 private:
-    const GuiThemeStyle* background_style;
     const GuiThemeStyle* slider_tick_style;
     const GuiThemeStyle* overlay_damaged_style;
     const GuiThemeStyle* overlay_overheating_style;
     GuiOverlay* background_crosses;
 
     GuiSelfDestructButton* self_destruct_button;
-    GuiLabel* power_label;
     GuiSlider* power_slider;
-    GuiLabel* coolant_label;
     GuiSlider* coolant_slider;
+    float coolant_overlay_scale = 10.0f;
+    GuiImage* system_health_icon;
+    GuiImage* heat_icon;
     GuiProgressbar* coolant_remaining_bar;
 
     class SystemRow

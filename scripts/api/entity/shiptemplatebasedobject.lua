@@ -24,6 +24,14 @@ function Entity:setTemplate(template_name)
     for key, value in next, template, nil do
         if string.sub(key, 1, 2) ~= "__" then
             comp[key] = value
+            -- Validate turret directions after assigning mounts.
+            if key == "beam_weapons" then
+                for i = 1, #value do
+                    if value[i].turret_direction ~= nil then
+                        comp.beam_weapons[i].turret_direction = value[i].turret_direction
+                    end
+                end
+            end
         end
     end
     if template.__type == "station" then
@@ -344,6 +352,13 @@ end
 --- Example: stbo:onTakingDamage(function(this_stbo,instigator) print(this_stbo:getCallSign() .. " was damaged by " .. instigator:getCallSign()) end)
 function Entity:onTakingDamage(callback)
     if self.components.hull then self.components.hull.on_taking_damage = callback end
+    return self
+end
+--- Defines a function to call when this entity takes damage to its shields.
+--- Passes the object taking damage to its shields and the instigator entity (or nil) to the function.
+--- Example: stbo:onTakingShieldDamage(function(this_stbo,instigator) print(this_stbo:getCallSign() .. " had shields damaged by " .. instigator:getCallSign()) end)
+function Entity:onTakingShieldDamage(callback)
+    if self.components.shields then self.components.shields.on_taking_damage = callback end
     return self
 end
 --- Defines a function to call when this entity is destroyed by taking damage.

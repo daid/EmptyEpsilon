@@ -1,17 +1,12 @@
 #pragma once
 
-#include "gui/gui2_element.h"
+#include "gui/gui2_slider.h"
 #include "screenComponents/radarView.h"
 
-class GuiLabel;
-class GuiSlider;
-
 // RadarView zoom slider with mousewheel handling.
-class GuiRadarZoomSlider : public GuiElement
+class GuiRadarZoomSlider : public GuiSlider
 {
 private:
-    GuiSlider* slider;
-    GuiLabel* label;
     GuiRadarView* radar;
     float min_distance;
     float max_distance;
@@ -30,10 +25,8 @@ public:
     GuiRadarZoomSlider* setZoomReference(float ref);
     // Set the number of decimal places shown in the zoom multiplier label.
     GuiRadarZoomSlider* setLabelPrecision(int precision);
-    // Set the slider value by view distance.
+    // Set the slider value and radar view distance.
     GuiRadarZoomSlider* setValue(float value);
-    // Return the slider value in view distance.
-    float getValue();
 
     // Handle mousewheel zoom when hovering over the slider.
     virtual bool onMouseWheelScroll(glm::vec2 position, float value) override;
