@@ -126,6 +126,7 @@ void GuiHotkeyHelpOverlay::updateText()
 
     auto updateCategory = [&](string category, CrewPosition special_position = CrewPosition::MAX)
     {
+        string category_text;
         for (sp::io::Keybinding* binding : sp::io::Keybinding::listAllByCategory(category))
         {
             const std::string bind_label = binding->getLabel();
@@ -141,9 +142,18 @@ void GuiHotkeyHelpOverlay::updateText()
             if (!include) continue;
 
             if (binding->isBound())
-                help_text += tr("hotkey_F1", "{label}: <color=#C0C0FFFF>{button}</>\n").format({{"label", bind_label}, {"button", binding->getHumanReadableKeyName(0)}});
+                category_text += tr("hotkey_F1", "{label}: <color=#C0C0FFFF>{button}</>\n").format({{"label", bind_label}, {"button", binding->getHumanReadableKeyName(0)}});
             else
                 unbound_hotkeys += tr("hotkey_F1", "{label}\n").format({{"label", bind_label}});
+        }
+
+        if (!category_text.empty())
+        {
+            if (!help_text.empty()) help_text += "\n";
+            help_text += "<h3><color=#C0C0FFFF>";
+            help_text += category;
+            help_text += "</>\n";
+            help_text += category_text;
         }
     };
 
