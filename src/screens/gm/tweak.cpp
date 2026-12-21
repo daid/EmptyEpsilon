@@ -1,3 +1,4 @@
+#include <cmath>
 #include <i18n.h>
 #include "tweak.h"
 #include "playerInfo.h"
@@ -323,11 +324,21 @@ private:
         row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
         auto label = new GuiLabel(row, "", LABEL, 20); \
         label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
-        auto ui = new GuiSliderTweak(row, "", MIN_VALUE, MAX_VALUE, 0u, [this](float number) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = number; }); \
-        for (float i = MIN_VALUE; i <= MAX_VALUE; i++) \
-            ui->addSnapValue(i, 0.5f); \
+        auto ui = new GuiSliderTweak(row, "", MIN_VALUE, MAX_VALUE, 0u, [this](float number) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = static_cast<int>(std::round(number)); }); \
+        for (float i = MIN_VALUE; i <= MAX_VALUE; i++) ui->addSnapValue(i, 0.5f); \
         ui->addOverlay(0u, 20.0f); \
         ui->update_func = [this]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return 0u; }; \
+    } while(0)
+#define ADD_INT_SLIDER_DYNMAX_TWEAK(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        auto ui = new GuiSliderTweak(row, "", MIN_VALUE, 0.0f, 0u, [this](float number) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = static_cast<int>(std::round(number)); }); \
+        ui->addOverlay(0u, 20.0f); \
+        ui->update_func = [this, ui]() -> float { auto v = entity.getComponent<COMPONENT>(); if (!v) return 0u; \
+            if (ui->getRangeMax() != v->MAX_VALUE) { ui->clearSnapValues(); for (float i = MIN_VALUE; i <= v->MAX_VALUE; i++) ui->addSnapValue(i, 0.5f); }\
+            ui->setRange(MIN_VALUE, v->MAX_VALUE); return v->VALUE; }; \
     } while(0)
 // Add a read-only progress bar to display a float runtime value for the given
 // component.
@@ -728,7 +739,8 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 
     ADD_PAGE(tr("tweak-tab", "Warp drive"), WarpDrive);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max level:"), WarpDrive, max_level);
-    ADD_NUM_BAR_DYNMAX_TWEAK(tr("tweak-text", "Current level:"), WarpDrive, 0.0f, max_level, current);
+    ADD_INT_SLIDER_DYNMAX_TWEAK(tr("tweak-text", "Requested level:"), WarpDrive, 0.0f, max_level, request);
+    ADD_NUM_SLIDER_DYNMAX_TWEAK(tr("tweak-text", "Current level:"), WarpDrive, 0.0f, max_level, current);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Speed per level:"), WarpDrive, speed_per_level);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy per second:"), WarpDrive, energy_warp_per_second);
     ADD_LABEL(tr("tweak-text", "Warp drive system"));

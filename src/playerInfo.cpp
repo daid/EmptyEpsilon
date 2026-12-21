@@ -636,14 +636,14 @@ void PlayerInfo::onReceiveClientCommand(int32_t client_id, sp::io::DataBuffer& p
             packet >> f;
         }
         } break;
-    case CMD_WARP:{
-        auto warp = ship.getComponent<WarpDrive>();
-        if (warp)
-            packet >> warp->request;
-        else {
-            int i;
-            packet >> i;
-        }
+    case CMD_WARP:
+        {
+            if (auto warp = ship.getComponent<WarpDrive>())
+            {
+                int i;
+                packet >> i;
+                warp->setRequest(i);
+            }
         } break;
     case CMD_JUMP:
         {
