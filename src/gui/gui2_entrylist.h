@@ -1,9 +1,7 @@
-#ifndef GUI2_ENTRYLIST_H
-#define GUI2_ENTRYLIST_H
+#pragma once
 
 #include "gui2_element.h"
 #include "gui2_scrollbar.h"
-
 
 class GuiEntryList : public GuiElement
 {
@@ -16,7 +14,9 @@ private:
     public:
         string name;
         string value;
+        glm::u8vec4 color{};
         string icon_name = "";
+        glm::u8vec4 icon_color{};
         GuiEntry(string name, string value) : name(name), value(value) {}
     };
 
@@ -32,25 +32,26 @@ public:
 
     void setEntryName(int index, string name);
     void setEntryValue(int index, string value);
+    void setEntryColor(int index, glm::u8vec4 color);
     void setEntryIcon(int index, string icon_name);
+    void setEntryIconColor(int index, glm::u8vec4 color);
     void setEntry(int index, string name, string value);
 
     int addEntry(string name, string value);
-    int indexByValue(string value) const;
     void removeEntry(int index);
+    int indexByValue(string value) const;
     void clear();
     int entryCount() const;
+
     string getEntryName(int index) const;
     string getEntryValue(int index) const;
     string getEntryIcon(int index) const;
-
     int getSelectionIndex() const;
     GuiEntryList* setSelectionIndex(int index);
+    bool isValidIndex(int index) const;
     string getSelectionValue() const;
 protected:
     void callback();
 private:
     virtual void entriesChanged();
 };
-
-#endif//GUI2_ENTRYLIST_H
