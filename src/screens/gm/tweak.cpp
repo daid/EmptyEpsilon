@@ -96,6 +96,12 @@ public:
                 addEntry(string(entryCount()+1), entryCount());
             while(count < entryCount())
                 removeEntry(entryCount()-1);
+            // Default to the first member when the selection is invalid.
+            int selection = getSelectionIndex();
+            if (count > 0 && (selection < 0 || selection >= count))
+                setSelectionIndex(0);
+            else if (count == 0 && selection >= 0)
+                setSelectionIndex(-1);
         }
         GuiSelector::onDraw(target);
     }
@@ -347,7 +353,7 @@ private:
         label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
         vector_selector = new GuiVectorTweak(row, "VECTOR_SELECTOR"); \
         vector_selector->update_func = [this]() -> size_t { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VECTOR.size(); return 0; }; \
-        auto add = new GuiButton(row, "", "Add", [this, vector_selector](){ auto v = entity.getComponent<COMPONENT>(); if (v) { v->VECTOR.emplace_back(); vector_selector->setSelectionIndex(v->VECTOR.size()); } }); \
+        auto add = new GuiButton(row, "", "Add", [this, vector_selector](){ auto v = entity.getComponent<COMPONENT>(); if (v) { v->VECTOR.emplace_back(); vector_selector->setSelectionIndex(v->VECTOR.size() - 1); } }); \
         add->setTextSize(20)->setSize(50, 30); \
         auto del = new GuiButton(row, "", "Del", [this](){ auto v = entity.getComponent<COMPONENT>(); if (v && v->VECTOR.size() > 0) v->VECTOR.pop_back(); }); \
         del->setTextSize(20)->setSize(50, 30); \
