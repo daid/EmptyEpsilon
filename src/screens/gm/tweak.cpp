@@ -1,11 +1,12 @@
-#include <i18n.h>
 #include "tweak.h"
+#include <i18n.h>
+#include "logging.h"
 #include "playerInfo.h"
-#include "components/collision.h"
-#include "components/name.h"
+
 #include "components/ai.h"
 #include "components/avoidobject.h"
 #include "components/beamweapon.h"
+#include "components/collision.h"
 #include "components/comms.h"
 #include "components/coolant.h"
 #include "components/docking.h"
@@ -18,6 +19,7 @@
 #include "components/maneuveringthrusters.h"
 #include "components/missile.h"
 #include "components/missiletubes.h"
+#include "components/name.h"
 #include "components/name.h"
 #include "components/orbit.h"
 #include "components/pickup.h"
@@ -33,17 +35,15 @@
 #include "components/spin.h"
 #include "components/warpdrive.h"
 
-
-#include "gui/gui2_listbox.h"
 #include "gui/gui2_keyvaluedisplay.h"
 #include "gui/gui2_label.h"
+#include "gui/gui2_listbox.h"
 #include "gui/gui2_progressbar.h"
-#include "gui/gui2_textentry.h"
-#include "gui/gui2_selector.h"
 #include "gui/gui2_scrollbar.h"
+#include "gui/gui2_selector.h"
 #include "gui/gui2_slider.h"
+#include "gui/gui2_textentry.h"
 #include "gui/gui2_togglebutton.h"
-
 
 class GuiTextTweak : public GuiTextEntry {
 public:
@@ -240,7 +240,7 @@ private:
     new_page->add_component = [](sp::ecs::Entity e) { e.addComponent<COMPONENT>(); }; \
     new_page->remove_component = [](sp::ecs::Entity e) { e.removeComponent<COMPONENT>(); }; \
     pages.push_back(new_page); \
-    list->addEntry(LABEL, "");
+    page_labels.push_back(LABEL);
 #define ADD_LABEL(LABEL) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
@@ -589,20 +589,97 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     setAttribute("padding", "20");
 
     content = new GuiElement(this, "GM_TWEAK_DIALOG_CONTENT");
-    content->setSize(GuiElement::GuiSizeMax,GuiElement::GuiSizeMax)->setAttribute("layout", "horizontal");
+    content
+        ->setSize(GuiElement::GuiSizeMax,GuiElement::GuiSizeMax)
+        ->setAttribute("layout", "horizontal");
 
-    GuiListbox* list = new GuiListbox(content, "", [this](int index, string value)
-    {
-        for(GuiTweakPage* page : pages)
-            page->hide();
-        pages[index]->show();
-    });
+    GuiElement* component_column = new GuiElement(content, "COMPONENTS");
+    component_column
+        ->setSize(300.0f, GuiElement::GuiSizeMax)
+        ->setAttribute("layout", "vertical");
 
-    list->setSize(300, GuiElement::GuiSizeMax);
-    list->setPosition(0, 0, sp::Alignment::TopLeft);
+    // Navigation groups for tweak pages.
+    const string identity_group = tr("tweak-group", "Identity");
+    const string position_movement_group = tr("tweak-group", "Position & movement");
+    const string combat_group = tr("tweak-group", "Combat");
+    const string ship_systems_group = tr("tweak-group", "Ship systems");
+    const string player_group = tr("tweak-group", "Player");
+    const string sensors_group = tr("tweak-group", "Sensors");
+    const string comms_docking_group = tr("tweak-group", "Comms & docking");
+    const string countermeasures_group = tr("tweak-group", "Countermeasures");
+    const string world_group = tr("tweak-group", "World");
+
+    component_groups = {
+        {identity_group, {}},
+        {position_movement_group, {}},
+        {combat_group, {}},
+        {ship_systems_group, {}},
+        {player_group, {}},
+        {sensors_group, {}},
+        {comms_docking_group, {}},
+        {countermeasures_group, {}},
+        {world_group, {}}
+    };
+
+    const string component_groups_text = tr("tweak-text", "Component groups");
+    component_label = new GuiLabel(component_column, "", component_groups_text, 30.0f);
+    component_label
+        ->addBackground()
+        ->setSize(GuiElement::GuiSizeMax, 50.0f);
+
+    component_list = new GuiListbox(component_column, "",
+        [this, component_groups_text](int index, string value)
+        {
+            // Navigation is by group, then by group members.
+            if (nav_mode == NavMode::Groups)
+            {
+                if (index >= 0 && index < static_cast<int>(filtered_group_indices.size()))
+                {
+                    showGroupComponents(filtered_group_indices[index]);
+                    component_label->setText(component_groups[filtered_group_indices[index]].name);
+                }
+            }
+            else if (index == 0)
+            {
+                showGroups();
+                component_label->setText(component_groups_text);
+            }
+            else if (index >= 1 && index - 1 < static_cast<int>(filtered_indices.size()))
+            {
+                const int page_index = filtered_indices[index - 1];
+                for (GuiTweakPage* page : pages) page->hide();
+                pages[page_index]->show();
+            }
+        }
+    );
+    component_list
+        ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
     GuiTweakPage* new_page;
     GuiVectorTweak* vector_selector;
+
+    // Tag the most recently created tweak page with a group. Must be called
+    // after the page's ADD_PAGE and before the next one. Can be called multiple
+    // times on a page to add it to multiple groups.
+    auto addPageToGroup = [this](const string& group_name)
+    {
+        const int page_index = static_cast<int>(pages.size()) - 1;
+        if (page_index < 0)
+        {
+            LOG(Error, "[gm-tweak] Tried to tag a tweak page before any page was created: ", group_name);
+            return;
+        }
+        for (auto& group : component_groups)
+        {
+            if (group.name == group_name)
+            {
+                if (std::find(group.page_indices.begin(), group.page_indices.end(), page_index) == group.page_indices.end())
+                    group.page_indices.push_back(page_index);
+                return;
+            }
+        }
+        LOG(Error, "[gm-tweak] Unknown tweak page group: ", group_name);
+    };
 
     //Science Description component
     ADD_PAGE(tr("tweak-tab", "Science Description"), ScienceDescription);
@@ -611,12 +688,14 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Friend or Foe identified:"), ScienceDescription, friend_or_foe_identified);
     ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Simple scan:"), ScienceDescription, simple_scan);
     ADD_MULTILINE_TEXT_TWEAK(tr("tweak-text", "Fully scanned:"), ScienceDescription, full_scan);
+    addPageToGroup(sensors_group);
 
     //Scan State component
     ADD_PAGE(tr("tweak-tab", "Scan State"), ScanState);
     ADD_BOOL_TWEAK(tr("tweak-text", "Allow simple scan:"), ScanState, allow_simple_scan);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Scan Complexity:"), ScanState, complexity);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Scan Depth:"), ScanState, depth);
+    addPageToGroup(sensors_group);
 
     // Transform component, custom implementation since it uses functions
     // instead of direct access to members
@@ -690,28 +769,34 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
             return 0.0f;
         };
     }
+    addPageToGroup(position_movement_group);
 
     // Physics component
     ADD_PAGE(tr("tweak-tab", "Physics"), sp::Physics);
     // TODO: Figure out how to set Physics values
+    addPageToGroup(position_movement_group);
 
     ADD_PAGE(tr("tweak-tab", "Callsign"), CallSign);
     ADD_TEXT_TWEAK(tr("tweak-text", "Callsign:"), CallSign, callsign);
+    addPageToGroup(identity_group);
 
     ADD_PAGE(tr("tweak-tab", "Type name"), TypeName);
     ADD_TEXT_TWEAK(tr("tweak-text", "Type name:"), TypeName, type_name);
     ADD_TEXT_TWEAK(tr("tweak-text", "Localized:"), TypeName, localized);
+    addPageToGroup(identity_group);
 
     ADD_PAGE(tr("tweak-tab", "Coolant"), Coolant);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max:"), Coolant, max);
     // Max coolant per system is a static constant and cannot be tweaked.
     ADD_BOOL_TWEAK(tr("tweak-text", "Auto levels:"), Coolant, auto_levels);
+    addPageToGroup(ship_systems_group);
 
     ADD_PAGE(tr("tweak-tab", "Hull"), Hull);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Current:"), Hull, current);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max:"), Hull, max);
     ADD_BOOL_TWEAK(tr("tweak-text", "Allow destruction:"), Hull, allow_destruction);
     ADD_NUM_BAR_TWEAK(tr("tweak-text", "Damage indicator:"), Hull, 0.0f, 1.5f, damage_indicator);
+    addPageToGroup(combat_group);
 
     ADD_PAGE(tr("tweak-tab", "Impulse engine"), ImpulseEngine);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Speed forward:"), ImpulseEngine, max_speed_forward);
@@ -720,11 +805,15 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Acceleration reverse:"), ImpulseEngine, acceleration_reverse);
     ADD_LABEL(tr("tweak-text", "Impulse engine system"));
     ADD_SHIP_SYSTEM_TWEAK(ImpulseEngine);
+    addPageToGroup(position_movement_group);
+    addPageToGroup(ship_systems_group);
 
     ADD_PAGE(tr("tweak-tab", "Maneuvering thrusters"), ManeuveringThrusters);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Rotational speed:"), ManeuveringThrusters, speed);
     ADD_LABEL(tr("tweak-text", "Maneuvering thrusters system"));
     ADD_SHIP_SYSTEM_TWEAK(ManeuveringThrusters);
+    addPageToGroup(position_movement_group);
+    addPageToGroup(ship_systems_group);
 
     ADD_PAGE(tr("tweak-tab", "Combat thrusters"), CombatManeuveringThrusters);
     ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Charge available:"), CombatManeuveringThrusters, 0.0f, 1.0f, charge);
@@ -741,11 +830,15 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Strafe speed:"), CombatManeuveringThrusters, 0.0f, 1000.0f, strafe.speed);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Strafe max time:"), CombatManeuveringThrusters, strafe.max_time);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Strafe heat/sec:"), CombatManeuveringThrusters, strafe.heat_per_second);
+    addPageToGroup(combat_group);
+    addPageToGroup(position_movement_group);
 
     ADD_PAGE(tr("tweak-tab", "Beam system"), BeamWeaponSys);
     ADD_INT_SLIDER_TWEAK(tr("tweak-text", "Frequency:"), BeamWeaponSys, 0u, BeamWeaponSys::max_frequency, frequency);
     ADD_LABEL(tr("tweak-text", "Beam weapons system"));
     ADD_SHIP_SYSTEM_TWEAK(BeamWeaponSys);
+    addPageToGroup(combat_group);
+    addPageToGroup(ship_systems_group);
 
     ADD_PAGE(tr("tweak-tab", "Beam mounts"), BeamWeaponSys);
     ADD_VECTOR(tr("tweak-vector", "Mounts"), BeamWeaponSys, mounts);
@@ -757,6 +850,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_VECTOR_NUM_SLIDER_TWEAK(tr("tweak-text", "Turret arc:"), BeamWeaponSys, mounts, 0.0f, 360.0f, turret_arc);
     ADD_VECTOR_NUM_SLIDER_TWEAK_GS(tr("tweak-text", "Turret direction:"), BeamWeaponSys, mounts, 0.0f, 360.0f, getTurretDirection, setTurretDirection);
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Turret rotation rate:"), BeamWeaponSys, mounts, turret_rotation_rate);
+    addPageToGroup(combat_group);
 
     ADD_PAGE(tr("tweak-tab", "Missile system"), MissileTubes);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Homing missiles:"), MissileTubes, storage[MW_Homing]);
@@ -771,6 +865,8 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Mines capacity:"), MissileTubes, storage_max[MW_Mine]);
     ADD_LABEL(tr("tweak-text", "Missile weapons system"));
     ADD_SHIP_SYSTEM_TWEAK(MissileTubes);
+    addPageToGroup(combat_group);
+    addPageToGroup(ship_systems_group);
 
     ADD_PAGE(tr("tweak-tab", "Missile mounts"), MissileTubes);
     ADD_VECTOR(tr("tweak-vector", "Mounts"), MissileTubes, mounts);
@@ -782,6 +878,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_VECTOR_TOGGLE_MASK_TWEAK(tr("tweak-text", "Allow mine:"), MissileTubes, mounts, type_allowed_mask, 1 << MW_Mine);
     ADD_VECTOR_TOGGLE_MASK_TWEAK(tr("tweak-text", "Allow EMP:"), MissileTubes, mounts, type_allowed_mask, 1 << MW_EMP);
     ADD_VECTOR_TOGGLE_MASK_TWEAK(tr("tweak-text", "Allow HVLI:"), MissileTubes, mounts, type_allowed_mask, 1 << MW_HVLI);
+    addPageToGroup(combat_group);
 
     ADD_PAGE(tr("tweak-tab", "Shields"), Shields);
     ADD_BOOL_TWEAK(tr("tweak-text", "Active:"), Shields, active);
@@ -795,6 +892,8 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_SHIP_SUBSYSTEM_TWEAK(Shields, front_system);
     ADD_LABEL_BG(tr("tweak-text", "Rear shields system"));
     ADD_SHIP_SUBSYSTEM_TWEAK(Shields, rear_system);
+    addPageToGroup(combat_group);
+    addPageToGroup(ship_systems_group);
 
     ADD_PAGE(tr("tweak-tab", "Warp drive"), WarpDrive);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max level:"), WarpDrive, max_level);
@@ -803,6 +902,8 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy per second:"), WarpDrive, energy_warp_per_second);
     ADD_LABEL(tr("tweak-text", "Warp drive system"));
     ADD_SHIP_SYSTEM_TWEAK(WarpDrive);
+    addPageToGroup(position_movement_group);
+    addPageToGroup(ship_systems_group);
 
     ADD_PAGE(tr("tweak-tab", "Jump drive"), JumpDrive);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Min distance:"), JumpDrive, min_distance);
@@ -810,6 +911,8 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_BAR_TWEAK(tr("tweak-text", "Just jumped:"), JumpDrive, 0.0f, 10.0f, just_jumped);
     ADD_LABEL(tr("tweak-text", "Jump drive system"));
     ADD_SHIP_SYSTEM_TWEAK(JumpDrive);
+    addPageToGroup(position_movement_group);
+    addPageToGroup(ship_systems_group);
 
     // This fails, so there's no way to remove the AI component from a CPU ship,
     // which makes it difficult to convert a CPU ship to a player ship.
@@ -817,6 +920,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 
     ADD_PAGE(tr("tweak-tab", "Player ship"), PlayerControl);
     ADD_UPPER_TEXT_TWEAK(tr("tweak-text", "Control code:"), PlayerControl, control_code);
+    addPageToGroup(player_group);
 
     ADD_PAGE(tr("tweak-tab", "Reactor"), Reactor);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy:"), Reactor, energy);
@@ -824,60 +928,163 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_BOOL_TWEAK(tr("tweak-text", "Explode on overload:"), Reactor, overload_explode);
     ADD_LABEL(tr("tweak-text", "Reactor system"));
     ADD_SHIP_SYSTEM_TWEAK(Reactor);
+    addPageToGroup(ship_systems_group);
 
     ADD_PAGE(tr("tweak-tab", "Radar"), LongRangeRadar);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Short-range radar range:"), LongRangeRadar, short_range);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Long-range radar range:"), LongRangeRadar, long_range);
+    addPageToGroup(sensors_group);
 
     ADD_PAGE(tr("tweak-tab", "Scanner"), ScienceScanner);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Countdown delay:"), ScienceScanner, delay);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max delay:"), ScienceScanner, max_scanning_delay);
+    addPageToGroup(sensors_group);
 
     ADD_PAGE(tr("tweak-tab", "Comms receiver"), CommsReceiver);
+    addPageToGroup(comms_docking_group);
     ADD_PAGE(tr("tweak-tab", "Comms transmitter"), CommsTransmitter);
+    addPageToGroup(comms_docking_group);
 
     ADD_PAGE(tr("tweak-tab", "Scan probe launcher"), ScanProbeLauncher);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Stored probes:"), ScanProbeLauncher, stock);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max probe storage:"), ScanProbeLauncher, max);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Probe restocking delay:"), ScanProbeLauncher, charge_time);
+    addPageToGroup(sensors_group);
 
     ADD_PAGE(tr("tweak-tab", "Hacking"), HackingDevice);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Effectiveness:"), HackingDevice, effectiveness);
+    addPageToGroup(combat_group);
 
     ADD_PAGE(tr("tweak-tab", "Self-destruct"), SelfDestruct);
     ADD_BOOL_TWEAK(tr("tweak-text", "Active:"), SelfDestruct, active);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Countdown:"), SelfDestruct, countdown);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Blast damage:"), SelfDestruct, damage);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Blast radius:"), SelfDestruct, size);
+    addPageToGroup(countermeasures_group);
 
     ADD_PAGE(tr("tweak-tab", "Radar obstruction"), RadarBlock);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Radius:"), RadarBlock, range);
     ADD_BOOL_TWEAK(tr("tweak-text", "Obstructs radar behind:"), RadarBlock, behind);
+    addPageToGroup(sensors_group);
 
     ADD_PAGE(tr("tweak-tab", "Gravity"), Gravity);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Radius:"), Gravity, range);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Force:"), Gravity, force);
     ADD_BOOL_TWEAK(tr("tweak-text", "Black hole damage:"), Gravity, damage);
+    addPageToGroup(world_group);
 
-    for(GuiTweakPage* page : pages)
+    for (GuiTweakPage* page : pages)
     {
-        page->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)->hide();
+        page
+            ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)
+            ->hide();
     }
 
-    pages[0]->show();
-    list->setSelectionIndex(0);
+    // If a page isn't tagged with at least one group, the tweaks panel won't
+    // display it.
+    for (size_t page_index = 0; page_index < pages.size(); page_index++)
+    {
+        bool tagged = false;
 
-    (new GuiButton(this, "CLOSE_BUTTON", tr("button", "Close"), [this]() {
-        hide();
-    }))->setTextSize(20)->setPosition(10, -20, sp::Alignment::TopRight)->setSize(70, 30);
+        for (const auto& group : component_groups)
+        {
+            if (std::find(group.page_indices.begin(), group.page_indices.end(), static_cast<int>(page_index)) != group.page_indices.end())
+            {
+                tagged = true;
+                break;
+            }
+        }
+
+        if (!tagged)
+            LOG(Error, "[gm-tweak] Tweak page has no group: ", page_index < page_labels.size() ? page_labels[page_index] : string(static_cast<int>(page_index)));
+    }
+
+    showGroups();
+
+    (new GuiButton(this, "CLOSE_BUTTON", tr("button", "Close"),
+        [this]() { hide(); }
+    ))
+        ->setTextSize(20.0f)
+        ->setPosition(10.0f, -20.0f, sp::Alignment::TopRight)
+        ->setSize(70.0f, 30.0f);
 }
 
 void GuiEntityTweak::open(sp::ecs::Entity e)
 {
     entity = e;
-    for(auto page : pages)
-        page->open(e);
+
+    for (auto page : pages) page->open(e);
+
+    showGroups();
     show();
+}
+
+void GuiEntityTweak::showGroups()
+{
+    nav_mode = NavMode::Groups;
+
+    // Hide pages to start
+    for (GuiTweakPage* page : pages) page->hide();
+
+    // Clear and filter the listbox.
+    component_list->clear();
+    filtered_group_indices.clear();
+    for (int group_index = 0; group_index < static_cast<int>(component_groups.size()); group_index++)
+    {
+        if (component_groups[group_index].page_indices.empty()) continue;
+
+        filtered_group_indices.push_back(group_index);
+    }
+
+    // List groups alphabetically.
+    std::sort(filtered_group_indices.begin(), filtered_group_indices.end(),
+        [this](int a, int b) { return component_groups[a].name.lower() < component_groups[b].name.lower(); });
+
+    for (int group_index : filtered_group_indices)
+        component_list->addEntry(component_groups[group_index].name, "");
+
+    component_list->setSelectionIndex(-1);
+}
+
+void GuiEntityTweak::showGroupComponents(int group_index)
+{
+    if (group_index < 0 || group_index >= static_cast<int>(component_groups.size()))
+    {
+        LOG(Error, "[gm-tweak] Invalid tweak page group index: ", group_index);
+        showGroups();
+        return;
+    }
+
+    nav_mode = NavMode::GroupComponents;
+    for (GuiTweakPage* page : pages) page->hide();
+
+    // Back button at the top of each list.
+    component_list->clear();
+    component_list->addEntry(tr("tweak-button", "< Back"), "");
+
+    filtered_indices.clear();
+    for (int page_index : component_groups[group_index].page_indices)
+    {
+        if (page_index < 0 || page_index >= static_cast<int>(pages.size()) || page_index >= static_cast<int>(page_labels.size()))
+        {
+            LOG(Error, "[gm-tweak] Invalid tweak page index in group: ", page_index);
+            continue;
+        }
+        filtered_indices.push_back(page_index);
+    }
+
+    // List components alphabetically.
+    std::sort(filtered_indices.begin(), filtered_indices.end(),
+        [this](int a, int b) { return page_labels[a].lower() < page_labels[b].lower(); });
+
+    for (int page_index : filtered_indices)
+        component_list->addEntry(page_labels[page_index], "");
+
+    if (!filtered_indices.empty())
+    {
+        component_list->setSelectionIndex(1);
+        pages[filtered_indices[0]]->show();
+    }
 }
 
 GuiTweakPage::GuiTweakPage(GuiContainer* owner)
