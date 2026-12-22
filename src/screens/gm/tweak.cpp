@@ -57,6 +57,155 @@ public:
     }
     std::function<string()> update_func;
 };
+// GuiElement for tweaking 2D vector coordinate (X, Y) values.
+class GuiVec2Tweak : public GuiElement
+{
+public:
+    GuiVec2Tweak(GuiContainer* owner) : GuiElement(owner, "")
+    {
+        setSize(GuiElement::GuiSizeMax, 30.0f);
+        setAttribute("layout", "horizontal");
+
+        (new GuiLabel(this, "", "X:", 20.0f))
+            ->setSize(20.0f, GuiElement::GuiSizeMax);
+
+        x_input = new GuiTextEntry(this, "", "");
+        x_input
+            ->setTextSize(20.0f)
+            ->callback(
+                [this](string text)
+                {
+                    if (callback)
+                    {
+                        glm::vec2 value = update_func
+                            ? update_func()
+                            : glm::vec2(0.0f, 0.0f);
+                        value.x = text.toFloat();
+                        callback(value);
+                    }
+                }
+            )
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        (new GuiLabel(this, "", "Y:", 20.0f))
+            ->setSize(20.0f, GuiElement::GuiSizeMax);
+
+        y_input = new GuiTextEntry(this, "", "");
+        y_input
+            ->setTextSize(20.0f)
+            ->callback(
+                [this](string text)
+                {
+                    if (callback)
+                    {
+                        glm::vec2 value = update_func
+                            ? update_func()
+                            : glm::vec2(0.0f, 0.0f);
+                        value.y = text.toFloat();
+                        callback(value);
+                    }
+                }
+            )
+            ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        // Update only if text hasn't been manually changed.
+        if (update_func)
+        {
+            glm::vec2 value = update_func();
+
+            if (x_input->getText().toFloat() != value.x)
+                x_input->setText(string(value.x, display_precision));
+            if (y_input->getText().toFloat() != value.y)
+                y_input->setText(string(value.y, display_precision));
+        }
+
+        GuiElement::onDraw(target);
+    }
+
+    GuiVec2Tweak* setDisplayPrecision(int precision)
+    {
+        display_precision = precision;
+        return this;
+    }
+
+    std::function<glm::vec2()> update_func;
+    std::function<void(glm::vec2)> callback;
+    GuiTextEntry* x_input;
+    GuiTextEntry* y_input;
+private:
+    int display_precision = 1;
+};
+// Tweak a float value and its corresponding maximum value on a single row.
+// Validates that the value doesn't exceed the maximum.
+class GuiValueMaxTweak : public GuiElement
+{
+public:
+    GuiValueMaxTweak(GuiContainer* owner) : GuiElement(owner, "")
+    {
+        setSize(GuiElement::GuiSizeMax, 30.0f);
+        setAttribute("layout", "horizontal");
+
+        val_input = new GuiTextEntry(this, "", "");
+        val_input
+            ->setTextSize(20.0f)
+            ->callback(
+                [this](string text)
+                {
+                    if (val_callback) val_callback(text.toFloat());
+                }
+            )
+            ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+
+        (new GuiLabel(this, "", "/", 20.0f))
+            ->setSize(20.0f, GuiElement::GuiSizeMax);
+
+        max_input = new GuiTextEntry(this, "", "");
+        max_input
+            ->setTextSize(20.0f)
+            ->callback(
+                [this](string text)
+                {
+                    if (max_callback) max_callback(text.toFloat());
+                }
+            )
+            ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        if (val_update_func)
+        {
+            float val = val_update_func();
+            if (val_input->getText().toFloat() != val)
+                val_input->setText(string(val, display_precision));
+        }
+        if (max_update_func)
+        {
+            float max = max_update_func();
+            if (max_input->getText().toFloat() != max)
+                max_input->setText(string(max, display_precision));
+        }
+        GuiElement::onDraw(target);
+    }
+
+    GuiValueMaxTweak* setDisplayPrecision(int precision)
+    {
+        display_precision = precision;
+        return this;
+    }
+
+    std::function<float()> val_update_func;
+    std::function<float()> max_update_func;
+    std::function<void(float)> val_callback;
+    std::function<void(float)> max_callback;
+    GuiTextEntry* val_input;
+    GuiTextEntry* max_input;
+private:
+    int display_precision = 1;
+};
 class GuiSliderTweak : public GuiSlider {
 public:
     GuiSliderTweak(GuiContainer* owner, const string& label, float min_value, float max_value, float start_value, GuiSlider::func_t callback)
@@ -412,6 +561,47 @@ private:
         auto ui = new GuiToggleTweak(row, "", [this](bool value) { auto v = entity.getComponent<COMPONENT>(); if (v) v->SET(value); }); \
         ui->update_func = [this]() -> bool { auto v = entity.getComponent<COMPONENT>(); if (v) return v->GET(); return false; }; \
     } while(0)
+// Add fields to tweak a float X/Y-coordinate value for the given component.
+#define ADD_VEC2_TWEAK(LABEL, COMPONENT, VALUE, PRECISION) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
+        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        auto ui = new GuiVec2Tweak(row); \
+        ui->setDisplayPrecision(PRECISION); \
+        ui->update_func = [this, ui]() -> glm::vec2 { \
+            if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; \
+            return glm::vec2(ui->x_input->getText().toFloat(), ui->y_input->getText().toFloat()); \
+        }; \
+        ui->callback = [this](glm::vec2 val) { \
+            if (auto v = entity.getComponent<COMPONENT>()) v->VALUE = val; \
+        }; \
+    } while(0)
+#define ADD_VEC2_TWEAK_GS(LABEL, COMPONENT, GET, SET, PRECISION) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
+        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        auto ui = new GuiVec2Tweak(row); \
+        ui->setDisplayPrecision(PRECISION); \
+        ui->update_func = [this, ui]() -> glm::vec2 { \
+            if (auto v = entity.getComponent<COMPONENT>()) return v->GET(); \
+            return glm::vec2(ui->x_input->getText().toFloat(), ui->y_input->getText().toFloat()); \
+        }; \
+        ui->callback = [this](glm::vec2 val) { \
+            if (auto v = entity.getComponent<COMPONENT>()) v->SET(val); \
+        }; \
+    } while(0)
+// Add fields to tweak a float value and its corresponding maximum value.
+#define ADD_VALUE_MAX_TWEAK(LABEL, COMPONENT, VALUE, MAX_VALUE, PRECISION) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
+        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        auto ui = new GuiValueMaxTweak(row); \
+        ui->setDisplayPrecision(PRECISION); \
+        ui->val_update_func = [this, ui]() -> float { if (auto v = entity.getComponent<COMPONENT>()) return static_cast<float>(v->VALUE); return ui->val_input->getText().toFloat(); }; \
+        ui->max_update_func = [this, ui]() -> float { if (auto v = entity.getComponent<COMPONENT>()) return static_cast<float>(v->MAX_VALUE); return ui->max_input->getText().toFloat(); }; \
+        ui->val_callback = [this](float val) { if (auto v = entity.getComponent<COMPONENT>()) { val = std::min(val, static_cast<float>(v->MAX_VALUE)); v->VALUE = static_cast<std::remove_reference_t<decltype(v->VALUE)>>(val); } }; \
+        ui->max_callback = [this](float val) { if (auto v = entity.getComponent<COMPONENT>()) v->MAX_VALUE = static_cast<std::remove_reference_t<decltype(v->MAX_VALUE)>>(val); }; \
+    } while(0)
 #define ADD_VECTOR(LABEL, COMPONENT, VECTOR) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
@@ -469,6 +659,29 @@ private:
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
                 return v->VECTOR[vector_selector->getSelectionIndex()]->VALUE; \
             return false; }; \
+    } while(0)
+// Add text fields to tweak a float value and its corresponding maximum value
+// in a vector of the given component.
+#define ADD_VECTOR_VALUE_MAX_TWEAK(LABEL, COMPONENT, VECTOR, VALUE, MAX_VALUE, PRECISION) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
+        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        auto ui = new GuiValueMaxTweak(row); \
+        ui->setDisplayPrecision(PRECISION); \
+        ui->val_update_func = [this, vector_selector, ui]() -> float { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < static_cast<int>(v->VECTOR.size())) \
+                return static_cast<float>(v->VECTOR[vector_selector->getSelectionIndex()].VALUE); \
+            return ui->val_input->getText().toFloat(); }; \
+        ui->max_update_func = [this, vector_selector, ui]() -> float { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < static_cast<int>(v->VECTOR.size())) \
+                return static_cast<float>(v->VECTOR[vector_selector->getSelectionIndex()].MAX_VALUE); \
+            return ui->max_input->getText().toFloat(); }; \
+        ui->val_callback = [this, vector_selector](float val) { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < static_cast<int>(v->VECTOR.size())) \
+                v->VECTOR[vector_selector->getSelectionIndex()].VALUE = static_cast<std::remove_reference_t<decltype(v->VECTOR[0].VALUE)>>(val); }; \
+        ui->max_callback = [this, vector_selector](float val) { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < static_cast<int>(v->VECTOR.size())) \
+                v->VECTOR[vector_selector->getSelectionIndex()].MAX_VALUE = static_cast<std::remove_reference_t<decltype(v->VECTOR[0].MAX_VALUE)>>(val); }; \
     } while(0)
 #define ADD_VECTOR_TOGGLE_MASK_TWEAK(LABEL, COMPONENT, VECTOR, VALUE, MASK) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
@@ -537,8 +750,7 @@ private:
         }; \
     } while(0)
 #define ADD_SHIP_SYSTEM_TWEAK(COMPONENT) \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health:"), COMPONENT, health); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health max:"), COMPONENT, health_max); \
+      ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Health:"), COMPONENT, health, health_max, 1); \
       ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Heat:"), COMPONENT, 0.0f, 1.0f, heat_level); \
       ADD_BOOL_TWEAK(tr("tweak-text", "Can be hacked"), COMPONENT, can_be_hacked); \
       ADD_NUM_BAR_TWEAK(tr("tweak-text", "Power level:"), COMPONENT, 0.0f, 3.0f, power_level); \
@@ -560,8 +772,7 @@ private:
 // As ADD_SHIP_SYSTEM_TWEAK, but for a ShipSystem that is a member of another
 // component (i.e. front/rear shields as ship systems of the Shields component)
 #define ADD_SHIP_SUBSYSTEM_TWEAK(COMPONENT, SUBSYSTEM) \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health:"), COMPONENT, SUBSYSTEM.health); \
-      ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Health max:"), COMPONENT, SUBSYSTEM.health_max); \
+      ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Health:"), COMPONENT, SUBSYSTEM.health, SUBSYSTEM.health_max, 1); \
       ADD_NUM_SLIDER_TWEAK(tr("tweak-text", "Heat:"), COMPONENT, 0.0f, 1.0f, SUBSYSTEM.heat_level); \
       ADD_BOOL_TWEAK(tr("tweak-text", "Can be hacked"), COMPONENT, SUBSYSTEM.can_be_hacked); \
       ADD_NUM_BAR_TWEAK(tr("tweak-text", "Power level:"), COMPONENT, 0.0f, 3.0f, SUBSYSTEM.power_level); \
@@ -621,50 +832,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     // Transform component, custom implementation since it uses functions
     // instead of direct access to members
     ADD_PAGE(tr("tweak-tab", "Transform"), sp::Transform);
-    {
-        // Position X text field
-        auto row = new GuiElement(new_page->tweaks, "");
-        row
-            ->setSize(GuiElement::GuiSizeMax, 30.0f)
-            ->setAttribute("layout", "horizontal");
-        auto label = new GuiLabel(row, "", tr("tweak-text", "Position X:"), 20.0f);
-        label
-            ->setAlignment(sp::Alignment::CenterRight)
-            ->setSize(GuiElement::GuiSizeMax, 30.0f);
-        auto ui = new GuiTextTweak(row);
-        ui->update_func = [this]() -> string {
-            if (auto t = entity.getComponent<sp::Transform>())
-                return string(t->getPosition().x, 1);
-
-            return "";
-        };
-        ui->callback([this](string text) {
-            if (auto t = entity.getComponent<sp::Transform>())
-                t->setPosition(glm::vec2(text.toFloat(), t->getPosition().y));
-        });
-    }
-    {
-        // Position Y text field
-        auto row = new GuiElement(new_page->tweaks, "");
-        row
-            ->setSize(GuiElement::GuiSizeMax, 30.0f)
-            ->setAttribute("layout", "horizontal");
-        auto label = new GuiLabel(row, "", tr("tweak-text", "Position Y:"), 20.0f);
-        label
-            ->setAlignment(sp::Alignment::CenterRight)
-            ->setSize(GuiElement::GuiSizeMax, 30.0f);
-        auto ui = new GuiTextTweak(row);
-        ui->update_func = [this]() -> string {
-            if (auto t = entity.getComponent<sp::Transform>())
-                return string(t->getPosition().y, 1);
-
-            return "";
-        };
-        ui->callback([this](string text) {
-            if (auto t = entity.getComponent<sp::Transform>())
-                t->setPosition(glm::vec2(t->getPosition().x, text.toFloat()));
-        });
-    }
+    ADD_VEC2_TWEAK_GS(tr("tweak-text", "Position:"), sp::Transform, getPosition, setPosition, 1);
     {
         // Rotation slider
         auto row = new GuiElement(new_page->tweaks, "");
@@ -708,8 +876,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_BOOL_TWEAK(tr("tweak-text", "Auto levels:"), Coolant, auto_levels);
 
     ADD_PAGE(tr("tweak-tab", "Hull"), Hull);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Current:"), Hull, current);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max:"), Hull, max);
+    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Hull (current/max):"), Hull, current, max, 1);
     ADD_BOOL_TWEAK(tr("tweak-text", "Allow destruction:"), Hull, allow_destruction);
     ADD_NUM_BAR_TWEAK(tr("tweak-text", "Damage indicator:"), Hull, 0.0f, 1.5f, damage_indicator);
 
@@ -759,16 +926,11 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Turret rotation rate:"), BeamWeaponSys, mounts, turret_rotation_rate);
 
     ADD_PAGE(tr("tweak-tab", "Missile system"), MissileTubes);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Homing missiles:"), MissileTubes, storage[MW_Homing]);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Homing capacity:"), MissileTubes, storage_max[MW_Homing]);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Nuke missiles:"), MissileTubes, storage[MW_Nuke]);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Nuke capacity:"), MissileTubes, storage_max[MW_Nuke]);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "EMP missiles:"), MissileTubes, storage[MW_EMP]);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "EMP capacity:"), MissileTubes, storage_max[MW_EMP]);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "HVLI missiles:"), MissileTubes, storage[MW_HVLI]);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "HVLI capacity:"), MissileTubes, storage_max[MW_HVLI]);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Mines:"), MissileTubes, storage[MW_Mine]);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Mines capacity:"), MissileTubes, storage_max[MW_Mine]);
+    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Homing missiles (current/max):"), MissileTubes, storage[MW_Homing], storage_max[MW_Homing], 0);
+    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Nuke missiles (current/max):"), MissileTubes, storage[MW_Nuke], storage_max[MW_Nuke], 0);
+    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "EMP missiles (current/max):"), MissileTubes, storage[MW_EMP], storage_max[MW_EMP], 0);
+    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "HVLI missiles (current/max):"), MissileTubes, storage[MW_HVLI], storage_max[MW_HVLI], 0);
+    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Mine missiles (current/max):"), MissileTubes, storage[MW_Mine], storage_max[MW_Mine], 0);
     ADD_LABEL(tr("tweak-text", "Missile weapons system"));
     ADD_SHIP_SYSTEM_TWEAK(MissileTubes);
 
@@ -789,8 +951,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_INT_SLIDER_TWEAK(tr("tweak-text", "Frequency:"), Shields, 0u, 20u, frequency);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy use per second:"), Shields, energy_use_per_second);
     ADD_VECTOR(tr("tweak-vector", "Shields"), Shields, entries);
-    ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Level:"), Shields, entries, level);
-    ADD_VECTOR_NUM_TEXT_TWEAK(tr("tweak-text", "Max:"), Shields, entries, max);
+    ADD_VECTOR_VALUE_MAX_TWEAK(tr("tweak-text", "Level current/max:"), Shields, entries, level, max, 1);
     ADD_LABEL_BG(tr("tweak-text", "Front shields system"));
     ADD_SHIP_SUBSYSTEM_TWEAK(Shields, front_system);
     ADD_LABEL_BG(tr("tweak-text", "Rear shields system"));
@@ -805,8 +966,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_SHIP_SYSTEM_TWEAK(WarpDrive);
 
     ADD_PAGE(tr("tweak-tab", "Jump drive"), JumpDrive);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Min distance:"), JumpDrive, min_distance);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max distance:"), JumpDrive, max_distance);
+    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Jump distance (min/max):"), JumpDrive, min_distance, max_distance, 0);
     ADD_NUM_BAR_TWEAK(tr("tweak-text", "Just jumped:"), JumpDrive, 0.0f, 10.0f, just_jumped);
     ADD_LABEL(tr("tweak-text", "Jump drive system"));
     ADD_SHIP_SYSTEM_TWEAK(JumpDrive);
@@ -819,8 +979,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_UPPER_TEXT_TWEAK(tr("tweak-text", "Control code:"), PlayerControl, control_code);
 
     ADD_PAGE(tr("tweak-tab", "Reactor"), Reactor);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Energy:"), Reactor, energy);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max energy:"), Reactor, max_energy);
+    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Energy (current/max):"), Reactor, energy, max_energy, 1);
     ADD_BOOL_TWEAK(tr("tweak-text", "Explode on overload:"), Reactor, overload_explode);
     ADD_LABEL(tr("tweak-text", "Reactor system"));
     ADD_SHIP_SYSTEM_TWEAK(Reactor);
@@ -830,8 +989,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Long-range radar range:"), LongRangeRadar, long_range);
 
     ADD_PAGE(tr("tweak-tab", "Scanner"), ScienceScanner);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Countdown delay:"), ScienceScanner, delay);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max delay:"), ScienceScanner, max_scanning_delay);
+    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Scan delay (remaining/max):"), ScienceScanner, delay, max_scanning_delay, 1);
 
     ADD_PAGE(tr("tweak-tab", "Comms receiver"), CommsReceiver);
     ADD_PAGE(tr("tweak-tab", "Comms transmitter"), CommsTransmitter);
