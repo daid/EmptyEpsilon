@@ -606,7 +606,7 @@ void initComponentScriptBindings()
     BIND_MEMBER(WarpDrive, request);
     BIND_MEMBER(WarpDrive, current);
     sp::script::ComponentHandler<WarpJammer>::name("warp_jammer");
-    BIND_MEMBER(WarpJammer, range);
+    BIND_MEMBER_GS(WarpJammer, "range", getRange, setRange);
     sp::script::ComponentHandler<JumpDrive>::name("jump_drive");
     BIND_SHIP_SYSTEM(JumpDrive);
     BIND_MEMBER(JumpDrive, charge_time);

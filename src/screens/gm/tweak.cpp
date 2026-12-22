@@ -854,6 +854,9 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Radius:"), RadarBlock, range);
     ADD_BOOL_TWEAK(tr("tweak-text", "Obstructs radar behind:"), RadarBlock, behind);
 
+    ADD_PAGE(tr("tweak-tab", "Warp jammer"), WarpJammer);
+    ADD_NUM_TEXT_TWEAK_GS(tr("tweak-text", "Range:"), WarpJammer, getRange, setRange);
+
     ADD_PAGE(tr("tweak-tab", "Gravity"), Gravity);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Radius:"), Gravity, range);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Force:"), Gravity, force);

@@ -24,4 +24,7 @@ class WarpJammer
 {
 public:
     float range = 7000.0f;
+
+    float getRange() const { return range; }
+    void setRange(float value) { this->range = std::max(0.0f, value); }
 };
