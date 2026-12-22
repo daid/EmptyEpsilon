@@ -933,6 +933,16 @@ private:
         ui->update_func = [this]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return string(v->VALUE); return ""; }; \
         ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text.toFloat(); }); \
     } while(0)
+// Use getter/setter functions to set a numeric text tweak.
+#define ADD_NUM_TEXT_TWEAK_GS(LABEL, COMPONENT, GET, SET) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        auto ui = new GuiTextTweak(row); \
+        ui->update_func = [this]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return string(v->GET()); return ""; }; \
+        ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->SET(text.toFloat()); }); \
+    } while(0)
 #define ADD_NUM_PRECISION_TEXT_TWEAK(LABEL, COMPONENT, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
@@ -951,6 +961,15 @@ private:
         ui->addOverlay(2u, 20.0f); \
         ui->update_func = [this]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return 0.0f; }; \
     } while(0)
+#define ADD_NUM_SLIDER_TWEAK_GS(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, GET, SET) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        auto ui = new GuiSliderTweak(row, "", MIN_VALUE, MAX_VALUE, 0.0f, [this](float number) { auto v = entity.getComponent<COMPONENT>(); if (v) v->SET(number); }); \
+        ui->addOverlay(2u, 20.0f); \
+        ui->update_func = [this]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) return v->GET(); return 0.0f; }; \
+    } while(0)
 #define ADD_INT_SLIDER_TWEAK(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
@@ -962,65 +981,35 @@ private:
         ui->addOverlay(0u, 20.0f); \
         ui->update_func = [this]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return 0u; }; \
     } while(0)
-// Add sliders and a preview to tweak an RGBA color value for a component.
-#define ADD_COLOR_TWEAK(LABEL, COMPONENT, VALUE) do { \
+#define ADD_INT_SLIDER_TWEAK_GS(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, GET, SET) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
-        row->setSize(GuiElement::GuiSizeMax, 150.0f)->setAttribute("layout", "horizontal"); \
-        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
-        auto ui = new GuiColorPicker(row); \
-        ui->update_func = [this, ui]() -> glm::u8vec4 { \
-            if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; \
-            return glm::u8vec4( \
-                static_cast<uint8_t>(ui->r_slider->getValue()), \
-                static_cast<uint8_t>(ui->g_slider->getValue()), \
-                static_cast<uint8_t>(ui->b_slider->getValue()), \
-                static_cast<uint8_t>(ui->a_slider->getValue())); \
-        }; \
-        ui->callback = [this](glm::u8vec4 val) { \
-            if (auto v = entity.getComponent<COMPONENT>()) v->VALUE = val; \
-        }; \
+        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        auto ui = new GuiSliderTweak(row, "", MIN_VALUE, MAX_VALUE, 0u, [this](float number) { auto v = entity.getComponent<COMPONENT>(); if (v) v->SET(number); }); \
+        for (float i = MIN_VALUE; i <= MAX_VALUE; i++) ui->addSnapValue(i, 0.5f); \
+        ui->addOverlay(0u, 20.0f); \
+        ui->update_func = [this]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) return v->GET(); return 0u; }; \
     } while(0)
-// Select an entity from the list of Database entries as a Database entry's parent.
-#define ADD_DATABASE_PARENT_TWEAK(LABEL, COMPONENT, VALUE) do { \
+#define ADD_INT_SLIDER_OVERLAY_TWEAK(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, VALUE, OFFSET, SCALE, PREFIX, SUFFIX, ALIGNMENT) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
-        row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
-        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
-        auto ui = new GuiDatabaseParentPicker(row, "DATABASE_PARENT_PICKER", [this](int index, string value) { \
-            if (auto v = entity.getComponent<COMPONENT>()) v->VALUE = value.empty() ? sp::ecs::Entity() : sp::ecs::Entity::fromString(value); \
-        }); \
-        ui->exclude = entity; \
-        ui->update_func = [this, ui]() -> sp::ecs::Entity { \
-            if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; \
-            int idx = ui->getSelectionIndex(); \
-            if (idx < 0) return sp::ecs::Entity(); \
-            string val = ui->getEntryValue(idx); \
-            return val.empty() ? sp::ecs::Entity() : sp::ecs::Entity::fromString(val); \
-        }; \
+        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        auto ui = new GuiSliderTweak(row, "", MIN_VALUE, MAX_VALUE, 0u, [this](float number) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = number; }); \
+        for (float i = MIN_VALUE; i <= MAX_VALUE; i++) ui->addSnapValue(i, 0.5f); \
+        ui->addOverlay(0u, 20.0f, OFFSET, SCALE, PREFIX, SUFFIX, ALIGNMENT); \
+        ui->update_func = [this]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return 0u; }; \
     } while(0)
-// Add controls to add, remove, and view key/value entries in a Database component.
-#define ADD_DATABASE_KEYVALUE_TWEAK(LABEL, COMPONENT, VALUE) do { \
+#define ADD_INT_SLIDER_OVERLAY_TWEAK_GS(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, GET, SET, OFFSET, SCALE, PREFIX, SUFFIX, ALIGNMENT) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
-        row->setSize(GuiElement::GuiSizeMax, 180.0f)->setAttribute("layout", "horizontal"); \
-        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
-        auto ui = new GuiDatabaseKeyValueTweak(row); \
-        ui->update_func = [this]() -> std::vector<Database::KeyValue> { \
-            if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; \
-            return {}; \
-        }; \
-        ui->on_add = [this](const string& key, const string& value) { \
-            if (auto v = entity.getComponent<COMPONENT>()) { \
-                v->VALUE.push_back({key, value}); \
-                v->VALUE##_dirty = true; \
-            } \
-        }; \
-        ui->on_remove = [this](int index) { \
-            if (auto v = entity.getComponent<COMPONENT>()) { \
-                if (index >= 0 && index < static_cast<int>(v->VALUE.size())) { \
-                    v->VALUE.erase(v->VALUE.begin() + index); \
-                    v->VALUE##_dirty = true; \
-                } \
-            } \
-        }; \
+        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        auto ui = new GuiSliderTweak(row, "", MIN_VALUE, MAX_VALUE, 0u, [this](float number) { auto v = entity.getComponent<COMPONENT>(); if (v) v->SET(number); }); \
+        for (float i = MIN_VALUE; i <= MAX_VALUE; i++) ui->addSnapValue(i, 0.5f); \
+        ui->addOverlay(0u, 20.0f, OFFSET, SCALE, PREFIX, SUFFIX, ALIGNMENT); \
+        ui->update_func = [this]() -> float { auto v = entity.getComponent<COMPONENT>(); if (v) return v->GET(); return 0u; }; \
     } while(0)
 // Add a read-only progress bar to display a float runtime value for the given
 // component.
@@ -1034,6 +1023,17 @@ private:
             return 0.0f; \
         }; \
     } while(0)
+// Use a getter function for a read-only progress bar displaying a float value.
+#define ADD_NUM_BAR_TWEAK_GS(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, GET) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
+        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        auto ui = new GuiProgressbarTweak(row, "", MIN_VALUE, MAX_VALUE, 0.0f); \
+        ui->update_func = [this]() -> float { \
+            if (auto v = entity.getComponent<COMPONENT>()) return v->GET(); \
+            return 0.0f; \
+        }; \
+    } while(0)
 #define ADD_BOOL_TWEAK(LABEL, COMPONENT, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
@@ -1041,6 +1041,59 @@ private:
         label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
         auto ui = new GuiToggleTweak(row, "", [this](bool value) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = value; }); \
         ui->update_func = [this]() -> bool { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return false; }; \
+    } while(0)
+// Use getter/setter functions to set a boolean tweak.
+#define ADD_BOOL_TWEAK_GS(LABEL, COMPONENT, GET, SET) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        auto ui = new GuiToggleTweak(row, "", [this](bool value) { auto v = entity.getComponent<COMPONENT>(); if (v) v->SET(value); }); \
+        ui->update_func = [this]() -> bool { auto v = entity.getComponent<COMPONENT>(); if (v) return v->GET(); return false; }; \
+    } while(0)
+// Add sliders and a preview to tweak an RGBA color value for a component.
+#define ADD_COLOR_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 150.0f)->setAttribute("layout", "horizontal"); \
+        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        auto ui = new GuiColorPicker(row); \
+        ui->update_func = [this, ui]() -> glm::u8vec4 { \
+            if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; \
+            return glm::u8vec4( \
+                static_cast<uint8_t>(ui->r_slider->getValue()), \
+                static_cast<uint8_t>(ui->g_slider->getValue()), \
+                static_cast<uint8_t>(ui->b_slider->getValue()), \
+                static_cast<uint8_t>(ui->a_slider->getValue())); }; \
+        ui->callback = [this](glm::u8vec4 val) { \
+            if (auto v = entity.getComponent<COMPONENT>()) v->VALUE = val; }; \
+    } while(0)
+// Select an entity from the list of Database entries as a Database entry's parent.
+#define ADD_DATABASE_PARENT_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
+        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        auto ui = new GuiDatabaseParentPicker(row, "DATABASE_PARENT_PICKER", [this](int index, string value) { \
+            if (auto v = entity.getComponent<COMPONENT>()) v->VALUE = value.empty() ? sp::ecs::Entity() : sp::ecs::Entity::fromString(value); }); \
+        ui->exclude = entity; \
+        ui->update_func = [this, ui]() -> sp::ecs::Entity { \
+            if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; \
+            int idx = ui->getSelectionIndex(); \
+            if (idx < 0) return sp::ecs::Entity(); \
+            string val = ui->getEntryValue(idx); \
+            return val.empty() ? sp::ecs::Entity() : sp::ecs::Entity::fromString(val); }; \
+    } while(0)
+// Add controls to add, remove, and view key/value entries in a Database component.
+#define ADD_DATABASE_KEYVALUE_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 180.0f)->setAttribute("layout", "horizontal"); \
+        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        auto ui = new GuiDatabaseKeyValueTweak(row); \
+        ui->update_func = [this]() -> std::vector<Database::KeyValue> { if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; return {}; }; \
+        ui->on_add = [this](const string& key, const string& value) { \
+            if (auto v = entity.getComponent<COMPONENT>()) { v->VALUE.push_back({key, value}); v->VALUE##_dirty = true; } }; \
+        ui->on_remove = [this](int index) { \
+            if (auto v = entity.getComponent<COMPONENT>()) { \
+                if (index >= 0 && index < static_cast<int>(v->VALUE.size())) { v->VALUE.erase(v->VALUE.begin() + index); v->VALUE##_dirty = true; } } }; \
     } while(0)
 // Add fields to tweak a float X/Y/Z-coordinate value for the given component.
 #define ADD_VEC3_TWEAK(LABEL, COMPONENT, VALUE, PRECISION) do { \
@@ -1051,11 +1104,9 @@ private:
         ui->setDisplayPrecision(PRECISION); \
         ui->update_func = [this, ui]() -> glm::vec3 { \
             if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; \
-            return glm::vec3(ui->x_input->getText().toFloat(), ui->y_input->getText().toFloat(), ui->z_input->getText().toFloat()); \
-        }; \
+            return glm::vec3(ui->x_input->getText().toFloat(), ui->y_input->getText().toFloat(), ui->z_input->getText().toFloat()); }; \
         ui->callback = [this](glm::vec3 val) { \
-            if (auto v = entity.getComponent<COMPONENT>()) v->VALUE = val; \
-        }; \
+            if (auto v = entity.getComponent<COMPONENT>()) v->VALUE = val; }; \
     } while(0)
 #define ADD_VECTOR(LABEL, COMPONENT, VECTOR) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
@@ -1083,6 +1134,23 @@ private:
         ui->callback([this, vector_selector](string text) { auto v = entity.getComponent<COMPONENT>(); \
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
                 v->VECTOR[vector_selector->getSelectionIndex()].VALUE = text.toFloat(); \
+        }); \
+    } while(0)
+// Use getter/setter functions to set a numeric text tweak for a vector member.
+#define ADD_VECTOR_NUM_TEXT_TWEAK_GS(LABEL, COMPONENT, VECTOR, GET, SET) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
+        auto label = new GuiLabel(row, "", LABEL, 20); \
+        label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
+        auto ui = new GuiTextTweak(row); \
+        ui->update_func = [this, vector_selector]() -> string { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
+                return string(v->VECTOR[vector_selector->getSelectionIndex()].GET()); \
+            return ""; \
+        }; \
+        ui->callback([this, vector_selector](string text) { auto v = entity.getComponent<COMPONENT>(); \
+            if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
+                v->VECTOR[vector_selector->getSelectionIndex()].SET(text.toFloat()); \
         }); \
     } while(0)
 #define ADD_VECTOR_BOOL_TWEAK(LABEL, COMPONENT, VECTOR, VALUE) do { \
