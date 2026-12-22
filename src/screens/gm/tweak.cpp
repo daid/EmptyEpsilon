@@ -399,7 +399,7 @@ private:
         (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
         auto ui = new GuiProgressbarTweak(row, "", MIN_VALUE, 0.0f, 0.0f); \
         ui->update_func = [this, ui]() -> float { \
-            if (auto v = entity.getComponent<COMPONENT>()) { ui->setRange(MIN_VALUE, v->MAX_VALUE); return v->VALUE; } }; \
+            if (auto v = entity.getComponent<COMPONENT>()) { ui->setRange(MIN_VALUE, v->MAX_VALUE); return v->VALUE; } return 0.0f; }; \
     } while(0)
 // Use a getter function for a read-only progress bar displaying a float value.
 #define ADD_NUM_BAR_TWEAK_GS(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, GET) do { \
