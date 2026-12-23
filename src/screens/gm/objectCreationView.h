@@ -25,6 +25,9 @@ private:
     sp::ecs::Entity preview_entity;
     std::vector<GameGlobalInfo::ObjectSpawnInfo> spawn_list;
     int last_selection_index = -1;
+
+    void addObjectEntry(const GameGlobalInfo::ObjectSpawnInfo& info);
+    void updateObjectIconColors();
 public:
     GuiObjectCreationView(GuiContainer* owner);
 

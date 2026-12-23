@@ -91,6 +91,9 @@ void GuiListbox::onDraw(sp::RenderTarget& renderer)
             // 60% button height and aligned left.
             if (e.icon_name != "")
             {
+                glm::u8vec4 color = f->icon_color_set ? f->icon_color : f->color;
+                if (e.icon_color != glm::u8vec4{}) color = e.icon_color;
+
                 renderer.drawSpriteClipped(
                     e.icon_name,               // icon
                     glm::vec2(                 // center position
@@ -99,13 +102,15 @@ void GuiListbox::onDraw(sp::RenderTarget& renderer)
                     ),
                     button_rect.size.y * 0.6f, // size
                     rect,                      // clipping rectangle
-                    f->color                   // color
+                    color                      // color
                 );
             }
 
             // Prepare the foreground text style.
-            auto prepared = f->font->prepare(e.name, 32, text_size, f->color, button_rect.size, sp::Alignment::Center, sp::Font::FlagClip);
-            for(auto& c : prepared.data)
+            glm::u8vec4 color = f->color;
+            if (e.color != glm::u8vec4{}) color = e.color;
+            auto prepared = f->font->prepare(e.name, 32, text_size, color, button_rect.size, sp::Alignment::Center, sp::Font::FlagClip);
+            for (auto& c : prepared.data)
                 c.position.y -= rect.position.y - button_rect.position.y;
 
             // Draw the text.
