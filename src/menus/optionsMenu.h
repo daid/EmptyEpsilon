@@ -34,6 +34,7 @@ private:
     GuiSlider* music_volume_slider;
     GuiSlider* impulse_volume_slider;
 
+    GuiToggleButton* fullscreen_toggle;
     GuiSlider* graphics_fov_slider;
 
     std::vector<string> hotkey_categories;
