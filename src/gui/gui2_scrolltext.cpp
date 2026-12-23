@@ -41,12 +41,12 @@ void GuiScrollText::onDraw(sp::RenderTarget& renderer)
     if (scrollbar->getMax() != scroll_max)
     {
         int diff = scroll_max - scrollbar->getMax();
-        scrollbar
-            ->setRange(0, scroll_max)
-            ->setValueSize(text_rect.size.y);
+        scrollbar->setRange(0, scroll_max);
         if (auto_scroll_down)
             scrollbar->setValue(scrollbar->getValue() + diff);
     }
+    scrollbar->setValueSize(text_rect.size.y);
+    applyPendingScrollPosition();
 
     if (text_rect.size.y >= text_draw_size.y)
     {
@@ -62,8 +62,24 @@ void GuiScrollText::onDraw(sp::RenderTarget& renderer)
     }
 }
 
+GuiScrollText* GuiScrollText::setScrollPosition(float position)
+{
+    pending_scroll_position = std::clamp(position, 0.0f, 1.0f);
+    has_pending_scroll_position = true;
+    return this;
+}
+
+void GuiScrollText::applyPendingScrollPosition()
+{
+    if (!has_pending_scroll_position) return;
+    has_pending_scroll_position = false;
+    int scrollable = std::max(0, scrollbar->getCorrectedMax() - scrollbar->getMin());
+    scrollbar->setValue(scrollbar->getMin() + static_cast<int>(pending_scroll_position * scrollable + 0.5f));
+}
+
 bool GuiScrollText::onMouseWheelScroll(glm::vec2 position, float value)
 {
+    has_pending_scroll_position = false;
     scrollbar->setValue(scrollbar->getValue() - value * text_size * 3.0f);
     return true;
 }
@@ -124,12 +140,12 @@ void GuiScrollFormattedText::onDraw(sp::RenderTarget& renderer)
     if (scrollbar->getMax() != scroll_max)
     {
         int diff = scroll_max - scrollbar->getMax();
-        scrollbar
-            ->setRange(0, scroll_max)
-            ->setValueSize(text_rect.size.y);
+        scrollbar->setRange(0, scroll_max);
         if (auto_scroll_down)
             scrollbar->setValue(scrollbar->getValue() + diff);
     }
+    scrollbar->setValueSize(text_rect.size.y);
+    applyPendingScrollPosition();
 
     if (text_rect.size.y >= text_draw_size.y)
     {
