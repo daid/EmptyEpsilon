@@ -52,23 +52,70 @@ static float normalizeAngle(float angle)
     return angle;
 }
 
+class GuiTweakApplyButton : public GuiButton {
+public:
+    GuiTweakApplyButton(GuiContainer* owner, string id, string text, func_t func)
+    : GuiButton(owner, id, text, func) {}
+
+    virtual bool onMouseDown(sp::io::Pointer::Button button, glm::vec2 position, sp::io::Pointer::ID id) override {
+        if (press_func) press_func();
+        return GuiButton::onMouseDown(button, position, id);
+    }
+
+    virtual void onMouseUp(glm::vec2 position, sp::io::Pointer::ID id) override {
+        GuiButton::onMouseUp(position, id);
+        if (release_func) release_func();
+    }
+
+    std::function<void()> press_func;
+    std::function<void()> release_func;
+};
+
 class GuiTextTweak : public GuiTextEntry {
 public:
-    GuiTextTweak(GuiContainer* owner) : GuiTextEntry(owner, "", "") {
+    GuiTextTweak(GuiContainer* owner, bool* apply_mode) : GuiTextEntry(owner, "", ""), apply_mode(apply_mode) {
         setSize(GuiElement::GuiSizeMax, 30);
         setTextSize(20);
+
+        apply_button = new GuiTweakApplyButton(owner, "", tr("tweak-button", "Apply"), [this]() {
+            apply_pending = false;
+            if (apply_func) apply_func(getText());
+        });
+        apply_button
+            ->setTextSize(20)
+            ->setSize(70, 30)
+            ->hide();
+        apply_button->press_func = [this]() {
+            apply_pending = true;
+        };
+        apply_button->release_func = [this]() {
+            apply_pending = false;
+        };
+
+        GuiTextEntry::callback([this](string text) {
+            if (this->apply_mode && !*this->apply_mode && apply_func)
+                apply_func(text);
+        });
+    }
+    virtual void onUpdate() override {
+        apply_button->setVisible(apply_mode && *apply_mode && (focus || apply_pending));
     }
     virtual void onDraw(sp::RenderTarget& target) override {
-        if (!focus) setText(update_func());
+        if (!apply_pending && !focus) setText(update_func());
         GuiTextEntry::onDraw(target);
     }
     std::function<string()> update_func;
+    std::function<void(string)> apply_func;
+private:
+    bool* apply_mode;
+    bool apply_pending = false;
+    GuiTweakApplyButton* apply_button;
 };
 // GuiElement for tweaking 2D vector coordinate (X, Y) values.
 class GuiVec2Tweak : public GuiElement
 {
 public:
-    GuiVec2Tweak(GuiContainer* owner) : GuiElement(owner, "")
+    GuiVec2Tweak(GuiContainer* owner, bool* apply_mode) : GuiElement(owner, ""), apply_mode(apply_mode)
     {
         setSize(GuiElement::GuiSizeMax, 30.0f);
         setAttribute("layout", "horizontal");
@@ -82,14 +129,8 @@ public:
             ->callback(
                 [this](string text)
                 {
-                    if (callback)
-                    {
-                        glm::vec2 value = update_func
-                            ? update_func()
-                            : glm::vec2(0.0f, 0.0f);
-                        value.x = text.toFloat();
-                        callback(value);
-                    }
+                    if (this->apply_mode && !*this->apply_mode)
+                        applyInputs();
                 }
             )
             ->setSize(GuiElement::GuiSizeMax, 30.0f);
@@ -103,33 +144,63 @@ public:
             ->callback(
                 [this](string text)
                 {
-                    if (callback)
-                    {
-                        glm::vec2 value = update_func
-                            ? update_func()
-                            : glm::vec2(0.0f, 0.0f);
-                        value.y = text.toFloat();
-                        callback(value);
-                    }
+                    if (this->apply_mode && !*this->apply_mode)
+                        applyInputs();
                 }
             )
             ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+
+        apply_button = new GuiTweakApplyButton(owner, "", tr("tweak-button", "Apply"), [this]() {
+            apply_pending = false;
+            applyInputs();
+        });
+        apply_button
+            ->setTextSize(20)
+            ->setSize(70, 30)
+            ->hide();
+        apply_button->press_func = [this]() {
+            apply_pending = true;
+        };
+        apply_button->release_func = [this]() {
+            apply_pending = false;
+        };
+    }
+
+    virtual void onUpdate() override
+    {
+        apply_button->setVisible(apply_mode && *apply_mode && (x_input->hasFocus() || y_input->hasFocus() || apply_pending));
     }
 
     virtual void onDraw(sp::RenderTarget& target) override
     {
         // Update only if text hasn't been manually changed.
-        if (update_func)
+        if (update_func && !apply_pending)
         {
             glm::vec2 value = update_func();
 
-            if (x_input->getText().toFloat() != value.x)
-                x_input->setText(string(value.x, display_precision));
-            if (y_input->getText().toFloat() != value.y)
-                y_input->setText(string(value.y, display_precision));
+            // In change-on-apply mode, keep both fields' pending edits until
+            // focus leaves the whole widget or Apply is pressed.
+            if (!(apply_mode && *apply_mode) || (!x_input->hasFocus() && !y_input->hasFocus()))
+            {
+                if (!x_input->hasFocus() && x_input->getText().toFloat() != value.x)
+                    x_input->setText(string(value.x, display_precision));
+                if (!y_input->hasFocus() && y_input->getText().toFloat() != value.y)
+                    y_input->setText(string(value.y, display_precision));
+            }
         }
 
         GuiElement::onDraw(target);
+    }
+
+    void applyInputs()
+    {
+        if (!callback) return;
+        glm::vec2 value = update_func
+            ? update_func()
+            : glm::vec2(0.0f, 0.0f);
+        value.x = x_input->getText().toFloat();
+        value.y = y_input->getText().toFloat();
+        callback(value);
     }
 
     GuiVec2Tweak* setDisplayPrecision(int precision)
@@ -143,6 +214,9 @@ public:
     GuiTextEntry* x_input;
     GuiTextEntry* y_input;
 private:
+    bool* apply_mode;
+    bool apply_pending = false;
+    GuiTweakApplyButton* apply_button;
     int display_precision = 1;
 };
 // Tweak a float value and its corresponding maximum value on a single row.
@@ -150,7 +224,7 @@ private:
 class GuiValueMaxTweak : public GuiElement
 {
 public:
-    GuiValueMaxTweak(GuiContainer* owner) : GuiElement(owner, "")
+    GuiValueMaxTweak(GuiContainer* owner, bool* apply_mode) : GuiElement(owner, ""), apply_mode(apply_mode)
     {
         setSize(GuiElement::GuiSizeMax, 30.0f);
         setAttribute("layout", "horizontal");
@@ -161,7 +235,8 @@ public:
             ->callback(
                 [this](string text)
                 {
-                    if (val_callback) val_callback(text.toFloat());
+                    if (this->apply_mode && !*this->apply_mode && val_callback)
+                        val_callback(text.toFloat());
                 }
             )
             ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
@@ -175,21 +250,51 @@ public:
             ->callback(
                 [this](string text)
                 {
-                    if (max_callback) max_callback(text.toFloat());
+                    if (this->apply_mode && !*this->apply_mode && max_callback)
+                        max_callback(text.toFloat());
                 }
             )
             ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+
+        apply_button = new GuiTweakApplyButton(owner, "", tr("tweak-button", "Apply"), [this]() {
+            apply_pending = false;
+            // Apply the maximum first so the value is validated against it.
+            if (max_callback) max_callback(max_input->getText().toFloat());
+            if (val_callback) val_callback(val_input->getText().toFloat());
+        });
+        apply_button
+            ->setTextSize(20)
+            ->setSize(70, 30)
+            ->hide();
+        apply_button->press_func = [this]() {
+            apply_pending = true;
+        };
+        apply_button->release_func = [this]() {
+            apply_pending = false;
+        };
+    }
+
+    virtual void onUpdate() override
+    {
+        apply_button->setVisible(apply_mode && *apply_mode && (val_input->hasFocus() || max_input->hasFocus() || apply_pending));
     }
 
     virtual void onDraw(sp::RenderTarget& target) override
     {
-        if (val_update_func)
+        // In change-on-apply mode, keep both fields' pending edits until
+        // focus leaves the whole widget or Apply is pressed.
+        if (apply_pending || ((apply_mode && *apply_mode) && (val_input->hasFocus() || max_input->hasFocus())))
+        {
+            GuiElement::onDraw(target);
+            return;
+        }
+        if (val_update_func && !val_input->hasFocus())
         {
             float val = val_update_func();
             if (val_input->getText().toFloat() != val)
                 val_input->setText(string(val, display_precision));
         }
-        if (max_update_func)
+        if (max_update_func && !max_input->hasFocus())
         {
             float max = max_update_func();
             if (max_input->getText().toFloat() != max)
@@ -211,6 +316,9 @@ public:
     GuiTextEntry* val_input;
     GuiTextEntry* max_input;
 private:
+    bool* apply_mode;
+    bool apply_pending = false;
+    GuiTweakApplyButton* apply_button;
     int display_precision = 1;
 };
 class GuiSliderTweak : public GuiSlider {
@@ -279,8 +387,8 @@ public:
 class GuiRotationDialTweak : public GuiElement
 {
 public:
-    GuiRotationDialTweak(GuiContainer* owner)
-    : GuiElement(owner, "")
+    GuiRotationDialTweak(GuiContainer* owner, bool* apply_mode)
+    : GuiElement(owner, ""), apply_mode(apply_mode)
     {
         setSize(GuiElement::GuiSizeMax, 60.0f);
         setAttribute("layout", "horizontal");
@@ -303,15 +411,37 @@ public:
                 {
                     float val = fmodf(text.toFloat() + 360.0f, 360.0f);
                     dial->setValue(val);
-                    if (callback) callback(val);
+                    if (this->apply_mode && !*this->apply_mode && callback) callback(val);
                 }
             )
             ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        apply_button = new GuiTweakApplyButton(owner, "", tr("tweak-button", "Apply"), [this]() {
+            apply_pending = false;
+            float val = fmodf(value_entry->getText().toFloat() + 360.0f, 360.0f);
+            dial->setValue(val);
+            if (callback) callback(val);
+        });
+        apply_button
+            ->setTextSize(20)
+            ->setSize(70, 30)
+            ->hide();
+        apply_button->press_func = [this]() {
+            apply_pending = true;
+        };
+        apply_button->release_func = [this]() {
+            apply_pending = false;
+        };
+    }
+
+    virtual void onUpdate() override
+    {
+        apply_button->setVisible(apply_mode && *apply_mode && (value_entry->hasFocus() || apply_pending));
     }
 
     virtual void onDraw(sp::RenderTarget& target) override
     {
-        if (update_func)
+        if (update_func && !apply_pending)
         {
             float val = fmodf(update_func() + 360.0f, 360.0f);
             if (val != last_value)
@@ -319,6 +449,15 @@ public:
                 last_value = val;
                 dial->setValue(val);
                 value_entry->setText(string(val, 1));
+            }
+            else if (!value_entry->hasFocus())
+            {
+                // Restore a discarded edit or keep the dial in sync with the
+                // current value.
+                dial->setValue(val);
+                string text = string(val, 1);
+                if (value_entry->getText() != text)
+                    value_entry->setText(text);
             }
         }
 
@@ -330,6 +469,9 @@ public:
     GuiRotationDial* dial;
     GuiTextEntry* value_entry;
 private:
+    bool* apply_mode;
+    bool apply_pending = false;
+    GuiTweakApplyButton* apply_button;
     float last_value = std::numeric_limits<float>::quiet_NaN();
 };
 // Scrollable container for tweak rows.
@@ -472,37 +614,37 @@ private:
         row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
         auto label = new GuiLabel(row, "", LABEL, 20); \
         label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
-        auto ui = new GuiTextTweak(row); \
+        auto ui = new GuiTextTweak(row, &apply_text_tweaks); \
         ui->update_func = [this]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return ""; }; \
-        ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text; }); \
+        ui->apply_func = [this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text; }; \
     } while(0)
 #define ADD_UPPER_TEXT_TWEAK(LABEL, COMPONENT, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
         auto label = new GuiLabel(row, "", LABEL, 20); \
         label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
-        auto ui = new GuiTextTweak(row); \
+        auto ui = new GuiTextTweak(row, &apply_text_tweaks); \
         ui->update_func = [this]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return ""; }; \
-        ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text.upper(); }); \
+        ui->apply_func = [this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text.upper(); }; \
     } while(0)
 #define ADD_MULTILINE_TEXT_TWEAK(LABEL, COMPONENT, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 120)->setAttribute("layout", "horizontal"); \
         auto label = new GuiLabel(row, "", LABEL, 20); \
         label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
-        auto ui = new GuiTextTweak(row); \
+        auto ui = new GuiTextTweak(row, &apply_text_tweaks); \
         ui->setMultiline()->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
         ui->update_func = [this]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return v->VALUE; return ""; }; \
-        ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text; }); \
+        ui->apply_func = [this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text; }; \
     } while(0)
 #define ADD_NUM_TEXT_TWEAK(LABEL, COMPONENT, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
         auto label = new GuiLabel(row, "", LABEL, 20); \
         label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
-        auto ui = new GuiTextTweak(row); \
+        auto ui = new GuiTextTweak(row, &apply_text_tweaks); \
         ui->update_func = [this]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return string(v->VALUE); return ""; }; \
-        ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text.toFloat(); }); \
+        ui->apply_func = [this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text.toFloat(); }; \
     } while(0)
 // Use getter/setter functions to set a numeric text tweak.
 #define ADD_NUM_TEXT_TWEAK_GS(LABEL, COMPONENT, GET, SET) do { \
@@ -510,18 +652,18 @@ private:
         row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
         auto label = new GuiLabel(row, "", LABEL, 20); \
         label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
-        auto ui = new GuiTextTweak(row); \
+        auto ui = new GuiTextTweak(row, &apply_text_tweaks); \
         ui->update_func = [this]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return string(v->GET()); return ""; }; \
-        ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->SET(text.toFloat()); }); \
+        ui->apply_func = [this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->SET(text.toFloat()); }; \
     } while(0)
 #define ADD_NUM_PRECISION_TEXT_TWEAK(LABEL, COMPONENT, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
         auto label = new GuiLabel(row, "", LABEL, 20); \
         label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
-        auto ui = new GuiTextTweak(row); \
+        auto ui = new GuiTextTweak(row, &apply_text_tweaks); \
         ui->update_func = [this]() -> string { auto v = entity.getComponent<COMPONENT>(); if (v) return string(v->VALUE, 3); return ""; }; \
-        ui->callback([this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text.toFloat(); }); \
+        ui->apply_func = [this](string text) { auto v = entity.getComponent<COMPONENT>(); if (v) v->VALUE = text.toFloat(); }; \
     } while(0)
 #define ADD_NUM_SLIDER_TWEAK(LABEL, COMPONENT, MIN_VALUE, MAX_VALUE, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
@@ -630,7 +772,7 @@ private:
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
         (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
-        auto ui = new GuiVec2Tweak(row); \
+        auto ui = new GuiVec2Tweak(row, &apply_text_tweaks); \
         ui->setDisplayPrecision(PRECISION); \
         ui->update_func = [this, ui]() -> glm::vec2 { \
             if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; \
@@ -644,7 +786,7 @@ private:
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
         (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
-        auto ui = new GuiVec2Tweak(row); \
+        auto ui = new GuiVec2Tweak(row, &apply_text_tweaks); \
         ui->setDisplayPrecision(PRECISION); \
         ui->update_func = [this, ui]() -> glm::vec2 { \
             if (auto v = entity.getComponent<COMPONENT>()) return v->GET(); \
@@ -659,7 +801,7 @@ private:
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
         (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
-        auto ui = new GuiValueMaxTweak(row); \
+        auto ui = new GuiValueMaxTweak(row, &apply_text_tweaks); \
         ui->setDisplayPrecision(PRECISION); \
         ui->val_update_func = [this, ui]() -> float { if (auto v = entity.getComponent<COMPONENT>()) return static_cast<float>(v->VALUE); return ui->val_input->getText().toFloat(); }; \
         ui->max_update_func = [this, ui]() -> float { if (auto v = entity.getComponent<COMPONENT>()) return static_cast<float>(v->MAX_VALUE); return ui->max_input->getText().toFloat(); }; \
@@ -683,16 +825,16 @@ private:
         row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
         auto label = new GuiLabel(row, "", LABEL, 20); \
         label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
-        auto ui = new GuiTextTweak(row); \
+        auto ui = new GuiTextTweak(row, &apply_text_tweaks); \
         ui->update_func = [this, vector_selector]() -> string { auto v = entity.getComponent<COMPONENT>(); \
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
                 return string(v->VECTOR[vector_selector->getSelectionIndex()].VALUE); \
             return ""; \
         }; \
-        ui->callback([this, vector_selector](string text) { auto v = entity.getComponent<COMPONENT>(); \
+        ui->apply_func = [this, vector_selector](string text) { auto v = entity.getComponent<COMPONENT>(); \
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
                 v->VECTOR[vector_selector->getSelectionIndex()].VALUE = text.toFloat(); \
-        }); \
+        }; \
     } while(0)
 // Use getter/setter functions to set a numeric text tweak for a vector member.
 #define ADD_VECTOR_NUM_TEXT_TWEAK_GS(LABEL, COMPONENT, VECTOR, GET, SET) do { \
@@ -700,16 +842,16 @@ private:
         row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
         auto label = new GuiLabel(row, "", LABEL, 20); \
         label->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, 30); \
-        auto ui = new GuiTextTweak(row); \
+        auto ui = new GuiTextTweak(row, &apply_text_tweaks); \
         ui->update_func = [this, vector_selector]() -> string { auto v = entity.getComponent<COMPONENT>(); \
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
                 return string(v->VECTOR[vector_selector->getSelectionIndex()].GET()); \
             return ""; \
         }; \
-        ui->callback([this, vector_selector](string text) { auto v = entity.getComponent<COMPONENT>(); \
+        ui->apply_func = [this, vector_selector](string text) { auto v = entity.getComponent<COMPONENT>(); \
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < int(v->VECTOR.size())) \
                 v->VECTOR[vector_selector->getSelectionIndex()].SET(text.toFloat()); \
-        }); \
+        }; \
     } while(0)
 #define ADD_VECTOR_BOOL_TWEAK(LABEL, COMPONENT, VECTOR, VALUE) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
@@ -730,7 +872,7 @@ private:
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
         (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
-        auto ui = new GuiValueMaxTweak(row); \
+        auto ui = new GuiValueMaxTweak(row, &apply_text_tweaks); \
         ui->setDisplayPrecision(PRECISION); \
         ui->val_update_func = [this, vector_selector, ui]() -> float { auto v = entity.getComponent<COMPONENT>(); \
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < static_cast<int>(v->VECTOR.size())) \
@@ -802,7 +944,7 @@ private:
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 60.0f)->setAttribute("layout", "horizontal"); \
         (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
-        auto ui = new GuiRotationDialTweak(row); \
+        auto ui = new GuiRotationDialTweak(row, &apply_text_tweaks); \
         ui->update_func = [this, vector_selector, ui]() -> float { auto v = entity.getComponent<COMPONENT>(); \
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < static_cast<int>(v->VECTOR.size())) { \
                 auto& value = v->VECTOR[vector_selector->getSelectionIndex()].VALUE; \
@@ -819,7 +961,7 @@ private:
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 60.0f)->setAttribute("layout", "horizontal"); \
         (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
-        auto ui = new GuiRotationDialTweak(row); \
+        auto ui = new GuiRotationDialTweak(row, &apply_text_tweaks); \
         ui->update_func = [this, vector_selector, ui]() -> float { auto v = entity.getComponent<COMPONENT>(); \
             if (v && vector_selector->getSelectionIndex() >= 0 && vector_selector->getSelectionIndex() < static_cast<int>(v->VECTOR.size())) { \
                 auto value = v->VECTOR[vector_selector->getSelectionIndex()].GET(); \
@@ -945,7 +1087,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
         label
             ->setAlignment(sp::Alignment::CenterRight)
             ->setSize(GuiElement::GuiSizeMax, 30.0f);
-        auto ui = new GuiRotationDialTweak(row);
+        auto ui = new GuiRotationDialTweak(row, &apply_text_tweaks);
         ui->update_func = [this, ui]() -> float
         {
             if (auto t = entity.getComponent<sp::Transform>())
@@ -1129,6 +1271,14 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     (new GuiButton(this, "CLOSE_BUTTON", tr("button", "Close"), [this]() {
         hide();
     }))->setTextSize(20)->setPosition(10, -20, sp::Alignment::TopRight)->setSize(70, 30);
+
+    auto apply_toggle = new GuiToggleButton(this, "TEXT_TWEAK_APPLY_TOGGLE", tr("tweak-button", "Edit text live"), [this](bool value) {
+        apply_text_tweaks = !value;
+    });
+    apply_toggle
+        ->setTextSize(20.0f)
+        ->setPosition(-70.0f, -20.0f, sp::Alignment::TopRight)
+        ->setSize(120.0f, 30.0f);
 }
 
 void GuiEntityTweak::open(sp::ecs::Entity e)
