@@ -927,6 +927,27 @@ void GameMasterScreen::onMouseUp(glm::vec2 position)
 
 void GameMasterScreen::onMouseWheel(float value, glm::vec2 position)
 {
+    // Get the world coordinates under the pointer before zooming.
+    const glm::vec2 world_position_before_zoom = main_radar->screenToWorld(position);
+
+    // Update zoom level.
+    modifyZoomBy(value);
+
+    // Adjust the radar's view position to keep the world coordinates
+    // under the pointer consistent.
+    main_radar->setViewPosition(main_radar->getViewPosition() + world_position_before_zoom - main_radar->screenToWorld(position));
+}
+
+void GameMasterScreen::moveMapTo(glm::vec2 position, glm::vec2 screen_mod)
+{
+    // Place the world position at the screen center offset by screen_mod.
+    const glm::vec2 target_screen_position = main_radar->getRect().center() + screen_mod;
+    const glm::vec2 world_offset = position - main_radar->screenToWorld(target_screen_position);
+    main_radar->setViewPosition(main_radar->getViewPosition() + world_offset);
+}
+
+void GameMasterScreen::modifyZoomBy(float value)
+{
     // Calculate the new zoom level.
     const float view_distance = std::clamp(
         main_radar->getDistance() * (1.0f - value * 0.1f),
@@ -934,18 +955,11 @@ void GameMasterScreen::onMouseWheel(float value, glm::vec2 position)
         MAX_ZOOM_DISTANCE
     );
 
-    // Get the world coordinates under the pointer before zooming.
-    const glm::vec2 world_position_before_zoom = main_radar->screenToWorld(position);
-
-    // Set the new zoom level.
     main_radar->setDistance(view_distance);
     zoom_slider->setValue(view_distance);
+
     if (view_distance <= SHORT_RANGE_DISTANCE) main_radar->shortRange();
     else main_radar->longRange();
-
-    // Adjust the radar's view position to keep the world coordinates
-    // under the pointer consistent.
-    main_radar->setViewPosition(main_radar->getViewPosition() + world_position_before_zoom - main_radar->screenToWorld(position));
 }
 
 std::vector<sp::ecs::Entity> GameMasterScreen::getSelection()

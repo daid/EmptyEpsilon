@@ -1,5 +1,6 @@
 #include <i18n.h>
 #include "tweak.h"
+#include "gameMasterScreen.h"
 #include "playerInfo.h"
 #include "components/collision.h"
 #include "components/name.h"
@@ -9,6 +10,7 @@
 #include "components/comms.h"
 #include "components/coolant.h"
 #include "components/docking.h"
+#include "components/faction.h"
 #include "components/gravity.h"
 #include "components/hacking.h"
 #include "components/hull.h"
@@ -895,22 +897,57 @@ private:
 GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 : GuiPanel(owner, "GM_TWEAK_DIALOG")
 {
-    setPosition(0, -100, sp::Alignment::BottomCenter);
-    setSize(1000, 700);
-    setAttribute("padding", "20");
+    setPosition(0.0f, -100.0f, sp::Alignment::BottomCenter);
+    setSize(1000.0f, 700.0f);
+    setAttribute("layout", "vertical");
+
+    title_bar = new GuiElement(this, "GM_TWEAK_DIALOG_TITLE");
+    title_bar
+        ->setSize(GuiElement::GuiSizeMax, 50.0f)
+        ->setAttribute("layout", "horizontal");
+
+    title = new GuiLabel(title_bar, "", tr("tweak-title", "Tweak entity:"), 24.0f);
+    title
+        ->addBackground()
+        ->setSize(GuiElement::GuiSizeMax, 50.0f);
+
+    (new GuiButton(title_bar, "SHOW_BUTTON", tr("button", "Show"),
+        [this]()
+        {
+            auto transform = entity.getComponent<sp::Transform>();
+            // Access the GM screen that should own this dialog.
+            auto gm_screen = dynamic_cast<GameMasterScreen*>(getOwner());
+            if (!transform || !gm_screen) return;
+
+            // Center the entity in the map area above the tweak dialog.
+            const auto screen_rect = getOwner()->getRect();
+            const auto dialog_rect = getRect();
+            const glm::vec2 visible_center(screen_rect.center().x, dialog_rect.position.y * 0.5f);
+            gm_screen->moveMapTo(transform->getPosition(), visible_center - screen_rect.center());
+        }
+    ))
+        ->setTextSize(24.0f)
+        ->setSize(100.0f, 50.0f);
+
+    (new GuiButton(title_bar, "CLOSE_BUTTON", tr("button-close", "X"),
+        [this]() { hide(); }
+    ))
+        ->setTextSize(24.0f)
+        ->setSize(50.0f, 50.0f);
 
     content = new GuiElement(this, "GM_TWEAK_DIALOG_CONTENT");
-    content->setSize(GuiElement::GuiSizeMax,GuiElement::GuiSizeMax)->setAttribute("layout", "horizontal");
+    content
+        ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)
+        ->setAttribute("layout", "horizontal");
+    content
+        ->setAttribute("padding", "20");
 
     GuiListbox* list = new GuiListbox(content, "", [this](int index, string value)
     {
-        for(GuiTweakPage* page : pages)
-            page->hide();
+        for (GuiTweakPage* page : pages) page->hide();
         pages[index]->show();
     });
-
-    list->setSize(300, GuiElement::GuiSizeMax);
-    list->setPosition(0, 0, sp::Alignment::TopLeft);
+    list->setSize(300.0f, GuiElement::GuiSizeMax);
 
     GuiTweakPage* new_page;
     GuiVectorTweak* vector_selector;
@@ -1125,10 +1162,6 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 
     pages[0]->show();
     list->setSelectionIndex(0);
-
-    (new GuiButton(this, "CLOSE_BUTTON", tr("button", "Close"), [this]() {
-        hide();
-    }))->setTextSize(20)->setPosition(10, -20, sp::Alignment::TopRight)->setSize(70, 30);
 }
 
 void GuiEntityTweak::open(sp::ecs::Entity e)
@@ -1137,6 +1170,27 @@ void GuiEntityTweak::open(sp::ecs::Entity e)
     for(auto page : pages)
         page->open(e);
     show();
+}
+
+void GuiEntityTweak::onDraw(sp::RenderTarget& target)
+{
+    GuiPanel::onDraw(target);
+
+    if (entity)
+    {
+        string new_title = tr("tweak-title", "Tweak entity:");
+
+        if (auto faction = entity.getComponent<Faction>())
+            new_title += faction->getInfo(faction->entity).locale_name + " ";
+        if (auto type_name = entity.getComponent<TypeName>())
+            new_title += type_name->localized + " ";
+        if (auto callsign = entity.getComponent<CallSign>())
+            new_title += callsign->callsign + " ";
+
+        new_title += "(id " + entity.toString() + ")";
+
+        title->setText(new_title);
+    }
 }
 
 GuiTweakPage::GuiTweakPage(GuiContainer* owner)
@@ -1153,8 +1207,8 @@ GuiTweakPage::GuiTweakPage(GuiContainer* owner)
     tweaks = new GuiTweakScrollArea(this, "TWEAKS");
     tweaks
         ->setPosition(0.0f, 75.0f, sp::Alignment::TopLeft)
-        ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
-    tweaks->setMargins(20.0f, 0.0f, 0.0f, 0.0f);
+        ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)
+        ->setMargins(20.0f, 0.0f, 0.0f, 0.0f);
 }
 
 void GuiTweakPage::open(sp::ecs::Entity e)
