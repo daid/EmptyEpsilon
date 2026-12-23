@@ -1139,6 +1139,13 @@ void GuiEntityTweak::open(sp::ecs::Entity e)
     show();
 }
 
+void GuiEntityTweak::onDraw(sp::RenderTarget& renderer)
+{
+    GuiPanel::onDraw(renderer);
+
+    if (!entity) hide();
+}
+
 GuiTweakPage::GuiTweakPage(GuiContainer* owner)
 : GuiElement(owner, "")
 {
