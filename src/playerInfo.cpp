@@ -1,21 +1,20 @@
-#include <i18n.h>
 #include "playerInfo.h"
+#include <i18n.h>
 #include "random.h"
 #include "gameGlobalInfo.h"
+
 #include "menus/luaConsole.h"
+
 #include "screens/mainScreen.h"
 #include "screens/crewStationScreen.h"
-
 #include "screens/crew6/helmsScreen.h"
 #include "screens/crew6/weaponsScreen.h"
 #include "screens/crew6/engineeringScreen.h"
 #include "screens/crew6/scienceScreen.h"
 #include "screens/crew6/relayScreen.h"
-
 #include "screens/crew4/tacticalScreen.h"
 #include "screens/crew4/engineeringAdvancedScreen.h"
 #include "screens/crew4/operationsScreen.h"
-
 #include "screens/crew1/singlePilotScreen.h"
 
 #include "screens/extra/damcon.h"
@@ -27,39 +26,38 @@
 #include "screenComponents/mainScreenControls.h"
 #include "screenComponents/selfDestructEntry.h"
 
-#include "components/internalrooms.h"
-
-#include "components/collision.h"
-#include "components/impulse.h"
-#include "components/hull.h"
-#include "components/customshipfunction.h"
-#include "components/shiplog.h"
-#include "components/probe.h"
-#include "components/reactor.h"
-#include "components/coolant.h"
 #include "components/beamweapon.h"
-#include "components/warpdrive.h"
-#include "components/jumpdrive.h"
-#include "components/shields.h"
-#include "components/target.h"
-#include "components/missiletubes.h"
-#include "components/maneuveringthrusters.h"
-#include "components/selfdestruct.h"
+#include "components/collision.h"
+#include "components/coolant.h"
+#include "components/customshipfunction.h"
 #include "components/hacking.h"
-#include "components/scanning.h"
-#include "components/radar.h"
+#include "components/hull.h"
+#include "components/impulse.h"
 #include "components/internalrooms.h"
-#include "components/moveto.h"
+#include "components/internalrooms.h"
+#include "components/jumpdrive.h"
 #include "components/lifetime.h"
+#include "components/maneuveringthrusters.h"
+#include "components/missiletubes.h"
+#include "components/moveto.h"
+#include "components/probe.h"
+#include "components/radar.h"
+#include "components/reactor.h"
 #include "components/rendering.h"
-#include "systems/jumpsystem.h"
-#include "systems/internalcrew.h"
-#include "systems/docking.h"
-#include "systems/missilesystem.h"
-#include "systems/selfdestruct.h"
-#include "systems/probe.h"
+#include "components/scanning.h"
+#include "components/selfdestruct.h"
+#include "components/shields.h"
+#include "components/shiplog.h"
+#include "components/target.h"
+#include "components/warpdrive.h"
 #include "systems/comms.h"
+#include "systems/docking.h"
+#include "systems/internalcrew.h"
+#include "systems/jumpsystem.h"
+#include "systems/missilesystem.h"
+#include "systems/probe.h"
 #include "systems/scanning.h"
+#include "systems/selfdestruct.h"
 
 //Ship commands
 static const uint16_t CMD_TARGET_ROTATION = 0x0001;
@@ -1146,6 +1144,38 @@ void PlayerInfo::spawnUI(int monitor_index, RenderLayer* render_layer)
     }
 }
 
+bool PlayerInfo::hasPlayerAtPosition(sp::ecs::Entity entity, CrewPosition position)
+{
+    foreach (PlayerInfo, i, player_info_list)
+        if (i->ship == entity && i->hasPosition(position)) return true;
+
+    return false;
+}
+
+bool PlayerInfo::hasCrewPosition(const std::vector<CrewPosition>& positions, CrewPosition position)
+{
+    for (auto p : positions) if (p == position) return true;
+
+    return false;
+}
+
+std::vector<CrewPosition> PlayerInfo::getFilledCrewPositions(sp::ecs::Entity entity)
+{
+    std::vector<CrewPosition> result;
+    auto player_control = entity.getComponent<PlayerControl>();
+
+    for (int n = 0; n < static_cast<int>(CrewPosition::MAX); n++)
+    {
+        auto position = static_cast<CrewPosition>(n);
+        if (player_control && !player_control->allowed_positions.has(position))
+            continue;
+        if (hasPlayerAtPosition(entity, position))
+            result.push_back(position);
+    }
+
+    return result;
+}
+
 string getCrewPositionName(CrewPosition position)
 {
     switch(position)
@@ -1190,16 +1220,4 @@ string getCrewPositionIcon(CrewPosition position)
     case CrewPosition::shipLog: return "gui/icons/station-ship-log";
     default: return "ErrUnk: " + string(static_cast<int>(position));
     }
-}
-
-bool PlayerInfo::hasPlayerAtPosition(sp::ecs::Entity entity, CrewPosition position)
-{
-    foreach(PlayerInfo, i, player_info_list)
-    {
-        if (i->ship == entity && i->hasPosition(position))
-        {
-            return true;
-        }
-    }
-    return false;
 }

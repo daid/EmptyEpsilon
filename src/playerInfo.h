@@ -1,5 +1,4 @@
-#ifndef PLAYER_INFO_H
-#define PLAYER_INFO_H
+#pragma once
 
 #include "multiplayer.h"
 #include "components/player.h"
@@ -93,10 +92,15 @@ public:
 
     void spawnUI(int monitor_index, RenderLayer* render_layer);
 
+    // Returns true if a player is filling the given CrewPosition on the given
+    // Entity.
     static bool hasPlayerAtPosition(sp::ecs::Entity entity, CrewPosition position);
+    // Returns true if the given CrewPosition is in the lsit of available
+    // positions.
+    static bool hasCrewPosition(const std::vector<CrewPosition>& positions, CrewPosition position);
+    // Returns a vector of all player-filled crew positions.
+    static std::vector<CrewPosition> getFilledCrewPositions(sp::ecs::Entity entity);
 };
 
 string getCrewPositionName(CrewPosition position);
 string getCrewPositionIcon(CrewPosition position);
-
-#endif//PLAYER_INFO_H
