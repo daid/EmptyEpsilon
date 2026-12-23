@@ -625,6 +625,12 @@ private:
         auto ui = new GuiToggleTweak(row, "", [this](bool value) { auto v = entity.getComponent<COMPONENT>(); if (v) v->SET(value); }); \
         ui->update_func = [this]() -> bool { auto v = entity.getComponent<COMPONENT>(); if (v) return v->GET(); return false; }; \
     } while(0)
+#define ADD_FLAG_TWEAK(LABEL, COMPONENT, VALUE, FLAG) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
+        auto ui = new GuiToggleTweak(row, tr("tweak-text", LABEL), [this](bool value) { if (auto v = entity.getComponent<COMPONENT>()) { if (value) v->VALUE |= FLAG; else v->VALUE &= ~FLAG; } }); \
+        ui->update_func = [this]() -> bool { auto v = entity.getComponent<COMPONENT>(); return v && (v->VALUE & FLAG); }; \
+    } while(0)
 // Add fields to tweak a float X/Y-coordinate value for the given component.
 #define ADD_VEC2_TWEAK(LABEL, COMPONENT, VALUE, PRECISION) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
@@ -967,6 +973,26 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_PAGE(tr("tweak-tab", "Callsign"), CallSign);
     ADD_TEXT_TWEAK(tr("tweak-text", "Callsign:"), CallSign, callsign);
 
+    ADD_PAGE(tr("tweak-tab", "Radar trace"), RadarTrace);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Icon:"), RadarTrace, icon);
+    // TODO: Validate min/max with tweaks designed to do so
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Minimum size:"), RadarTrace, min_size);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Maximum size:"), RadarTrace, max_size);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Radius:"), RadarTrace, radius);
+    // TODO: Change trace color with a tweak designed to do so
+    // ADD_COLOR_TWEAK(tr("tweak-text", "Color:"), RadarTrace, color);
+    ADD_LABEL_BG(tr("tweak-text", "Radar trace properties"));
+    // Toggle whether the trace faces its heading
+    ADD_FLAG_TWEAK(tr("tweak-text", "Rotate trace to its Transform heading"), RadarTrace, flags, RadarTrace::Rotate);
+    // Toggle whether the trace uses its faction color
+    ADD_FLAG_TWEAK(tr("tweak-text", "Color trace by its faction"), RadarTrace, flags, RadarTrace::ColorByFaction);
+    // Toggle whether the trace renders as a generic arrow when unscanned
+    ADD_FLAG_TWEAK(tr("tweak-text", "Use generic arrow trace if not scanned"), RadarTrace, flags, RadarTrace::Rotate);
+    // Toggle whether the trace uses additive blending, like nebulae
+    ADD_FLAG_TWEAK(tr("tweak-text", "Use additive blending for trace"), RadarTrace, flags, RadarTrace::Rotate);
+    // Toggle whether the trace renders on long-range radars
+    ADD_FLAG_TWEAK(tr("tweak-text", "Show trace on long-range radar"), RadarTrace, flags, RadarTrace::Rotate);
+
     ADD_PAGE(tr("tweak-tab", "Type name"), TypeName);
     ADD_TEXT_TWEAK(tr("tweak-text", "Type name:"), TypeName, type_name);
     ADD_TEXT_TWEAK(tr("tweak-text", "Localized:"), TypeName, localized);
@@ -1109,9 +1135,55 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Blast damage:"), SelfDestruct, damage);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Blast radius:"), SelfDestruct, size);
 
+    ADD_PAGE(tr("tweak-tab", "Billboard renderer"), BillboardRenderer);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Texture:"), BillboardRenderer, texture);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Size:"), BillboardRenderer, size);
+
+    ADD_PAGE(tr("tweak-tab", "Nebula renderer"), NebulaRenderer);
+    // TODO: Change trace color with a tweak designed to do so
+    // ADD_VEC3_COLOR_TWEAK(tr("tweak-text", "Fog color:"), NebulaRenderer, fog_color);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Render range:"), NebulaRenderer, render_range);
+    // TODO: Cloud struct and vector editing, if necessary, would require a
+    // bespoke editor + dirty flag handling
+
+    ADD_PAGE(tr("tweak-tab", "Planet renderer"), PlanetRender);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Size:"), PlanetRender, size);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Cloud size:"), PlanetRender, cloud_size);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Atmosphere size:"), PlanetRender, atmosphere_size);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Distance from movement plane:"), PlanetRender, distance_from_movement_plane);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Texture:"), PlanetRender, texture);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Cloud texture:"), PlanetRender, cloud_texture);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Atmosphere texture:"), PlanetRender, atmosphere_texture);
+    // TODO: Change trace color with a tweak designed to do so
+    // ADD_VEC3_COLOR_TWEAK(tr("tweak-text", "Atmosphere color:"), PlanetRender, atmosphere_color);
+
+    ADD_PAGE(tr("tweak-tab", "Explosion effect"), ExplosionEffect);
+    ADD_NUM_BAR_TWEAK(tr("tweak-text", "Lifetime:"), ExplosionEffect, 0.0f, ExplosionEffect::max_lifetime, lifetime);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Size:"), ExplosionEffect, size);
+    ADD_BOOL_TWEAK(tr("tweak-text", "Render on radar:"), ExplosionEffect, radar);
+    ADD_BOOL_TWEAK(tr("tweak-text", "Electrical explosion:"), ExplosionEffect, electrical);
+
+    // BeamEffect component, visual beam effect
+    ADD_PAGE(tr("tweak-tab", "Beam effect"), BeamEffect);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Remaining lifetime:"), BeamEffect, lifetime);
+    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Fade amount per tick:"), BeamEffect, fade_speed);
+    // TODO: Use other tweak types in other PRs
+    // ADD_ENTITY_TWEAK(tr("tweak-text", "Source:"), BeamEffect, source);
+    // ADD_VEC3_TWEAK(tr("tweak-text", "Source offset:"), BeamEffect, source_offset);
+    // ADD_ENTITY_TWEAK(tr("tweak-text", "Target:"), BeamEffect, target);
+    // ADD_VEC3_TWEAK(tr("tweak-text", "Target offset:"), BeamEffect, target_offset);
+    // ADD_VEC2_TWEAK(tr("tweak-text", "Target location:"), BeamEffect, target_location);
+    // ADD_VEC3_TWEAK(tr("tweak-text", "Hit normal:"), BeamEffect, hit_normal);
+    // ADD_COLOR_TWEAK(tr("tweak-text", "Beam color:"), BeamEffect, beam_color);
+    ADD_TEXT_TWEAK(tr("tweak-text", "Beam texture:"), BeamEffect, beam_texture);
+    ADD_BOOL_TWEAK(tr("tweak-text", "Show fire ring:"), BeamEffect, fire_ring);
+
     ADD_PAGE(tr("tweak-tab", "Radar obstruction"), RadarBlock);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Radius:"), RadarBlock, range);
     ADD_BOOL_TWEAK(tr("tweak-text", "Obstructs radar behind:"), RadarBlock, behind);
+
+    ADD_PAGE(tr("tweak-tab", "Never radar blocked"), NeverRadarBlocked);
+    ADD_LABEL(tr("tweak-text", "An entity with this component can't be blocked by radar obstructions"));
 
     ADD_PAGE(tr("tweak-tab", "Gravity"), Gravity);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Radius:"), Gravity, range);
