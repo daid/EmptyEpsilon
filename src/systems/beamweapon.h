@@ -1,9 +1,13 @@
 #pragma once
 
 #include "ecs/system.h"
+#include "graphics/renderTarget.h"
 #include "systems/rendering.h"
 #include "systems/radar.h"
 #include "components/beamweapon.h"
+
+// Draw a beam's firing or turret arc.
+void drawBeamArc(sp::RenderTarget& renderer, glm::vec2 arc_center, float angle0, float arc_angle, float arc_radius, glm::u8vec4 color);
 
 class BeamWeaponSystem : public sp::ecs::System, public Render3DInterface<BeamEffect, true>, public RenderRadarInterface<BeamWeaponSys, 20, RadarRenderSystem::FlagShortRange>, public RenderRadarInterface<BeamEffect, 21, RadarRenderSystem::FlagNone>
 {
