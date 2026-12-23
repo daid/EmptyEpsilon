@@ -6,9 +6,10 @@
 
 class AimLock;
 class AimLockButton;
+class GuiCombatManeuver;
 class GuiMissileTubeControls;
 class GuiRadarView;
-class GuiCombatManeuver;
+class GuiToggleButton;
 
 class SinglePilotScreen : public GuiOverlay
 {
@@ -23,6 +24,7 @@ private:
     GuiRadarView* radar;
     AimLock* missile_aim;
     AimLockButton* lock_aim;
+    GuiToggleButton* clear_target;
     GuiMissileTubeControls* tube_controls;
     GuiElement* beam_info_box;
     bool drag_rotate;
