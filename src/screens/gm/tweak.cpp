@@ -1,6 +1,8 @@
 #include <i18n.h>
 #include "tweak.h"
 #include "playerInfo.h"
+#include "ai/ai.h"
+
 #include "components/collision.h"
 #include "components/name.h"
 #include "components/ai.h"
@@ -1072,9 +1074,165 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_LABEL(tr("tweak-text", "Jump drive system"));
     ADD_SHIP_SYSTEM_TWEAK(JumpDrive);
 
-    // This fails, so there's no way to remove the AI component from a CPU ship,
-    // which makes it difficult to convert a CPU ship to a player ship.
-    // ADD_PAGE(tr("tweak-tab", "AI ship"), AIController);
+    ADD_PAGE(tr("tweak-tab", "AI controller"), AIController);
+    {
+        // Orders selector
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 60.0f)
+            ->setAttribute("layout", "horizontal");
+
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Orders:\n(use map controls and right-click to set)"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 50.0f);
+
+        auto ui = new GuiSelectorTweak(row, "",
+            [this](int index, string value)
+            {
+                if (auto ai = entity.getComponent<AIController>())
+                    ai->orders = static_cast<AIOrder>(index);
+            }
+        );
+
+        // TODO: Single-source this mapping
+
+        // Display-only strings for localization. Case is inconsistent in
+        // ordercpu context.
+        const string order_names[] = {
+            tr("orderscpu", "Idle"),
+            tr("orderscpu", "Roaming"),
+            tr("orderscpu", "Retreat"),
+            tr("orderscpu", "Stand Ground"),
+            tr("orderscpu", "Defend Location"),
+            tr("orderscpu", "Defend Target"),
+            tr("orderscpu", "Fly in formation"),
+            tr("orderscpu", "Fly towards"),
+            tr("orderscpu", "Fly towards (ignore all)"),
+            tr("orderscpu", "Dock"),
+            tr("orderscpu", "Attack")
+        };
+
+        for (int i = 0; i < 11; i++)
+            ui->addEntry(order_names[i], string(i));
+
+        ui->update_func = [this]() -> int
+        {
+            if (auto ai = entity.getComponent<AIController>())
+                return static_cast<int>(ai->orders);
+
+            return -1;
+        };
+
+        // TODO: Must have a GM tweak control to select/report an entity to
+        // set orders that require a target, and there's already an interface
+        // for that (right-click entity on GM screen). So disable the orders
+        // selector until we have that, so it at least functions as a reporter.
+        ui->disable();
+    }
+    {
+        // AI behavior selector
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 60.0f)
+            ->setAttribute("layout", "horizontal");
+
+        auto label = new GuiLabel(row, "", tr("tweak-text", "AI behavior:\n(set only, cleared immediately)"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 50.0f);
+
+        // TODO: Single-source this mapping
+        // AIFactory uses literal strings, don't localize these
+        static const char* ai_names[] = {"default", "evasion", "fighter", "missilevolley"};
+
+        // String mapping for localization
+        const string ai_display_names[] = {
+            tr("aifactory", "Default"),
+            tr("aifactory", "Evasion"),
+            tr("aifactory", "Fighter"),
+            tr("aifactory", "Missile volley")
+        };
+
+        auto ui = new GuiSelectorTweak(row, "",
+            [this](int index, string value)
+            {
+                if (auto ai = entity.getComponent<AIController>())
+                {
+                    if (index >= 0 && index < 4)
+                        ai->new_name = ai_names[index];
+                }
+            }
+        );
+
+        for (int i = 0; i < 4; i++)
+            ui->addEntry(ai_display_names[i], string(i));
+
+        // TODO: AIFactory needs to be able to report the active behavior,
+        // because new_name is cleared as soon as it's applied.
+        ui->update_func = [this]() -> int
+        {
+            if (auto ai = entity.getComponent<AIController>())
+            {
+                for (int i = 0; i < 4; i++)
+                    if (ai->new_name == ai_names[i]) return i;
+            }
+
+            return -1;
+        };
+    }
+    {
+        // Order target location X text field
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Target location X:"), 20.0f);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        auto ui = new GuiTextTweak(row);
+        ui->update_func = [this]() -> string
+        {
+            if (auto ai = entity.getComponent<AIController>())
+                return string(ai->order_target_location.x, 1);
+
+            return "";
+        };
+        ui->callback([this](string text)
+        {
+            if (auto ai = entity.getComponent<AIController>())
+                ai->order_target_location.x = text.toFloat();
+        });
+    }
+    {
+        // Order target location Y text field
+        auto row = new GuiElement(new_page->tweaks, "");
+        row
+            ->setSize(GuiElement::GuiSizeMax, 30.0f)
+            ->setAttribute("layout", "horizontal");
+
+        auto label = new GuiLabel(row, "", tr("tweak-text", "Target location Y:"), 20);
+        label
+            ->setAlignment(sp::Alignment::CenterRight)
+            ->setSize(GuiElement::GuiSizeMax, 30.0f);
+
+        auto ui = new GuiTextTweak(row);
+        ui->update_func = [this]() -> string
+        {
+            if (auto ai = entity.getComponent<AIController>())
+                return string(ai->order_target_location.y, 1);
+
+            return "";
+        };
+        ui->callback([this](string text)
+        {
+            if (auto ai = entity.getComponent<AIController>())
+                ai->order_target_location.y = text.toFloat();
+        });
+    }
 
     ADD_PAGE(tr("tweak-tab", "Player ship"), PlayerControl);
     ADD_UPPER_TEXT_TWEAK(tr("tweak-text", "Control code:"), PlayerControl, control_code);
