@@ -186,8 +186,10 @@ GuiObjectCreationView::GuiObjectCreationView(GuiContainer* owner)
     model_view = new GuiRotatingModelView(model_area, "MODEL_PREVIEW", preview_entity);
     model_view->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
-    description = new GuiScrollText(col3, "DESCRIPTION", "");
-    description->setAttribute("stretch", "true");
+    description = new GuiScrollFormattedText(col3, "DESCRIPTION", "");
+    description
+        ->setTextSize(24.0f)
+        ->setAttribute("stretch", "true");
 
     (new GuiButton(col1, "CLOSE_BUTTON", tr("button", "Cancel"), [this]() {
         if (preview_entity)
