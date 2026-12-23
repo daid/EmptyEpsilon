@@ -896,7 +896,14 @@ void CrewPositionSelection::onUpdate()
     }
 
     if (crew_text.empty()) crew_text = tr("No crew members assigned");
-    main_screen_button->setText(crew_position_selected ? tr("Main screen (split)") : tr("Main screen"));
+    string main_screen_state = tr("Main screen");
+    if (crew_position_selected)
+    {
+        main_screen_state = PreferencesManager::get("split_view_sync", "1") == "1"
+            ? tr("Main screen (split)")
+            : tr("External view (split)");
+    }
+    main_screen_button->setText(main_screen_state);
 
     station_players->setText(crew_text);
     ready_button->setEnable(main_screen_button->getValue() || window_button->getValue() || crew_position_selected);
