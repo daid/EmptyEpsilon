@@ -664,7 +664,18 @@ private:
         ui->val_update_func = [this, ui]() -> float { if (auto v = entity.getComponent<COMPONENT>()) return static_cast<float>(v->VALUE); return ui->val_input->getText().toFloat(); }; \
         ui->max_update_func = [this, ui]() -> float { if (auto v = entity.getComponent<COMPONENT>()) return static_cast<float>(v->MAX_VALUE); return ui->max_input->getText().toFloat(); }; \
         ui->val_callback = [this](float val) { if (auto v = entity.getComponent<COMPONENT>()) { val = std::min(val, static_cast<float>(v->MAX_VALUE)); v->VALUE = static_cast<std::remove_reference_t<decltype(v->VALUE)>>(val); } }; \
-        ui->max_callback = [this](float val) { if (auto v = entity.getComponent<COMPONENT>()) v->MAX_VALUE = static_cast<std::remove_reference_t<decltype(v->MAX_VALUE)>>(val); }; \
+        ui->max_callback = [this](float val) { if (auto v = entity.getComponent<COMPONENT>()) { v->MAX_VALUE = static_cast<std::remove_reference_t<decltype(v->MAX_VALUE)>>(val); val = std::min(static_cast<float>(v->VALUE), static_cast<float>(v->MAX_VALUE)); v->VALUE = static_cast<std::remove_reference_t<decltype(val)>>(val); } }; \
+    } while(0)
+#define ADD_VALUE_MAX_TWEAK_GS(LABEL, COMPONENT, GET_VALUE, SET_VALUE, GET_MAX_VALUE, SET_MAX_VALUE, PRECISION) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
+        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        auto ui = new GuiValueMaxTweak(row); \
+        ui->setDisplayPrecision(PRECISION); \
+        ui->val_update_func = [this, ui]() -> float { if (auto v = entity.getComponent<COMPONENT>()) return static_cast<float>(v->GET_VALUE()); return ui->val_input->getText().toFloat(); }; \
+        ui->max_update_func = [this, ui]() -> float { if (auto v = entity.getComponent<COMPONENT>()) return static_cast<float>(v->GET_MAX_VALUE()); return ui->max_input->getText().toFloat(); }; \
+        ui->val_callback = [this](float val) { if (auto v = entity.getComponent<COMPONENT>()) { v->SET_VALUE(static_cast<std::remove_reference_t<decltype(v->GET_VALUE())>>(val)); /* Setter should validate */ } }; \
+        ui->max_callback = [this](float val) { if (auto v = entity.getComponent<COMPONENT>()) v->SET_MAX_VALUE(static_cast<std::remove_reference_t<decltype(v->GET_MAX_VALUE())>>(val)); /* Setter should validate */ }; \
     } while(0)
 #define ADD_VECTOR(LABEL, COMPONENT, VECTOR) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
@@ -977,7 +988,7 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_BOOL_TWEAK(tr("tweak-text", "Auto levels:"), Coolant, auto_levels);
 
     ADD_PAGE(tr("tweak-tab", "Hull"), Hull);
-    ADD_VALUE_MAX_TWEAK(tr("tweak-text", "Hull (current/max):"), Hull, current, max, 1);
+    ADD_VALUE_MAX_TWEAK_GS(tr("tweak-text", "Hull (current/max):"), Hull, getCurrent, setCurrent, getMax, setMax, 1);
     ADD_BOOL_TWEAK(tr("tweak-text", "Allow destruction:"), Hull, allow_destruction);
     ADD_NUM_BAR_TWEAK(tr("tweak-text", "Damage indicator:"), Hull, 0.0f, 1.5f, damage_indicator);
 
