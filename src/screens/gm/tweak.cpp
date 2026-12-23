@@ -9,6 +9,7 @@
 #include "components/comms.h"
 #include "components/coolant.h"
 #include "components/docking.h"
+#include "components/faction.h"
 #include "components/gravity.h"
 #include "components/hacking.h"
 #include "components/hull.h"
@@ -273,6 +274,80 @@ public:
         GuiSelector::onDraw(target);
     }
     std::function<int()> update_func;
+};
+// GuiSelector for tweaking an assigned Faction entity. On the GM screen, this
+// is mostly redundant with the faction_selector.
+class GuiFactionSelectorTweak : public GuiSelector
+{
+public:
+    GuiFactionSelectorTweak(GuiContainer* owner, string id, GuiSelector::func_t callback)
+    : GuiSelector(owner, id, callback)
+    {
+        setSize(GuiElement::GuiSizeMax, 30.0f);
+        setTextSize(20.0f);
+        addEntry(tr("tweak-faction", "(None)"), "");
+        sortByName();
+    }
+
+    virtual void onDraw(sp::RenderTarget& target) override
+    {
+        updateFactionList();
+        if (update_func)
+        {
+            if (auto faction_entity = update_func())
+            {
+                // Find faction in list.
+                string search_key = faction_entity.toString();
+                for (int i = 0; i < entryCount(); i++)
+                {
+                    if (getEntryValue(i) == search_key)
+                    {
+                        if (getSelectionIndex() != i) setSelectionIndex(i);
+                        break;
+                    }
+                }
+            }
+            else setSelectionIndex(0);
+        }
+
+        GuiSelector::onDraw(target);
+    }
+
+    std::function<sp::ecs::Entity()> update_func;
+
+private:
+    // Only update faction list every 1 second to avoid performance issues.
+    void updateFactionList()
+    {
+        int current_selection = getSelectionIndex();
+        string current_value = current_selection >= 0 ? getEntryValue(current_selection) : "";
+
+        // Clear all except "(None)" entry
+        while (entryCount() > 1) removeEntry(entryCount() - 1);
+
+        // Add all factions
+        for (auto [entity, faction_info] : sp::ecs::Query<FactionInfo>())
+            addEntry(faction_info.locale_name, entity.toString());
+
+        // Sort list alphabetically by display name.
+        sortByName();
+
+        // Restore selection if faction still exists.
+        if (!current_value.empty())
+        {
+            for (int i = 0; i < entryCount(); i++)
+            {
+                if (getEntryValue(i) == current_value)
+                {
+                    setSelectionIndex(i);
+                    return;
+                }
+            }
+        }
+
+        // Default to (None).
+        setSelectionIndex(0);
+    }
 };
 // A GuiElement that tweaks a float value between 0-360 using a rotation dial.
 // Unlike most tweak elements, this takes up two row heights.
@@ -666,6 +741,19 @@ private:
         ui->val_callback = [this](float val) { if (auto v = entity.getComponent<COMPONENT>()) { val = std::min(val, static_cast<float>(v->MAX_VALUE)); v->VALUE = static_cast<std::remove_reference_t<decltype(v->VALUE)>>(val); } }; \
         ui->max_callback = [this](float val) { if (auto v = entity.getComponent<COMPONENT>()) v->MAX_VALUE = static_cast<std::remove_reference_t<decltype(v->MAX_VALUE)>>(val); }; \
     } while(0)
+#define ADD_FACTION_SELECTOR_TWEAK(LABEL, COMPONENT, VALUE) do { \
+        auto row = new GuiElement(new_page->tweaks, ""); \
+        row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal"); \
+        (new GuiLabel(row, "", LABEL, 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax); \
+        auto ui = new GuiFactionSelectorTweak(row, "FACTION_SELECTOR", [this](int index, string value) { \
+            if (auto v = entity.getComponent<COMPONENT>()) v->VALUE = value.empty() ? sp::ecs::Entity() : sp::ecs::Entity::fromString(value); }); \
+        ui->update_func = [this, ui]() -> sp::ecs::Entity { \
+            if (auto v = entity.getComponent<COMPONENT>()) return v->VALUE; \
+            int idx = ui->getSelectionIndex(); \
+            if (idx < 0) return sp::ecs::Entity(); \
+            string val = ui->getEntryValue(idx); \
+            return val.empty() ? sp::ecs::Entity() : sp::ecs::Entity::fromString(val); }; \
+    } while(0)
 #define ADD_VECTOR(LABEL, COMPONENT, VECTOR) do { \
         auto row = new GuiElement(new_page->tweaks, ""); \
         row->setSize(GuiElement::GuiSizeMax, 30)->setAttribute("layout", "horizontal"); \
@@ -925,10 +1013,63 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
 
     //Scan State component
     ADD_PAGE(tr("tweak-tab", "Scan State"), ScanState);
-    ADD_BOOL_TWEAK(tr("tweak-text", "Allow simple scan:"), ScanState, allow_simple_scan);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Scan Complexity:"), ScanState, complexity);
-    ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Scan Depth:"), ScanState, depth);
-
+    ADD_BOOL_TWEAK(tr("tweak-text", "Use both simple and full scan stages"), ScanState, allow_simple_scan);
+    ADD_INT_SLIDER_TWEAK(tr("tweak-text", "Custom complexity:"), ScanState, -1, 4, complexity);
+    ADD_INT_SLIDER_TWEAK(tr("tweak-text", "Custom depth:"), ScanState, -1, 10, depth);
+    ADD_LABEL(tr("tweak-text", "Value of -1 uses server defaults"));
+    ADD_LABEL_BG(tr("tweak-text", "Per-faction scan states"));
+    ADD_LABEL(tr("tweak-text", "List might remain empty until scan state has changed"));
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal");
+        (new GuiLabel(row, "", tr("tweak-text", "Entries:"), 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+        vector_selector = new GuiVectorTweak(row, "VECTOR_SELECTOR");
+        vector_selector->update_func = [this]() -> size_t {
+            auto v = entity.getComponent<ScanState>();
+            return v ? v->per_faction.size() : 0;
+        };
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal");
+        (new GuiLabel(row, "", tr("tweak-text", "Faction:"), 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+        auto ui = new GuiFactionSelectorTweak(row, "FACTION_SELECTOR", [](int index, string value) {});
+        ui->update_func = [this, vector_selector]() -> sp::ecs::Entity {
+            auto v = entity.getComponent<ScanState>();
+            int selected = vector_selector->getSelectionIndex();
+            if (v && selected >= 0 && selected < static_cast<int>(v->per_faction.size()))
+                return v->per_faction[selected].faction;
+            return sp::ecs::Entity();
+        };
+        ui->disable();
+    }
+    {
+        auto row = new GuiElement(new_page->tweaks, "");
+        row->setSize(GuiElement::GuiSizeMax, 30.0f)->setAttribute("layout", "horizontal");
+        (new GuiLabel(row, "", tr("tweak-text", "State:"), 20.0f))->setAlignment(sp::Alignment::CenterRight)->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
+        auto ui = new GuiSelectorTweak(row, "SCAN_STATE", [this, vector_selector](int index, string value) {
+            if (auto v = entity.getComponent<ScanState>())
+            {
+                int selected = vector_selector->getSelectionIndex();
+                if (selected >= 0 && selected < static_cast<int>(v->per_faction.size()))
+                {
+                    v->per_faction[selected].state = static_cast<ScanState::State>(index);
+                    v->per_faction_dirty = true;
+                }
+            }
+        });
+        ui->addEntry(tr("tweak-text", "Not scanned"), "0");
+        ui->addEntry(tr("tweak-text", "Friend or Foe identified"), "1");
+        ui->addEntry(tr("tweak-text", "Simple scan"), "2");
+        ui->addEntry(tr("tweak-text", "Fully scanned"), "3");
+        ui->update_func = [this, vector_selector]() -> int {
+            auto v = entity.getComponent<ScanState>();
+            int selected = vector_selector->getSelectionIndex();
+            if (v && selected >= 0 && selected < static_cast<int>(v->per_faction.size()))
+                return static_cast<int>(v->per_faction[selected].state);
+            return 0;
+        };
+    }
     // Transform component, custom implementation since it uses functions
     // instead of direct access to members
     ADD_PAGE(tr("tweak-tab", "Transform"), sp::Transform);
@@ -970,6 +1111,11 @@ GuiEntityTweak::GuiEntityTweak(GuiContainer* owner)
     ADD_PAGE(tr("tweak-tab", "Type name"), TypeName);
     ADD_TEXT_TWEAK(tr("tweak-text", "Type name:"), TypeName, type_name);
     ADD_TEXT_TWEAK(tr("tweak-text", "Localized:"), TypeName, localized);
+
+    // Redundant with GM screen faction selector, but this allows addition/
+    // removal of the component itself.
+    ADD_PAGE(tr("tweak-tab", "Faction"), Faction);
+    ADD_FACTION_SELECTOR_TWEAK(tr("tweak-text", "Faction:"), Faction, entity);
 
     ADD_PAGE(tr("tweak-tab", "Coolant"), Coolant);
     ADD_NUM_TEXT_TWEAK(tr("tweak-text", "Max:"), Coolant, max);
