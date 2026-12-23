@@ -11,6 +11,10 @@
 #include "components/player.h"
 #include "components/name.h"
 
+#ifdef DEBUG
+#include "debugTextures.h"
+#endif
+
 #include "screenComponents/indicatorOverlays.h"
 #include "screenComponents/scrollingBanner.h"
 #include "screenComponents/helpOverlay.h"
@@ -58,6 +62,16 @@ CinematicViewScreen::CinematicViewScreen(RenderLayer* render_layer)
     camera_lock_cycle_toggle->setValue(false)->setPosition(670, -20, sp::Alignment::BottomLeft)->setSize(300, 50)->hide();
     cycle_time = 0.0f;
 
+#ifdef DEBUG
+    // Base map override for every model in view, cleared when this screen dies.
+    debug_base_selector = new GuiSelector(this, "DEBUG_BASE_TEXTURE_SELECTOR", [](int index, string value) {
+        setDebugBaseTexture(static_cast<DebugBaseTexture>(index));
+    });
+    debug_base_selector->setOptions({"Model", "Checker", "Mip chart"})
+        ->setSelectionIndex(0)
+        ->setPosition(20, -140, sp::Alignment::BottomLeft)->setSize(300, 50)->hide();
+#endif
+
     new GuiIndicatorOverlays(this);
 
     (new GuiScrollingBanner(this))->setPosition(0, 0)->setSize(GuiElement::GuiSizeMax, 100);
@@ -71,6 +85,14 @@ CinematicViewScreen::CinematicViewScreen(RenderLayer* render_layer)
     keyboard_help->setText(keyboard_cinematic);
     keyboard_help->moveToFront();
 }
+
+#ifdef DEBUG
+CinematicViewScreen::~CinematicViewScreen()
+{
+    // Leaving the view must not leave the world rendered from a debug texture.
+    setDebugBaseTexture(DebugBaseTexture::Model);
+}
+#endif
 
 void CinematicViewScreen::update(float delta)
 {
@@ -97,11 +119,17 @@ void CinematicViewScreen::update(float delta)
             camera_lock_selector->hide();
             camera_lock_tot_toggle->hide();
             camera_lock_cycle_toggle->hide();
+#ifdef DEBUG
+            debug_base_selector->hide();
+#endif
         }
         else {
             camera_lock_toggle->show();
             camera_lock_selector->show();
             camera_lock_tot_toggle->show();
+#ifdef DEBUG
+            debug_base_selector->show();
+#endif
         }
     }
 
