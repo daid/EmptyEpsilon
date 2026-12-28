@@ -11,6 +11,9 @@
 
 void EnergySystem::update(float delta)
 {
+    // Run on server only.
+    if (!game_server) return;
+
     for(auto[entity, reactor] : sp::ecs::Query<Reactor>()) {
         // Consume power based on subsystem requests and state.
         float net_power = 0.0;

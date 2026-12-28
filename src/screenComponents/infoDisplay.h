@@ -11,9 +11,9 @@ public:
 private:
     bool show_delta = false;
 
-    float previous_energy_measurement = 0.0f;
-    float previous_energy_level = 0.0f;
+    float last_update_time = -1.0f;
     float average_energy_delta = 0.0f;
+    std::vector<std::pair<float, float>> energy_samples;
 };
 
 class HeadingInfoDisplay : public GuiKeyValueDisplay

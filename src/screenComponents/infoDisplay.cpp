@@ -24,30 +24,38 @@ void EnergyInfoDisplay::onUpdate()
 {
     auto reactor = my_spaceship.getComponent<Reactor>();
     setVisible(reactor);
-    if (reactor) {
-        if (show_delta) {
-            // Update the energy usage.
-            if (previous_energy_measurement == 0.0f)
+    if (reactor)
+    {
+        if (show_delta)
+        {
+            const float now = engine->getElapsedTime();
+
+            // Cap updates to 20Hz.
+            if (last_update_time < 0.0f || now - last_update_time >= 0.05f)
             {
-                previous_energy_level = reactor->energy;
-                previous_energy_measurement = engine->getElapsedTime();
-            }else{
-                if (previous_energy_measurement != engine->getElapsedTime())
-                {
-                    float delta_t = engine->getElapsedTime() - previous_energy_measurement;
-                    float delta_e = reactor->energy - previous_energy_level;
-                    float delta_e_per_second = delta_e / delta_t;
-                    average_energy_delta = average_energy_delta * 0.99f + delta_e_per_second * 0.01f;
+                last_update_time = now;
 
-                    previous_energy_level = reactor->energy;
-                    previous_energy_measurement = engine->getElapsedTime();
-                }
+                // Record the energy level, then keep the oldest sample within
+                // the measurement window.
+                if (energy_samples.empty() || energy_samples.back().first != now)
+                    energy_samples.emplace_back(now, reactor->energy);
+                // Sample over 2-second windows.
+                while (energy_samples.size() >= 2 && energy_samples[1].first <= now - 2.0f)
+                    energy_samples.erase(energy_samples.begin());
+
+                float delta_t = now - energy_samples.front().first;
+                if (delta_t > 0.0f)
+                    average_energy_delta = (reactor->energy - energy_samples.front().second) / delta_t;
+
+                setValue(tr("{energy} ({delta}/min.)").format({
+                    {"energy", toNearbyIntString(reactor->energy)},
+                    {"delta", toNearbyIntString(average_energy_delta * 60.0f)}
+                }));
             }
-
-            setValue(toNearbyIntString(reactor->energy) + " (" + tr("{energy}/min").format({{"energy", toNearbyIntString(average_energy_delta * 60.0f)}}) + ")");
-        } else {
-            setValue(toNearbyIntString(reactor->energy));
         }
+        else setValue(toNearbyIntString(reactor->energy));
+
+        // Warn via color when energy < 100.
         if (reactor->energy < 100.0f)
             setBackColor(glm::u8vec4(255, 0, 0, 255));
         else
