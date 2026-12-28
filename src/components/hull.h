@@ -15,6 +15,10 @@ public:
     int damaged_by_flags = (1 << int(DamageType::Energy)) | (1 << int(DamageType::Kinetic));
     float damage_indicator = 0.0f;
 
+    float getCurrent() { return current; }
+    void setCurrent(float value) { this->current = std::clamp(value, 0.0f, getMax()); }
+    float getMax() { return max; }
+    void setMax(float value) { this->max = std::max(0.0f, value); if (getCurrent() > value) setCurrent(value); }
     sp::script::Callback on_destruction;
     sp::script::Callback on_taking_damage;
 };
