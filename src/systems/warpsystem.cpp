@@ -81,16 +81,16 @@ void WarpSystem::renderOnRadar(sp::RenderTarget& renderer, sp::ecs::Entity e, gl
     auto color = glm::u8vec4(200, 150, 100, 64);
     if (my_spaceship && Faction::getRelation(my_spaceship, e) == FactionRelation::Enemy)
         color = glm::u8vec4(255, 0, 0, 64);
-    renderer.drawCircleOutline(screen_position, component.range*scale, 2.0f, color);
+    renderer.drawCircleOutline(screen_position, component.getRange() * scale, 2.0f, color);
 }
 
 bool WarpSystem::isWarpJammed(sp::ecs::Entity entity)
 {
     if (auto transform = entity.getComponent<sp::Transform>()) {
         auto position = transform->getPosition();
-        for(auto [entity, jammer, jt] : sp::ecs::Query<WarpJammer, sp::Transform>())
+        for (auto [entity, jammer, jt] : sp::ecs::Query<WarpJammer, sp::Transform>())
         {
-            if (glm::length2(jt.getPosition() - position) < jammer.range * jammer.range)
+            if (glm::length2(jt.getPosition() - position) < jammer.getRange() * jammer.getRange())
                 return true;
         }
     }
@@ -104,12 +104,13 @@ glm::vec2 WarpSystem::getFirstNonJammedPosition(glm::vec2 start, glm::vec2 end)
     sp::ecs::Entity first_jammer;
     float first_jammer_f = startEndLength;
     glm::vec2 first_jammer_q{0.0f, 0.0f};
-    for(auto [entity, jammer, jt] : sp::ecs::Query<WarpJammer, sp::Transform>())
+
+    for (auto [entity, jammer, jt] : sp::ecs::Query<WarpJammer, sp::Transform>())
     {
         float f_inf = glm::dot(startEndDiff, jt.getPosition() - start) / startEndLength;
 	    float f_limited = std::min(std::max(0.0f, f_inf), startEndLength);
         glm::vec2 q_limited = start + startEndDiff / startEndLength * f_limited;
-        if (glm::length2(q_limited - jt.getPosition()) < jammer.range*jammer.range)
+        if (glm::length2(q_limited - jt.getPosition()) < jammer.getRange() * jammer.getRange())
         {
             if (!first_jammer || f_limited < first_jammer_f)
             {
@@ -119,11 +120,10 @@ glm::vec2 WarpSystem::getFirstNonJammedPosition(glm::vec2 start, glm::vec2 end)
             }
         }
     }
-    if (!first_jammer)
-        return end;
+    if (!first_jammer) return end;
 
     auto jt = first_jammer.getComponent<sp::Transform>();
     auto jammer = first_jammer.getComponent<WarpJammer>();
     float d = glm::length(first_jammer_q - jt->getPosition());
-    return first_jammer_q + glm::normalize(start - end) * std::sqrt(jammer->range * jammer->range - d * d);
+    return first_jammer_q + glm::normalize(start - end) * std::sqrt(jammer->getRange() * jammer->getRange() - d * d);
 }
