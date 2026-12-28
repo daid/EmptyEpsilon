@@ -90,6 +90,25 @@ void GuiEntryList::removeEntry(int index)
     entriesChanged();
 }
 
+void GuiEntryList::sortEntries(sort_func func)
+{
+    std::sort(entries.begin(), entries.end(), func);
+}
+
+void GuiEntryList::sortByName()
+{
+    sortEntries([](const GuiEntry& a, const GuiEntry& b) {
+        return a.name < b.name;
+    });
+}
+
+void GuiEntryList::sortByValue()
+{
+    sortEntries([](const GuiEntry& a, const GuiEntry& b) {
+        return a.value < b.value;
+    });
+}
+
 void GuiEntryList::clear()
 {
     entries.clear();
