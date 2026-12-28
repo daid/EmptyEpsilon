@@ -35,6 +35,7 @@ private:
     sp::ecs::Entity entity;
     GuiElement* content;
     std::vector<GuiTweakPage*> pages;
+    bool apply_text_tweaks = true;
 };
 
 #endif//SCREEN_GM_TWEAK_H
