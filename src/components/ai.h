@@ -3,7 +3,7 @@
 #include <memory>
 #include <glm/vec2.hpp>
 #include <ecs/entity.h>
-
+#include <i18n.h>
 
 enum class AIOrder
 {
@@ -30,4 +30,25 @@ public:
 
     std::unique_ptr<ShipAI> ai;
     string new_name = "default";
+
+    // Convert AI orders to string.
+    static string getAIOrderString(AIOrder order)
+    {
+        switch (order)
+        {
+            case AIOrder::Idle:            return tr("ai_order", "Idle");
+            case AIOrder::Roaming:         return tr("ai_order", "Roaming");
+            case AIOrder::Retreat:         return tr("ai_order", "Retreat");
+            case AIOrder::StandGround:     return tr("ai_order", "Stand ground");
+            case AIOrder::DefendLocation:  return tr("ai_order", "Defend location");
+            case AIOrder::DefendTarget:    return tr("ai_order", "Defend target");
+            case AIOrder::FlyFormation:    return tr("ai_order", "Fly in formation");
+            case AIOrder::FlyTowards:      return tr("ai_order", "Fly towards");
+            case AIOrder::FlyTowardsBlind: return tr("ai_order", "Fly towards (ignore all)");
+            case AIOrder::Dock:            return tr("ai_order", "Dock");
+            case AIOrder::Attack:          return tr("ai_order", "Attack");
+        }
+
+        return tr("Unknown");
+    }
 };
