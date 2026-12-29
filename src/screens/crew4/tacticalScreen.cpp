@@ -35,6 +35,7 @@
 #include "gui/gui2_image.h"
 #include "gui/gui2_keyvaluedisplay.h"
 #include "gui/gui2_label.h"
+#include "gui/gui2_togglebutton.h"
 
 TacticalScreen::TacticalScreen(GuiContainer* owner)
 : GuiOverlay(owner, "TACTICAL_SCREEN", GuiTheme::getColor("background"))
@@ -50,33 +51,58 @@ TacticalScreen::TacticalScreen(GuiContainer* owner)
 
     // Short-range tactical radar with a 5U range.
     radar = new GuiRadarView(this, "TACTICAL_RADAR", &targets);
-    radar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 750);
-    radar->setRangeIndicatorStepSize(1000.0)->shortRange()->enableGhostDots()->enableWaypoints()->enableCallsigns()->enableHeadingIndicators()->setStyle(GuiRadarView::Circular);
+    radar
+        ->setRangeIndicatorStepSize(1000.0f)
+        ->shortRange()
+        ->enableGhostDots()
+        ->enableWaypoints()
+        ->enableCallsigns()
+        ->enableHeadingIndicators()
+        ->setStyle(GuiRadarView::Circular)
+        ->setAutoRotating(PreferencesManager::get("tactical_radar_lock", "0") == "1")
+        ->setCallbacks(
+            // Control targeting and piloting with radar interactions.
+            // Mouse down
+            [this](sp::io::Pointer::Button button, glm::vec2 position)
+            {
+                auto last_target = targets.get();
+                targets.setToClosestTo(position, 250.0f, TargetsContainer::Targetable);
+                if (!targets.get()) targets.set(last_target);
 
-    // Control targeting and piloting with radar interactions.
-    radar->setCallbacks(
-        [this](sp::io::Pointer::Button button, glm::vec2 position) {
-            auto last_target = targets.get();
-            targets.setToClosestTo(position, 250, TargetsContainer::Targetable);
-            if (my_spaceship && targets.get() && (targets.get() != last_target)) {
-                my_player_info->commandSetTarget(targets.get());
-                drag_rotate = false;
-            } else if (auto transform = my_spaceship.getComponent<sp::Transform>()) {
-                my_player_info->commandTargetRotation(vec2ToAngle(position - transform->getPosition()));
-                drag_rotate = true;
-            }
-        },
-        [this](glm::vec2 position) {
-            if (drag_rotate) {
-                if (auto transform = my_spaceship.getComponent<sp::Transform>())
+                // On a single tap near a targetable entity, select it.
+                if (my_spaceship && targets.get() && (targets.get() != last_target))
+                {
+                    my_player_info->commandSetTarget(targets.get());
+                    drag_rotate = false;
+                }
+                // If there's no target to select, then rotate us if we exist/aren't
+                // internally docked.
+                else if (auto transform = my_spaceship.getComponent<sp::Transform>())
+                {
                     my_player_info->commandTargetRotation(vec2ToAngle(position - transform->getPosition()));
-            }
-        },
-        [this](glm::vec2 position) {
-            drag_rotate=false;
-        }, nullptr
-    );
-    radar->setAutoRotating(PreferencesManager::get("tactical_radar_lock","0")=="1");
+                    drag_rotate = true;
+                }
+            },
+            // Mouse drag
+            [this](glm::vec2 position)
+            {
+                // If we're dragging, rotate us toward the drag point.
+                if (drag_rotate)
+                {
+                    if (auto transform = my_spaceship.getComponent<sp::Transform>())
+                        my_player_info->commandTargetRotation(vec2ToAngle(position - transform->getPosition()));
+                }
+            },
+            // Mouse up
+            [this](glm::vec2 position)
+            {
+                drag_rotate = false;
+            },
+            // Mouse wheel
+            nullptr
+        )
+        ->setPosition(0.0f, 0.0f, sp::Alignment::Center)
+        ->setSize(GuiElement::GuiSizeMatchHeight, 750.0f);
 
     auto stats = new GuiElement(this, "STATS");
     stats->setPosition(20, 100, sp::Alignment::TopLeft)->setSize(240, 160)->setAttribute("layout", "vertical");
@@ -116,9 +142,25 @@ TacticalScreen::TacticalScreen(GuiContainer* owner)
     missile_aim = new AimLock(this, "MISSILE_AIM", radar, -90, 360 - 90, 0, [this](float value){
         tube_controls->setMissileTargetAngle(value);
     });
-    missile_aim->hide()->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 800);
+    missile_aim
+        ->setPosition(0.0f, 0.0f, sp::Alignment::Center)
+        ->setSize(GuiElement::GuiSizeMatchHeight, 800.0f)
+        ->hide();
     lock_aim = new AimLockButton(this, "LOCK_AIM", tube_controls, missile_aim);
-    lock_aim->setPosition(250, 20, sp::Alignment::TopCenter)->setSize(110, 50);
+    lock_aim
+        ->setPosition(250.0f, 20.0f, sp::Alignment::TopCenter)
+        ->setSize(110.0f, 50.0f);
+
+    clear_target = new GuiToggleButton(this, "CLEAR_TARGET", tr("clear-target", "Clear"),
+        [](bool value)
+        {
+            my_player_info->commandSetTarget(sp::ecs::Entity());
+        }
+    );
+    clear_target
+        ->setIcon("gui/icons/lock")
+        ->setPosition(140.0f, 20.0f, sp::Alignment::TopCenter)
+        ->setSize(110.0f, 50.0f);
 
     // Combat maneuver and propulsion controls in the bottom right corner.
     (new GuiCombatManeuver(this, "COMBAT_MANEUVER"))->setPosition(-20, -390, sp::Alignment::BottomRight)->setSize(200, 150);
@@ -223,6 +265,9 @@ void TacticalScreen::onUpdate()
             my_player_info->commandSetTarget(targets.get());
         }
     }
+    // Clear selected target.
+    if (keys.weapons_clear_target.getDown())
+        my_player_info->commandSetTarget(sp::ecs::Entity());
 
     // Manual missile aiming keybinds.
     auto aim_adjust = keys.weapons_aim_left.getValue() - keys.weapons_aim_right.getValue();
@@ -231,4 +276,10 @@ void TacticalScreen::onUpdate()
         missile_aim->setValue(missile_aim->getValue() - 5.0f * aim_adjust);
         tube_controls->setMissileTargetAngle(missile_aim->getValue());
     }
+
+    // Light up clear target button if a target is selected.
+    const bool has_target = targets.getTargets().size() > 0;
+    clear_target
+        ->setValue(has_target)
+        ->setEnable(has_target);
 }

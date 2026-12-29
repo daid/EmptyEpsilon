@@ -40,6 +40,7 @@
 #include "gui/gui2_image.h"
 #include "gui/gui2_keyvaluedisplay.h"
 #include "gui/gui2_label.h"
+#include "gui/gui2_togglebutton.h"
 
 SinglePilotScreen::SinglePilotScreen(GuiContainer* owner)
 : GuiOverlay(owner, "SINGLEPILOT_SCREEN", GuiTheme::getColor("background"))
@@ -56,31 +57,57 @@ SinglePilotScreen::SinglePilotScreen(GuiContainer* owner)
 
     // 5U tactical radar with piloting features.
     radar = new GuiRadarView(this, "TACTICAL_RADAR", &targets);
-    radar->setPosition(0, 0, sp::Alignment::Center)->setSize(GuiElement::GuiSizeMatchHeight, 650);
-    radar->setRangeIndicatorStepSize(1000.0)->shortRange()->enableGhostDots()->enableWaypoints()->enableCallsigns()->enableHeadingIndicators()->setStyle(GuiRadarView::Circular);
-    radar->setCallbacks(
-        [this](sp::io::Pointer::Button button, glm::vec2 position) {
-            auto last_target = targets.get();
-            targets.setToClosestTo(position, 250, TargetsContainer::Targetable);
-            if (my_spaceship && targets.get() && (targets.get() != last_target)) {
-                my_player_info->commandSetTarget(targets.get());
-                drag_rotate = false;
-            } else if (auto transform = my_spaceship.getComponent<sp::Transform>()) {
-                my_player_info->commandTargetRotation(vec2ToAngle(position - transform->getPosition()));
-                drag_rotate = true;
-            }
-        },
-        [this](glm::vec2 position) {
-            if (drag_rotate) {
-                if (auto transform = my_spaceship.getComponent<sp::Transform>())
+    radar
+        ->setRangeIndicatorStepSize(1000.0f)
+        ->shortRange()
+        ->enableGhostDots()
+        ->enableWaypoints()
+        ->enableCallsigns()
+        ->enableHeadingIndicators()
+        ->setStyle(GuiRadarView::Circular)
+        ->setCallbacks(
+            // Control targeting and piloting with radar interactions.
+            // Mouse down
+            [this](sp::io::Pointer::Button button, glm::vec2 position)
+            {
+                auto last_target = targets.get();
+                targets.setToClosestTo(position, 250.0f, TargetsContainer::Targetable);
+
+                // On a single tap near a targetable entity, select it.
+                if (my_spaceship && targets.get() && (targets.get() != last_target))
+                {
+                    my_player_info->commandSetTarget(targets.get());
+                    drag_rotate = false;
+                }
+                // If there's no target to select, then rotate us if we exist/aren't
+                // internally docked.
+                else if (auto transform = my_spaceship.getComponent<sp::Transform>())
+                {
                     my_player_info->commandTargetRotation(vec2ToAngle(position - transform->getPosition()));
-            }
-        },
-        [this](glm::vec2 position) {
-           drag_rotate=false;
-        }, nullptr
-    );
-    radar->setAutoRotating(PreferencesManager::get("single_pilot_radar_lock","0")=="1");
+                    drag_rotate = true;
+                }
+            },
+            // Mouse drag
+            [this](glm::vec2 position)
+            {
+                // If we're dragging, rotate us toward the drag point.
+                if (drag_rotate)
+                {
+                    if (auto transform = my_spaceship.getComponent<sp::Transform>())
+                        my_player_info->commandTargetRotation(vec2ToAngle(position - transform->getPosition()));
+                }
+            },
+            // Mouse up
+            [this](glm::vec2 position)
+            {
+                drag_rotate = false;
+            },
+            // Mouse wheel
+            nullptr
+        )
+        ->setAutoRotating(PreferencesManager::get("single_pilot_radar_lock", "0") == "1")
+        ->setPosition(0.0f, 0.0f, sp::Alignment::Center)
+        ->setSize(GuiElement::GuiSizeMatchHeight, 650.0f);
 
     // Ship stats and combat maneuver at bottom right corner of left panel.
     combat_maneuver = new GuiCombatManeuver(this, "COMBAT_MANEUVER");
@@ -137,9 +164,23 @@ SinglePilotScreen::SinglePilotScreen(GuiContainer* owner)
     (new GuiCommsOverlay(this))->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
     (new GuiShieldsEnableButton(this, "SHIELDS_ENABLE"))->setPosition(520, 20, sp::Alignment::TopLeft)->setSize(250, 50);
 
+    // Button to clear the currently selected target.
+    clear_target = new GuiToggleButton(this, "CLEAR_TARGET", tr("clear-target", "Clear"),
+        [](bool value)
+        {
+            my_player_info->commandSetTarget(sp::ecs::Entity());
+        }
+    );
+    clear_target
+        ->setIcon("gui/icons/lock")
+        ->setPosition(250.0f, 20.0f, sp::Alignment::TopCenter)
+        ->setSize(110.0f, 50.0f);
+
     // Missile lock button near top right of left panel.
     lock_aim = new AimLockButton(this, "LOCK_AIM", tube_controls, missile_aim);
-    lock_aim->setPosition(250, 70, sp::Alignment::TopCenter)->setSize(130, 50);
+    lock_aim
+        ->setPosition(250.0f, 70.0f, sp::Alignment::TopCenter)
+        ->setSize(110.0f, 50.0f);
 
     (new GuiCustomShipFunctions(this, CrewPosition::singlePilot, ""))->setPosition(-20, 120, sp::Alignment::TopRight)->setSize(250, GuiElement::GuiSizeMax);
 }
@@ -235,6 +276,9 @@ void SinglePilotScreen::onUpdate()
             my_player_info->commandSetTarget(targets.get());
         }
     }
+    // Clear selected target.
+    if (keys.weapons_clear_target.getDown())
+        my_player_info->commandSetTarget(sp::ecs::Entity());
 
     // Manual missile aiming keybinds.
     auto aim_adjust = keys.weapons_aim_left.getValue() - keys.weapons_aim_right.getValue();
@@ -243,4 +287,10 @@ void SinglePilotScreen::onUpdate()
         missile_aim->setValue(missile_aim->getValue() - 5.0f * aim_adjust);
         tube_controls->setMissileTargetAngle(missile_aim->getValue());
     }
+
+    // Light up clear target button if a target is selected.
+    const bool has_target = targets.getTargets().size() > 0;
+    clear_target
+        ->setValue(has_target)
+        ->setEnable(has_target);
 }

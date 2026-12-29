@@ -6,6 +6,7 @@
 
 class AimLock;
 class AimLockButton;
+class GuiToggleButton;
 class GuiMissileTubeControls;
 class GuiRadarView;
 
@@ -21,6 +22,7 @@ private:
     GuiRadarView* radar;
     AimLock* missile_aim;
     AimLockButton* lock_aim;
+    GuiToggleButton* clear_target;
     GuiMissileTubeControls* tube_controls;
     GuiElement* beam_info_box;
     bool drag_rotate;
