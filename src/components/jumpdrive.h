@@ -21,11 +21,14 @@ public:
     float delay = 0.0f;        //[output]
     float just_jumped = 0.0f; //[output] used for visual effect after jumping.
 
-    float get_recharge_rate() { return Tween<float>::linear(getSystemEffectiveness(), 0.0, 1.0, -0.25, 1.0); }
-    int get_seconds_to_jump() {
+    float getRechargeRate() { return Tween<float>::linear(getSystemEffectiveness(), 0.0, 1.0, -0.25, 1.0); }
+    int getSecondsToJump()
+    {
         if (getSystemEffectiveness() <= 0.0f)
             return std::numeric_limits<int>::max();
+        else if (delay <= 0.0f)
+            return static_cast<int>(ceilf((activation_delay / getSystemEffectiveness())));
         else
-            return int(ceilf((activation_delay * (delay / activation_delay)) / getSystemEffectiveness()));
+            return static_cast<int>(ceilf((activation_delay * (delay / activation_delay)) / getSystemEffectiveness()));
     }
 };

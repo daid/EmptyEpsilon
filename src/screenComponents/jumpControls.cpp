@@ -61,7 +61,7 @@ void GuiJumpControls::onDraw(sp::RenderTarget& target)
     // If a jump is in progress, disable the slider.
     else if (jump->delay > 0.0f)
     {
-        if (jump->get_seconds_to_jump() == std::numeric_limits<int>::max())
+        if (jump->getSecondsToJump() == std::numeric_limits<int>::max())
         {
             // TRANSLATORS: Treat "Jump delayed" as one phrase.
             label
@@ -73,7 +73,7 @@ void GuiJumpControls::onDraw(sp::RenderTarget& target)
             // TRANSLATORS: Treat "Jump in {delay} sec." as one phrase.
             label
                 ->setKey(tr("jumpcontrol", "Jump in"))
-                ->setValue(tr("jumpcontrol", "{delay} sec.").format({{"delay", string(jump->get_seconds_to_jump())}}));
+                ->setValue(tr("jumpcontrol", "{delay} sec.").format({{"delay", string(jump->getSecondsToJump())}}));
         }
 
         slider

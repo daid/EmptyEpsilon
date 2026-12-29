@@ -53,7 +53,7 @@ void JumpSystem::update(float delta)
                 jump.delay = 0.f;
             }
         } else {
-            float f = jump.get_recharge_rate();
+            float f = jump.getRechargeRate();
             if (f > 0)
             {
                 if (jump.charge < jump.max_distance)

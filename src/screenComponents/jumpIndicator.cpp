@@ -24,10 +24,10 @@ void GuiJumpIndicator::onDraw(sp::RenderTarget& target)
         auto jump = my_spaceship.getComponent<JumpDrive>();
         if (jump && jump->delay > 0.0f) {
             box->show();
-            if (jump->get_seconds_to_jump() == std::numeric_limits<int>::max())
+            if (jump->getSecondsToJump() == std::numeric_limits<int>::max())
                 label->setText(tr("jumpcontrol", "Jump delayed"));
             else
-                label->setText(tr("Jump in: {delay}").format({{"delay", string(jump->get_seconds_to_jump()) + tr("jumpcontrol", " sec.")}}));
+                label->setText(tr("Jump in: {delay}").format({{"delay", string(jump->getSecondsToJump()) + tr("jumpcontrol", " sec.")}}));
         } else {
             box->hide();
         }
