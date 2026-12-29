@@ -1,9 +1,7 @@
-#ifndef SCREEN_GM_TWEAK_H
-#define SCREEN_GM_TWEAK_H
+#pragma once
 
 #include "gui/gui2_panel.h"
 #include "ecs/entity.h"
-
 
 class GuiButton;
 class GuiListbox;
@@ -34,6 +32,7 @@ public:
     GuiEntityTweak(GuiContainer* owner, bool include_faction_info = false);
 
     void open(sp::ecs::Entity target);
+    virtual void onDraw(sp::RenderTarget& renderer) override;
 
 private:
     bool include_faction_info;
@@ -42,5 +41,3 @@ private:
     GuiListbox* page_list;
     std::vector<GuiTweakPage*> pages;
 };
-
-#endif//SCREEN_GM_TWEAK_H
