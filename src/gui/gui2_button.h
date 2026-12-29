@@ -1,9 +1,8 @@
-#ifndef GUI2_BUTTON_H
-#define GUI2_BUTTON_H
+#pragma once
 
 #include "gui2_element.h"
+#include "theme.h"
 
-class GuiThemeStyle;
 class GuiButton : public GuiElement
 {
 public:
@@ -23,6 +22,9 @@ public:
     GuiButton(GuiContainer* owner, string id, string text, func_t func);
 
     virtual void onDraw(sp::RenderTarget& renderer) override;
+protected:
+    void drawButton(sp::RenderTarget& renderer, const GuiThemeStyle::StateStyle& back, const GuiThemeStyle::StateStyle& front);
+public:
     virtual bool onMouseDown(sp::io::Pointer::Button button, glm::vec2 position, sp::io::Pointer::ID id) override;
     virtual void onMouseUp(glm::vec2 position, sp::io::Pointer::ID id) override;
 
@@ -33,5 +35,3 @@ public:
     string getText() const;
     string getIcon() const;
 };
-
-#endif//GUI2_BUTTON_H
