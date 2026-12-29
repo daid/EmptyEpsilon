@@ -4,6 +4,9 @@
 #include "ecs/entity.h"
 
 class GuiButton;
+class GuiListbox;
+
+std::vector<sp::ecs::Entity> getNonSpatialEntities();
 
 class GuiTweakPage : public GuiElement
 {
@@ -26,13 +29,15 @@ public:
 class GuiEntityTweak : public GuiPanel
 {
 public:
-    GuiEntityTweak(GuiContainer* owner);
+    GuiEntityTweak(GuiContainer* owner, bool include_faction_info = false);
 
     void open(sp::ecs::Entity target);
     virtual void onDraw(sp::RenderTarget& renderer) override;
 
 private:
+    bool include_faction_info;
     sp::ecs::Entity entity;
     GuiElement* content;
+    GuiListbox* page_list;
     std::vector<GuiTweakPage*> pages;
 };

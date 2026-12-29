@@ -13,6 +13,7 @@
 #include "components/ai.h"
 #include "components/radar.h"
 #include "components/faction.h"
+#include "components/database.h"
 #include "components/collision.h"
 #include "components/gravity.h"
 #include "components/hull.h"
@@ -66,6 +67,47 @@ static std::vector<std::pair<string, string>> getGMInfo(sp::ecs::Entity entity)
     ret[trMark("gm_info", "Size")] = getMissileSize();
     */
     return result;
+}
+
+static string getEntityDisplayName(sp::ecs::Entity entity)
+{
+    // FactionInfo and Database entities have their own naming conventions.
+    if (auto info = entity.getComponent<FactionInfo>())
+    {
+        string display_name = info->locale_name.empty()
+            ? (info->name.empty() ? tr("tweak-entity", "(unnamed)") : info->name)
+            : info->locale_name;
+        return tr("tweak-entity", "Faction: {name}").format({{"name", display_name}});
+    }
+    if (auto db = entity.getComponent<Database>())
+    {
+        string display_name = db->name.empty() ? tr("tweak-entity", "(unnamed)") : db->name;
+        if (db->parent)
+        {
+            if (auto parent_db = db->parent.getComponent<Database>())
+            {
+                string parent_name = parent_db->name.empty() ? tr("tweak-entity", "(unnamed)") : parent_db->name;
+                display_name = parent_name + " > " + display_name;
+            }
+        }
+        return tr("tweak-entity", "Database: {name}").format({{"name", display_name}});
+    }
+
+    // Fall back onto TypeName and CallSign if available.
+    string label;
+    if (auto tn = entity.getComponent<TypeName>())
+        label = tn->localized.empty() ? tn->type_name : tn->localized;
+    if (auto cs = entity.getComponent<CallSign>())
+    {
+        if (!label.empty()) label += " ";
+        label += cs->callsign;
+    }
+
+    // If all else fails, use the Entity ID.
+    if (label.empty())
+        label = tr("tweak-entity", "Entity {id}").format({{"id", entity.toString()}});
+
+    return label;
 }
 
 GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
@@ -198,10 +240,93 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
         ->setPosition(20.0f, 70.0f, sp::Alignment::TopLeft)
         ->setSize(250.0f, 50.0f);
 
-    global_message_button = new GuiButton(this, "GLOBAL_MESSAGE_BUTTON", tr("button", "Global message"), [this]() {
-        global_message_entry->show();
-    });
-    global_message_button->setPosition(20, -20, sp::Alignment::BottomLeft)->setSize(250, 50);
+    auto bottom_left_buttons = new GuiElement(this, "");
+    bottom_left_buttons
+        ->setPosition(20.0f, -20.0f, sp::Alignment::BottomLeft)
+        ->setSize(250.0f, 250.0f)
+        ->setAttribute("layout", "verticalbottom");
+
+    global_message_button = new GuiButton(bottom_left_buttons, "GLOBAL_MESSAGE_BUTTON", tr("button", "Global message"),
+        [this]() { global_message_entry->show(); }
+    );
+    global_message_button ->setSize(GuiElement::GuiSizeMax, 50.0f);
+
+    create_button = new GuiButton(bottom_left_buttons, "CREATE_OBJECT_BUTTON", tr("button", "Create..."),
+        [this]() { object_creation_view->show(); });
+    create_button ->setSize(GuiElement::GuiSizeMax, 50.0f);
+
+    cancel_action_button = new GuiToggleButton(bottom_left_buttons, "CANCEL_CREATE_BUTTON", tr("button", "Cancel creation"),
+        [](bool value)
+        {
+            gameGlobalInfo->on_gm_click = nullptr;
+            gameGlobalInfo->on_gm_preview_trace = std::nullopt;
+        }
+    );
+    cancel_action_button
+        ->setValue(true)
+        ->setSize(GuiElement::GuiSizeMax, 50.0f)
+        ->hide();
+
+    (new GuiButton(bottom_left_buttons, "TRANSFORMLESS_ENTITY_BUTTON", tr("tweak-transformless-entity", "Tweak non-spatial"),
+        [this]()
+        {
+            entity_filter->setText("");
+            transformless_entity_list->clear();
+
+            std::vector<std::pair<string, string>> entries;
+            for (auto entity : getNonSpatialEntities())
+                entries.emplace_back(getEntityDisplayName(entity), entity.toString());
+
+            // Sort the list.
+            // TODO: Either split out or wait for the GuiEntryList sort functions.
+            std::sort(entries.begin(), entries.end(),
+                [](const auto& a, const auto& b)
+                {
+                    return a.first.lower() < b.first.lower();
+                }
+            );
+            for (const auto& entry : entries)
+                transformless_entity_list->addEntry(entry.first, entry.second);
+
+            transformless_entity_list->setSelectionIndex(-1);
+            transformless_entity_panel
+                ->show()
+                ->moveToFront();
+        }))
+        ->setTextSize(30.0f)
+        ->setSize(GuiElement::GuiSizeMax, 50.0f);
+
+    tweak_button = new GuiButton(bottom_left_buttons, "TWEAK_OBJECT", tr("button", "Tweak selected"),
+        [this]()
+        {
+            for (auto entity : targets.getTargets())
+            {
+                tweak_dialog->open(entity);
+                break;
+            }
+        }
+    );
+    tweak_button
+        ->setSize(GuiElement::GuiSizeMax, 50.0f)
+        ->hide();
+
+    player_comms_hail = new GuiButton(bottom_left_buttons, "HAIL_PLAYER", tr("button", "Hail player ship"),
+        [this]()
+        {
+            for (auto obj : targets.getTargets())
+            {
+                if (obj.hasComponent<CommsTransmitter>())
+                {
+                    auto cd = getChatDialog(obj);
+                    if (auto transform = obj.getComponent<sp::Transform>())
+                        cd->show()->setPosition(main_radar->worldToScreen(transform->getPosition()))->setSize(300, 300);
+                }
+            }
+        }
+    );
+    player_comms_hail
+        ->setSize(GuiElement::GuiSizeMax, 50.0f)
+        ->hide();
 
     player_ship_selector = new GuiSelector(this, "PLAYER_SHIP_SELECTOR", [this](int index, string value) {
         auto ship = sp::ecs::Entity::fromString(value);
@@ -212,11 +337,6 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
         targets.set(ship);
     });
     player_ship_selector->setPosition(270, -20, sp::Alignment::BottomLeft)->setSize(350, 50);
-
-    create_button = new GuiButton(this, "CREATE_OBJECT_BUTTON", tr("button", "Create..."), [this]() {
-        object_creation_view->show();
-    });
-    create_button->setPosition(20, -70, sp::Alignment::BottomLeft)->setSize(250, 50);
 
     zoom_slider = new GuiRadarZoomSlider(this, "ZOOM_SLIDER", MIN_ZOOM_DISTANCE, MAX_ZOOM_DISTANCE, LONG_RANGE_DISTANCE, main_radar);
     zoom_slider
@@ -241,34 +361,71 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
         ->setPosition(-145.0f, -70.0f, sp::Alignment::BottomRight)
         ->setSize(125.0f, 25.0f);
 
-    cancel_action_button = new GuiButton(this, "CANCEL_CREATE_BUTTON", tr("button", "Cancel"), []() {
-        gameGlobalInfo->on_gm_click = nullptr;
-        gameGlobalInfo->on_gm_preview_trace = std::nullopt;
-    });
-    cancel_action_button->setPosition(20, -70, sp::Alignment::BottomLeft)->setSize(250, 50)->hide();
+    // Menu for entities that lack a Transform component.
+    transformless_entity_panel = new GuiPanel(this, "TRANSFORMLESS_ENTITY_MENU");
+    transformless_entity_panel
+        ->setPosition(0.0f, 0.0f, sp::Alignment::Center)
+        ->setSize(700.0f, 600.0f)
+        ->hide()
+        ->setAttribute("padding", "20");
+    transformless_entity_panel
+        ->setAttribute("layout", "vertical");
 
-    tweak_button = new GuiButton(this, "TWEAK_OBJECT", tr("button", "Tweak"), [this]() {
-        for(auto entity : targets.getTargets())
-        {
-            tweak_dialog->open(entity);
-            break;
-        }
-    });
-    tweak_button->setPosition(20, -120, sp::Alignment::BottomLeft)->setSize(250, 50)->hide();
+    (new GuiLabel(transformless_entity_panel, "", tr("tweak-text", "Entities without a Transform component"), 30.0f))
+        ->setSize(GuiElement::GuiSizeMax, 50.0f);
 
-    player_comms_hail = new GuiButton(this, "HAIL_PLAYER", tr("button", "Hail ship"), [this]() {
-        for(auto obj : targets.getTargets())
-        {
-            if (obj.hasComponent<CommsTransmitter>())
+    entity_filter = new GuiTextEntry(transformless_entity_panel, "ENTITY_FILTER", "");
+    entity_filter
+        ->setTextSize(20.0f)
+        ->callback(
+            [this](string value)
             {
-                auto cd = getChatDialog(obj);
-                if (auto transform = obj.getComponent<sp::Transform>())
-                    cd->show()->setPosition(main_radar->worldToScreen(transform->getPosition()))->setSize(300, 300);
+                value = value.lower();
+                transformless_entity_list->clear();
+
+                std::vector<std::pair<string, string>> entries;
+                for (const auto& entity : getNonSpatialEntities())
+                {
+                    if (getEntityDisplayName(entity).lower().find(value) >= 0)
+                        entries.emplace_back(getEntityDisplayName(entity), entity.toString());
+                }
+                // Sort the list.
+                // TODO: Either split out or wait for the GuiEntryList sort functions.
+                std::sort(entries.begin(), entries.end(),
+                    [](const auto& a, const auto& b)
+                    {
+                        return a.first.lower() < b.first.lower();
+                    }
+                );
+                for (const auto& entry : entries)
+                    transformless_entity_list->addEntry(entry.first, entry.second);
+            }
+        )
+        ->setSize(GuiElement::GuiSizeMax, 30.0f)
+        ->setAttribute("fill_width", "true");
+
+    transformless_entity_list = new GuiListbox(transformless_entity_panel, "",
+        [this](int index, string value)
+        {
+            entity_filter->setText("");
+
+            auto entity = sp::ecs::Entity::fromString(value);
+            if (entity)
+            {
+                transformless_tweak_dialog->open(entity);
+                transformless_entity_panel->hide();
             }
         }
-    });
-    player_comms_hail->setPosition(20, -170, sp::Alignment::BottomLeft)->setSize(250, 50)->hide();
+    );
+    transformless_entity_list
+        ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax);
 
+    (new GuiButton(transformless_entity_panel, "TRANSFORMLESS_ENTITY_CLOSE", tr("button", "Close"),
+        [this]() { transformless_entity_panel->hide(); }))
+        ->setTextSize(30.0f)
+        ->setSize(GuiElement::GuiSizeMax, 50.0f);
+
+    // Setup GM info key/value displays.
     info_layout = new GuiElement(this, "INFO_LAYOUT");
     info_layout->setPosition(-20, 20, sp::Alignment::TopRight)->setSize(300, GuiElement::GuiSizeMax)->setAttribute("layout", "vertical");
 
@@ -333,6 +490,9 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
 
     tweak_dialog = new GuiEntityTweak(this);
     tweak_dialog->hide();
+
+    transformless_tweak_dialog = new GuiEntityTweak(this, true);
+    transformless_tweak_dialog->hide();
 
     global_message_entry = new GuiGlobalMessageEntryView(this);
     global_message_entry->hide();
