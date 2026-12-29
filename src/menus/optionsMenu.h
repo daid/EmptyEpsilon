@@ -30,6 +30,7 @@ private:
     GuiToggleButton* helms_radar_lock_toggle;
     GuiToggleButton* weapons_radar_lock_toggle;
     GuiToggleButton* science_radar_lock_toggle;
+    GuiToggleButton* split_view_sync_toggle;
     GuiSlider* sound_volume_slider;
     GuiSlider* music_volume_slider;
     GuiSlider* impulse_volume_slider;

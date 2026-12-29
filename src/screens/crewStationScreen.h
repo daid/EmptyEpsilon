@@ -1,5 +1,4 @@
-#ifndef CREW_STATION_SCREEN_H
-#define CREW_STATION_SCREEN_H
+#pragma once
 
 #include <memory>
 #include "engine.h"
@@ -9,20 +8,19 @@
 #include "gui/gui2_canvas.h"
 
 #include "screenComponents/helpOverlay.h"
-#include "screenComponents/viewport3d.h"
 
 class GuiButton;
 class GuiHelpOverlay;
 class GuiPanel;
 class GuiToggleButton;
-class GuiViewport3D;
+class GuiViewportMainScreen;
 class ImpulseSound;
 
 class CrewStationScreen : public GuiCanvas, public Updatable
 {
     P<ThreatLevelEstimate> threat_estimate;
 public:
-    explicit CrewStationScreen(RenderLayer* render_layer, bool with_main_screen);
+    explicit CrewStationScreen(RenderLayer* render_layer, bool with_3d_viewport);
     virtual void destroy() override;
 
     GuiContainer* getTabContainer();
@@ -31,9 +29,22 @@ public:
 
     virtual void update(float delta) override;
 
+    virtual bool onPointerDown(sp::io::Pointer::Button button, glm::vec2 position, sp::io::Pointer::ID id) override;
+
 private:
     GuiElement* main_panel;
-    GuiViewport3D* viewport{ nullptr };
+    GuiViewportMainScreen* viewport{ nullptr };
+    // If true, the split viewport follows the replicated main screen
+    // camera controls and local split screen controls aren't shown.
+    bool split_view_sync = true;
+    GuiElement* split_view_controls{ nullptr };
+    GuiToggleButton* split_view_open_button{ nullptr };
+    GuiPanel* split_view_strip{ nullptr };
+    GuiToggleButton* split_front_button{ nullptr };
+    GuiToggleButton* split_back_button{ nullptr };
+    GuiToggleButton* split_left_button{ nullptr };
+    GuiToggleButton* split_right_button{ nullptr };
+    GuiToggleButton* split_target_button{ nullptr };
     GuiButton* select_station_button;
     GuiPanel* button_strip;
     GuiHelpOverlay* keyboard_help;
@@ -58,6 +69,7 @@ private:
     GuiElement* findTab(string name);
 
     void tileViewport();
+    void syncSplitViewButtons();
+    void closeSplitViewPopup();
+    void rotateSplitView(bool left);
 };
-
-#endif//CREW_STATION_SCREEN_H

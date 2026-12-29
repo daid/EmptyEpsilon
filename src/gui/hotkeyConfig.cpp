@@ -117,6 +117,13 @@ Keys::Keys() :
     station_science("STATION_SCIENCE", "F5"),
     station_relay("STATION_RELAY", "F6"),
 
+    // Split main screen binds
+    splitview_forward("SPLITVIEW_FORWARD"),
+    splitview_left("SPLITVIEW_LEFT"),
+    splitview_right("SPLITVIEW_RIGHT"),
+    splitview_back("SPLITVIEW_BACK"),
+    splitview_target("SPLITVIEW_TARGET"),
+
     // Main screen
     mainscreen_forward("MAINSCREEN_FORWARD", "Up"),
     mainscreen_left("MAINSCREEN_LEFT", "Left"),
@@ -405,6 +412,11 @@ void Keys::init()
     station_engineering.setLabel(tr("hotkey_menu", "Crew screens"), tr("hotkey_CrewScreen", "Switch to engineering screen"));
     station_science.setLabel(tr("hotkey_menu", "Crew screens"), tr("hotkey_CrewScreen", "Switch to science screen"));
     station_relay.setLabel(tr("hotkey_menu", "Crew screens"), tr("hotkey_CrewScreen", "Switch to relay screen"));
+    splitview_forward.setLabel(tr("hotkey_menu", "Crew screens"), tr("hotkey_CrewScreen", "Local split view forward"));
+    splitview_left.setLabel(tr("hotkey_menu", "Crew screens"), tr("hotkey_CrewScreen", "Local split view left"));
+    splitview_right.setLabel(tr("hotkey_menu", "Crew screens"), tr("hotkey_CrewScreen", "Local split view right"));
+    splitview_back.setLabel(tr("hotkey_menu", "Crew screens"), tr("hotkey_CrewScreen", "Local split view backward"));
+    splitview_target.setLabel(tr("hotkey_menu", "Crew screens"), tr("hotkey_CrewScreen", "Lock split view on weapons target"));
 
     // Main screen
     mainscreen_forward.setLabel(tr("hotkey_menu", "Main screen"), tr("hotkey_MainScreen", "View forward"));
@@ -412,9 +424,9 @@ void Keys::init()
     mainscreen_right.setLabel(tr("hotkey_menu", "Main screen"), tr("hotkey_MainScreen", "View right"));
     mainscreen_back.setLabel(tr("hotkey_menu", "Main screen"), tr("hotkey_MainScreen", "View backward"));
     mainscreen_target.setLabel(tr("hotkey_menu", "Main screen"), tr("hotkey_MainScreen", "Lock view on weapons target"));
-    mainscreen_tactical_radar.setLabel(tr("hotkey_menu", "Main screen"), tr("hotkey_MainScreen", "View tactical radar"));
-    mainscreen_long_range_radar.setLabel(tr("hotkey_menu", "Main screen"), tr("hotkey_MainScreen", "View long-range radar"));
-    mainscreen_strategic_map.setLabel(tr("hotkey_menu", "Main screen"), tr("hotkey_MainScreen", "View strategic map"));
+    mainscreen_tactical_radar.setLabel(tr("hotkey_menu", "Main screen"), tr("hotkey_MainScreen", "Tactical radar (main screen)"));
+    mainscreen_long_range_radar.setLabel(tr("hotkey_menu", "Main screen"), tr("hotkey_MainScreen", "Long-range radar (main screen)"));
+    mainscreen_strategic_map.setLabel(tr("hotkey_menu", "Main screen"), tr("hotkey_MainScreen", "Strategic map (main screen)"));
     mainscreen_first_person.setLabel(tr("hotkey_menu", "Main screen"), tr("hotkey_MainScreen", "Toggle first-person view"));
 
     // Helms

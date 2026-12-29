@@ -38,6 +38,13 @@ public:
     sp::io::Keybinding station_science;
     sp::io::Keybinding station_relay;
 
+    // Split main screen binds
+    sp::io::Keybinding splitview_forward;
+    sp::io::Keybinding splitview_left;
+    sp::io::Keybinding splitview_right;
+    sp::io::Keybinding splitview_back;
+    sp::io::Keybinding splitview_target;
+
     // Main screen binds
     sp::io::Keybinding mainscreen_forward;
     sp::io::Keybinding mainscreen_left;
