@@ -14,7 +14,11 @@ ScenarioInfo::ScenarioInfo(string filename)
     name = filename.substr(9, -4);
 
     P<ResourceStream> stream = getResourceStream(filename);
-    if (!stream) return;
+    if (!stream)
+    {
+        LOG(Debug, "Failed to load scenario at path '", filename, "' as a resource stream.");
+        return;
+    }
     locale = i18n::Catalogue::create("locale/" + filename.replace(".lua", "." + PreferencesManager::get("language", "en") + ".po"));
 
     string key;
