@@ -1,5 +1,5 @@
-#include "random.h"
 #include "hackingDialog.h"
+#include "random.h"
 #include "playerInfo.h"
 #include "gameGlobalInfo.h"
 #include "mineSweeper.h"
@@ -32,7 +32,7 @@ GuiHackingDialog::GuiHackingDialog(GuiContainer* owner, string id)
     minigame_box->setSize(board_size.x + 100, board_size.y + 150);
 
     // Status labels
-    status_label = new GuiLabel(minigame_box, "", "...", 25);
+    status_label = new GuiLabel(minigame_box, "", tr("hacking", "No hack in progress"), 25);
     status_label->setSize(GuiElement::GuiSizeMax, 50)->setPosition(0, 30);
 
     hacking_status_label = new GuiLabel(minigame_box, "", "", 25);
@@ -99,49 +99,135 @@ GuiHackingDialog::GuiHackingDialog(GuiContainer* owner, string id)
 
 void GuiHackingDialog::open(sp::ecs::Entity target)
 {
+    // Re-initialize on open.
     this->target = target;
-    show();
-    while(target_list->entryCount() > 0)
+    this->target_system = ShipSystem::Type::None;
+
+    while (target_list->entryCount() > 0)
         target_list->removeEntry(0);
-    for(int n=0; n<int(ShipSystem::Type::COUNT); n++) {
+
+    for (int n = 0; n < static_cast<int>(ShipSystem::Type::COUNT); n++)
+    {
         auto sys = ShipSystem::get(target, ShipSystem::Type(n));
         if (sys && sys->can_be_hacked)
             target_list->addEntry(getLocaleSystemName(ShipSystem::Type(n)), string(n));
     }
 
     target_selection_box->show();
+    clearGame();
+    show();
+}
+
+void GuiHackingDialog::clearGame()
+{
+    target_system = ShipSystem::Type::None;
+    last_game_success = false;
+    status_label->setText(tr("hacking", "No hack in progress"));
+    hacking_status_label->setText("");
+    progress_bar->setValue(0.0f);
+    game = std::make_shared<MiniGame>(minigame_box, this, 2);
+    auto board_size = game->getBoardSize();
+    minigame_box->setSize(std::max(board_size.x + 100, 500.f), std::max(board_size.y + 150, 450.f));
+    progress_bar
+        ->setSize(50.0f, board_size.y)
+        ->setPosition(-25.0f, (minigame_box->getSize().y - board_size.y) * 0.5f, sp::Alignment::TopRight);
+    target_selection_box->setPosition(minigame_box->getSize().x / 2 + 150, 0, sp::Alignment::Center);
+    target_list->setSelectionIndex(-1);
     game->disable();
 }
 
 void GuiHackingDialog::onDraw(sp::RenderTarget& renderer)
 {
+    // If the target doesn't exist, hide the panel and don't bother.
     if (!target)
     {
         hide();
         return;
     }
-    GuiOverlay::onDraw(renderer);
-    if (game->isGameComplete())
+
+    // Re-initialize list of hackable systems each frame.
+    std::vector<int> hackable_systems;
+    for (int n = 0; n < static_cast<int>(ShipSystem::Type::COUNT); n++)
     {
-        if (reset_time - engine->getElapsedTime() < 0.0f)
-        {
-            if (my_spaceship && last_game_success)
-            {
-                my_player_info->commandHackingFinished(target, target_system);
-            }
-            getNewGame();
-        }else{
-            progress_bar->setValue((reset_time - engine->getElapsedTime()) / auto_reset_time);
-        }
-    } else {
-        progress_bar->setValue(game->getProgress());
-        status_label->setText(tr("hacking", "Hacking in Progress: {percent}%").format({{"percent", string(int(100 * game->getProgress()))}}));
+        auto sys = ShipSystem::get(target, ShipSystem::Type(n));
+        if (sys && sys->can_be_hacked)
+            hackable_systems.push_back(n);
     }
+
+    // Clear the board if there aren't any hackable systems.
+    if (hackable_systems.empty())
+    {
+        clearGame();
+        hide();
+        return;
+    }
+
+    // Stop hacking the current system if it can no longer be hacked and clear
+    // the board.
     if (target_system != ShipSystem::Type::None)
     {
         auto sys = ShipSystem::get(target, target_system);
+        if (!sys || !sys->can_be_hacked) clearGame();
+    }
+
+    // Keep the target list synchronized with the hackable systems list.
+    bool list_changed = target_list->entryCount() != static_cast<int>(hackable_systems.size());
+    if (!list_changed)
+    {
+        for (size_t n = 0; n < hackable_systems.size(); n++)
+        {
+            if (target_list->getEntryValue(static_cast<int>(n)) != string(hackable_systems[n]))
+            {
+                list_changed = true;
+                break;
+            }
+        }
+    }
+
+    if (list_changed)
+    {
+        target_list->clear();
+        for (int n : hackable_systems)
+            target_list->addEntry(getLocaleSystemName(ShipSystem::Type(n)), string(n));
+        if (target_system != ShipSystem::Type::None)
+            target_list->setSelectionIndex(target_list->indexByValue(string(static_cast<int>(target_system))));
+    }
+
+    // Normal overlay draw behaviors.
+    GuiOverlay::onDraw(renderer);
+
+    if (target_system != ShipSystem::Type::None)
+    {
+        // Close up if the minigame is finished.
+        if (game->isGameComplete())
+        {
+            if (reset_time - engine->getElapsedTime() < 0.0f)
+            {
+                if (my_spaceship && last_game_success)
+                    my_player_info->commandHackingFinished(target, target_system);
+
+                getNewGame();
+            }
+            else
+                progress_bar->setValue((reset_time - engine->getElapsedTime()) / auto_reset_time);
+        }
+        // Report on the progress otherwise.
+        else
+        {
+            progress_bar->setValue(game->getProgress());
+            status_label->setText(tr("hacking", "Hacking in Progress: {percent}%").format({
+                {"percent", string(static_cast<int>(100.0f * game->getProgress()))}
+            }));
+        }
+
+        auto sys = ShipSystem::get(target, target_system);
         if (sys && sys->can_be_hacked)
-            hacking_status_label->setText(tr("hacking", "{target}: hacked {percent}%").format({{"target", getLocaleSystemName(target_system)}, {"percent", string(int(sys->hacked_level * 100.0f + 0.5f))}}));
+        {
+            hacking_status_label->setText(tr("hacking", "{target}: hacked {percent}%").format({
+                {"target", getLocaleSystemName(target_system)},
+                {"percent", string(static_cast<int>(sys->hacked_level * 100.0f + 0.5f))}
+            }));
+        }
     }
 }
 
