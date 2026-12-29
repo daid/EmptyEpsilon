@@ -3,7 +3,11 @@
 #include "gui/gui2_panel.h"
 #include "ecs/entity.h"
 
+#include <vector>
+
 class GuiButton;
+class GuiLabel;
+class GuiListbox;
 
 class GuiTweakPage : public GuiElement
 {
@@ -32,7 +36,38 @@ public:
     virtual void onDraw(sp::RenderTarget& renderer) override;
 
 private:
+    // Show the top-level tweak page groups.
+    void showGroups();
+    // Show the tweak pages belonging to the given group.
+    void showGroupComponents(int group_index);
+
     sp::ecs::Entity entity;
     GuiElement* content;
+    // All tweak pages.
     std::vector<GuiTweakPage*> pages;
+    // Labels associated with each tweak page.
+    std::vector<string> page_labels;
+    // Groups of tweak pages for navigation. A page can belong to
+    // multiple groups, but should belong to at least one.
+    struct TweakGroup
+    {
+        string name;
+        std::vector<int> page_indices;
+    };
+    std::vector<TweakGroup> component_groups;
+    GuiLabel* component_label;
+    GuiListbox* component_list;
+    // Page indices shown in the current group view, in list order
+    // (excluding the "Back" entry).
+    std::vector<int> filtered_indices;
+    // Group indices shown in the top-level view, in list order.
+    // Groups with no pages are omitted.
+    std::vector<int> filtered_group_indices;
+
+    enum class NavMode
+    {
+        Groups,
+        GroupComponents
+    };
+    NavMode nav_mode = NavMode::Groups;
 };
