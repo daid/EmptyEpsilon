@@ -33,6 +33,7 @@ public:
     GuiEntityTweak(GuiContainer* owner);
 
     void open(sp::ecs::Entity target);
+    virtual void onDraw(sp::RenderTarget& renderer) override;
 
 private:
     // Show the top-level tweak page groups.
@@ -46,9 +47,8 @@ private:
     std::vector<GuiTweakPage*> pages;
     // Labels associated with each tweak page.
     std::vector<string> page_labels;
-    // Groups of tweak pages for navigation. Groups are tags, not a
-    // partition: a page may belong to multiple groups, but should belong
-    // to at least one.
+    // Groups of tweak pages for navigation. A page can belong to
+    // multiple groups, but should belong to at least one.
     struct TweakGroup
     {
         string name;

@@ -251,7 +251,7 @@ void BeamWeaponSystem::render3D(sp::ecs::Entity e, sp::Transform& transform, Bea
     }
 }
 
-static void drawArc(sp::RenderTarget& renderer, glm::vec2 arc_center, float angle0, float arc_angle, float arc_radius, glm::u8vec4 color)
+void drawBeamArc(sp::RenderTarget& renderer, glm::vec2 arc_center, float angle0, float arc_angle, float arc_radius, glm::u8vec4 color)
 {
     // Initialize variables from the beam's data.
     float beam_arc = arc_angle;
@@ -380,7 +380,7 @@ void BeamWeaponSystem::renderOnRadar(sp::RenderTarget& renderer, sp::ecs::Entity
         auto beam_offset = rotateVec2(glm::vec2(mount.position.x, mount.position.y) * scale, rotation);
         auto arc_center = beam_offset + screen_position;
 
-        drawArc(renderer, arc_center, rotation + (beam_direction - beam_arc / 2.0f), beam_arc, beam_range * scale, color);
+        drawBeamArc(renderer, arc_center, rotation + (beam_direction - beam_arc / 2.0f), beam_arc, beam_range * scale, color);
     
 
         // If the beam is turreted, draw the turret's arc. Otherwise, exit.
@@ -395,7 +395,7 @@ void BeamWeaponSystem::renderOnRadar(sp::RenderTarget& renderer, sp::ecs::Entity
         // TODO: Make this color configurable.
         color.a /= 4;
 
-        drawArc(renderer, arc_center, rotation + (turret_direction - turret_arc / 2.0f), turret_arc, beam_range * scale, color);
+        drawBeamArc(renderer, arc_center, rotation + (turret_direction - turret_arc / 2.0f), turret_arc, beam_range * scale, color);
     }
 }
 
