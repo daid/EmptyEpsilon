@@ -6,181 +6,189 @@ These are older ship templates, going to be replaced soon.
 local template = ShipTemplate()
     :setName("Player Cruiser")
     :setLocaleName(_("playerShip", "Player Cruiser"))
-    :setClass(_("class", "Corvette"), _("subclass", "Destroyer"))
     :setModel("battleship_destroyer_5_upgraded")
+    :setRadarTrace("cruiser.png")
+    :setClass(_("class", "Corvette"), _("subclass", "Destroyer"))
     :setType("playership")
-template:hidden() -- The player cruiser is pretty much replaced by the Atlantis.
-template:setRadarTrace("cruiser.png")
---                  Arc, Dir, Range, CycleTime, Dmg
-template:setBeam(0, 90, -15, 1000.0, 6.0, 10)
-template:setBeam(1, 90,  15, 1000.0, 6.0, 10)
+    :setHull(200)
+    :setShields(80, 80)
+    :setSpeed(90, 10, 20)
+    :setCombatManeuver(400, 250)
+    :setJumpDrive(true)
+    :setWarpSpeed(0)
+--             Index, Arc, Dir,  Range, Cooldown, Damage
+    :setBeamWeapon(0,  90, -15, 1000.0,      6.0, 10)
+    :setBeamWeapon(1,  90,  15, 1000.0,      6.0, 10)
 -- Setup 3 missile tubes. 2 forward at a slight angle, and 1 in the rear exclusive for mines.
-template:setTubes(3, 8.0) -- Amount of torpedo tubes, and loading time of the tubes.
-template:setTubeDirection(0, -5):weaponTubeDisallowMissle(0, "Mine")
-template:setTubeDirection(1, 5):weaponTubeDisallowMissle(1, "Mine")
-template:setTubeDirection(2, 180):setWeaponTubeExclusiveFor(2, "Mine")
-template:setHull(200)
-template:setShields(80, 80)
-template:setSpeed(90, 10, 20)
-template:setWarpSpeed(0)
-template:setJumpDrive(true)
-template:setCombatManeuver(400, 250)
-template:setWeaponStorage("Homing", 12)
-template:setWeaponStorage("Nuke", 4)
-template:setWeaponStorage("Mine", 8)
-template:setWeaponStorage("EMP", 6)
-
-template:addRoomSystem(1, 0, 2, 1, "Maneuver");
-template:addRoomSystem(1, 1, 2, 1, "BeamWeapons");
-template:addRoom(2, 2, 2, 1);
-
-template:addRoomSystem(0, 3, 1, 2, "RearShield");
-template:addRoomSystem(1, 3, 2, 2, "Reactor");
-template:addRoomSystem(3, 3, 2, 2, "Warp");
-template:addRoomSystem(5, 3, 1, 2, "JumpDrive");
-template:addRoom(6, 3, 2, 1);
-template:addRoom(6, 4, 2, 1);
-template:addRoomSystem(8, 3, 1, 2, "FrontShield");
-
-template:addRoom(2, 5, 2, 1);
-template:addRoomSystem(1, 6, 2, 1, "MissileSystem");
-template:addRoomSystem(1, 7, 2, 1, "Impulse");
-
-template:addDoor(1, 1, true);
-template:addDoor(2, 2, true);
-template:addDoor(3, 3, true);
-template:addDoor(1, 3, false);
-template:addDoor(3, 4, false);
-template:addDoor(3, 5, true);
-template:addDoor(2, 6, true);
-template:addDoor(1, 7, true);
-template:addDoor(5, 3, false);
-template:addDoor(6, 3, false);
-template:addDoor(6, 4, false);
-template:addDoor(8, 3, false);
-template:addDoor(8, 4, false);
-
+    :setTubes(3, 8.0) -- Amount of torpedo tubes, and loading time of the tubes.
+    :setWeaponStorage("Homing", 12)
+    :setWeaponStorage("Nuke", 4)
+    :setWeaponStorage("Mine", 8)
+    :setWeaponStorage("EMP", 6)
+--                Index, Angle
+    :setTubeDirection(0,  -5)
+    :weaponTubeDisallowMissle(0, "Mine")
+    :setTubeDirection(1,   5)
+    :weaponTubeDisallowMissle(1, "Mine")
+    :setTubeDirection(2, 180)
+    :setWeaponTubeExclusiveFor(2, "Mine")
+--                  X, Y, W, H, System
+    :addRoomSystem( 1, 0, 2, 1, "Maneuver")
+    :addRoomSystem( 1, 1, 2, 1, "BeamWeapons")
+    :addRoomSystem( 0, 3, 1, 2, "RearShield")
+    :addRoomSystem( 1, 3, 2, 2, "Reactor")
+    :addRoomSystem( 3, 3, 2, 2, "Warp")
+    :addRoomSystem( 5, 3, 1, 2, "JumpDrive")
+    :addRoomSystem( 8, 3, 1, 2, "FrontShield")
+    :addRoomSystem( 1, 6, 2, 1, "MissileSystem")
+    :addRoomSystem( 1, 7, 2, 1, "Impulse")
+--            X, Y, W, H
+    :addRoom( 2, 2, 2, 1)
+    :addRoom( 6, 3, 2, 1)
+    :addRoom( 6, 4, 2, 1)
+    :addRoom( 2, 5, 2, 1)
+--            X, Y, horizontal?
+    :addDoor( 1, 1, true)
+    :addDoor( 2, 2, true)
+    :addDoor( 3, 3, true)
+    :addDoor( 1, 3, false)
+    :addDoor( 3, 4, false)
+    :addDoor( 3, 5, true)
+    :addDoor( 2, 6, true)
+    :addDoor( 1, 7, true)
+    :addDoor( 5, 3, false)
+    :addDoor( 6, 3, false)
+    :addDoor( 6, 4, false)
+    :addDoor( 8, 3, false)
+    :addDoor( 8, 4, false)
+    :hidden() -- The player cruiser is pretty much replaced by the Atlantis.
 
 --Airlock doors
 --template:addDoor(2, 2, false);
 --template:addDoor(2, 5, false);
-
 template = ShipTemplate()
     :setName("Player Missile Cr.")
     :setLocaleName(_("playerShip", "Player Missile Cr."))
-    :setClass(_("class", "Corvette"), _("subclass", "Popper"))
     :setModel("space_cruiser_4")
+    :setRadarTrace("missile_cruiser.png")
+    :setClass(_("class", "Corvette"), _("subclass", "Popper"))
     :setType("playership")
-template:hidden() -- The Player Missile Cr. is pretty much replaced by the Crucible
-template:setRadarTrace("missile_cruiser.png")
---                  Arc, Dir, Range, CycleTime, Dmg
+    :setHull(200)
+    :setShields(110, 70)
+    :setSpeed(60, 8, 15)
+    :setCombatManeuver(450, 150)
+    :setJumpDrive(false)
+    :setWarpSpeed(800)
 --Setup 7 tubes. 2 forward for any type of missile, and 2 on each side of the ship and 1 in the rear. The side tubes are exclusive for homing missiles. The rear is exclusive for mines.
-template:setTubes(7, 8.0)
-template:setTubeDirection(0,  0):weaponTubeDisallowMissle(0, "Mine")
-template:setTubeDirection(1,  0):weaponTubeDisallowMissle(1, "Mine")
-template:setTubeDirection(2, 90):setWeaponTubeExclusiveFor(2, "Homing")
-template:setTubeDirection(3, 90):setWeaponTubeExclusiveFor(3, "Homing")
-template:setTubeDirection(4,-90):setWeaponTubeExclusiveFor(4, "Homing")
-template:setTubeDirection(5,-90):setWeaponTubeExclusiveFor(5, "Homing")
-template:setTubeDirection(6,180):setWeaponTubeExclusiveFor(6, "Mine")
-template:setHull(200)
-template:setShields(110, 70)
-template:setSpeed(60, 8, 15)
-template:setCombatManeuver(450, 150)
-template:setWarpSpeed(800)
-template:setJumpDrive(false)
-template:setCloaking(false)
-template:setWeaponStorage("Homing", 30)
-template:setWeaponStorage("Nuke", 8)
-template:setWeaponStorage("Mine", 12)
-template:setWeaponStorage("EMP", 10)
-
-template:addRoomSystem(1, 0, 2, 1, "Maneuver");
-template:addRoomSystem(1, 1, 2, 1, "BeamWeapons");
-template:addRoom(2, 2, 2, 1);
-
-template:addRoomSystem(0, 3, 1, 2, "RearShield");
-template:addRoomSystem(1, 3, 2, 2, "Reactor");
-template:addRoomSystem(3, 3, 2, 2, "Warp");
-template:addRoomSystem(5, 3, 1, 2, "JumpDrive");
-template:addRoom(6, 3, 2, 1);
-template:addRoom(6, 4, 2, 1);
-template:addRoomSystem(8, 3, 1, 2, "FrontShield");
-
-template:addRoom(2, 5, 2, 1);
-template:addRoomSystem(1, 6, 2, 1, "MissileSystem");
-template:addRoomSystem(1, 7, 2, 1, "Impulse");
-
-template:addDoor(1, 1, true);
-template:addDoor(2, 2, true);
-template:addDoor(3, 3, true);
-template:addDoor(1, 3, false);
-template:addDoor(3, 4, false);
-template:addDoor(3, 5, true);
-template:addDoor(2, 6, true);
-template:addDoor(1, 7, true);
-template:addDoor(5, 3, false);
-template:addDoor(6, 3, false);
-template:addDoor(6, 4, false);
-template:addDoor(8, 3, false);
-template:addDoor(8, 4, false);
+    :setTubes(7, 8.0)
+    :setWeaponStorage("Homing", 30)
+    :setWeaponStorage("Nuke", 8)
+    :setWeaponStorage("Mine", 12)
+    :setWeaponStorage("EMP", 10)
+--                Index, Angle
+    :setTubeDirection(0,   0)
+    :weaponTubeDisallowMissle(0, "Mine")
+    :setTubeDirection(1,   0)
+    :weaponTubeDisallowMissle(1, "Mine")
+    :setTubeDirection(2,  90)
+    :setWeaponTubeExclusiveFor(2, "Homing")
+    :setTubeDirection(3,  90)
+    :setWeaponTubeExclusiveFor(3, "Homing")
+    :setTubeDirection(4, -90)
+    :setWeaponTubeExclusiveFor(4, "Homing")
+    :setTubeDirection(5, -90)
+    :setWeaponTubeExclusiveFor(5, "Homing")
+    :setTubeDirection(6, 180)
+    :setWeaponTubeExclusiveFor(6, "Mine")
+--                  X, Y, W, H, System
+    :addRoomSystem( 1, 0, 2, 1, "Maneuver")
+    :addRoomSystem( 1, 1, 2, 1, "BeamWeapons")
+    :addRoomSystem( 0, 3, 1, 2, "RearShield")
+    :addRoomSystem( 1, 3, 2, 2, "Reactor")
+    :addRoomSystem( 3, 3, 2, 2, "Warp")
+    :addRoomSystem( 5, 3, 1, 2, "JumpDrive")
+    :addRoomSystem( 8, 3, 1, 2, "FrontShield")
+    :addRoomSystem( 1, 6, 2, 1, "MissileSystem")
+    :addRoomSystem( 1, 7, 2, 1, "Impulse")
+--            X, Y, W, H
+    :addRoom( 2, 2, 2, 1)
+    :addRoom( 6, 3, 2, 1)
+    :addRoom( 6, 4, 2, 1)
+    :addRoom( 2, 5, 2, 1)
+--            X, Y, horizontal?
+    :addDoor( 1, 1, true)
+    :addDoor( 2, 2, true)
+    :addDoor( 3, 3, true)
+    :addDoor( 1, 3, false)
+    :addDoor( 3, 4, false)
+    :addDoor( 3, 5, true)
+    :addDoor( 2, 6, true)
+    :addDoor( 1, 7, true)
+    :addDoor( 5, 3, false)
+    :addDoor( 6, 3, false)
+    :addDoor( 6, 4, false)
+    :addDoor( 8, 3, false)
+    :addDoor( 8, 4, false)
+    :setCloaking(false)
+    :hidden() -- The Player Missile Cr. is pretty much replaced by the Crucible
 
 template = ShipTemplate()
     :setName("Player Fighter")
     :setLocaleName(_("playerShip", "Player Fighter"))
-    :setClass(_("class", "Starfighter"), _("subclass", "Interceptor"))
     :setModel("small_fighter_1")
+    :setRadarTrace("fighter.png")
+    :setClass(_("class", "Starfighter"), _("subclass", "Interceptor"))
     :setType("playership")
-template:hidden() -- The Player Figher is replaced by the MP52 Hornet
-template:setRadarTrace("fighter.png")
---                  Arc, Dir, Range, CycleTime, Dmg
-template:setBeam(0, 40, -10, 1000.0, 6.0, 8)
-template:setBeam(1, 40,  10, 1000.0, 6.0, 8)
-template:setHull(60)
-template:setShields(40)
-template:setSpeed(110, 20, 40)
-template:setCombatManeuver(600, 0)
-template:setWarpSpeed(0)
-template:setJumpDrive(false)
-template:setCloaking(false)
-template:setEnergyStorage(400)
-template:setTubes(1, 10.0) -- Amount of torpedo tubes, loading time
-template:setWeaponStorage("HVLI", 4)
-
-template:addRoomSystem(3, 0, 1, 1, "Maneuver");
-template:addRoomSystem(1, 0, 2, 1, "BeamWeapons");
-
-template:addRoomSystem(0, 1, 1, 2, "RearShield");
-template:addRoomSystem(1, 1, 2, 2, "Reactor");
-template:addRoomSystem(3, 1, 2, 1, "Warp");
-template:addRoomSystem(3, 2, 2, 1, "JumpDrive");
-template:addRoomSystem(5, 1, 1, 2, "FrontShield");
-
-template:addRoomSystem(1, 3, 2, 1, "MissileSystem");
-template:addRoomSystem(3, 3, 1, 1, "Impulse");
-
-template:addDoor(2, 1, true);
-template:addDoor(3, 1, true);
-template:addDoor(1, 1, false);
-template:addDoor(3, 1, false);
-template:addDoor(3, 2, false);
-template:addDoor(3, 3, true);
-template:addDoor(2, 3, true);
-template:addDoor(5, 1, false);
-template:addDoor(5, 2, false);
+    :setHull(60)
+    :setShields(40)
+    :setEnergyStorage(400)
+    :setSpeed(110, 20, 40)
+    :setCombatManeuver(600, 0)
+    :setJumpDrive(false)
+    :setWarpSpeed(0)
+--             Index, Arc, Dir,  Range, Cooldown, Damage
+    :setBeamWeapon(0,  40, -10, 1000.0,      6.0, 8)
+    :setBeamWeapon(1,  40,  10, 1000.0,      6.0, 8)
+    :setTubes(1, 10.0) -- Amount of torpedo tubes, loading time
+    :setWeaponStorage("HVLI", 4)
+--                  X, Y, W, H, System
+    :addRoomSystem( 3, 0, 1, 1, "Maneuver")
+    :addRoomSystem( 1, 0, 2, 1, "BeamWeapons")
+    :addRoomSystem( 0, 1, 1, 2, "RearShield")
+    :addRoomSystem( 1, 1, 2, 2, "Reactor")
+    :addRoomSystem( 3, 1, 2, 1, "Warp")
+    :addRoomSystem( 3, 2, 2, 1, "JumpDrive")
+    :addRoomSystem( 5, 1, 1, 2, "FrontShield")
+    :addRoomSystem( 1, 3, 2, 1, "MissileSystem")
+    :addRoomSystem( 3, 3, 1, 1, "Impulse")
+--            X, Y, horizontal?
+    :addDoor( 2, 1, true)
+    :addDoor( 3, 1, true)
+    :addDoor( 1, 1, false)
+    :addDoor( 3, 1, false)
+    :addDoor( 3, 2, false)
+    :addDoor( 3, 3, true)
+    :addDoor( 2, 3, true)
+    :addDoor( 5, 1, false)
+    :addDoor( 5, 2, false)
+    :setCloaking(false)
+    :hidden() -- The Player Figher is replaced by the MP52 Hornet
 
 --[[ Neutral or special ship types --]]
 --Tug, used for transport of small goods (like weapons)
-template = ShipTemplate():setName("Tug"):setLocaleName(_("ship", "Tug")):setModel("space_tug")
-template:setRadarTrace("tug.png")
-template:setHull(50)
-template:setShields(20)
-template:setSpeed(100, 10, 15)
-template:setWeaponStorage("Homing", 5)
-template:setWeaponStorage("Nuke", 1)
-template:setWeaponStorage("Mine", 3)
-template:setWeaponStorage("EMP", 2)
-template:setDescription(_([[The tugboat is a reliable, but small and un-armed transport ship. Due to it's low cost, it is a favourite ship to teach the ropes to fledgeling captains, without risking friendly fire.]]))
+template = ShipTemplate()
+    :setName("Tug")
+    :setLocaleName(_("ship", "Tug"))
+    :setModel("space_tug")
+    :setRadarTrace("tug.png")
+    :setDescription(_([[The tugboat is a reliable, but small and un-armed transport ship. Due to it's low cost, it is a favourite ship to teach the ropes to fledgeling captains, without risking friendly fire.]]))
+    :setHull(50)
+    :setShields(20)
+    :setSpeed(100, 10, 15)
+    :setWeaponStorage("Homing", 5)
+    :setWeaponStorage("Nuke", 1)
+    :setWeaponStorage("Mine", 3)
+    :setWeaponStorage("EMP", 2)
 
 --List of possible fighters --
 -- Interceptor (anti fighter) -> High speed, low visibility, front beam weapons
@@ -188,314 +196,365 @@ template:setDescription(_([[The tugboat is a reliable, but small and un-armed tr
     -- Bomber mine
 
 -- Mine ship --
-local variation = template:copy("Nautilus"):setLocaleName(_("playerShip", "Nautilus")):setType("playership"):setClass(_("class", "Frigate"), _("subclass", "Mine Layer"))
-variation:setDescription(_("Small mine laying vessel with minimal armament, shields and hull"))
-variation:setShields(60,60)
-variation:setHull(100)
---                  Arc, Dir, Range, CycleTime, Dmg
-variation:setBeam(0, 10,  35, 1000.0, 6.0, 6)
-variation:setBeam(1, 10, -35, 1000.0, 6.0, 6)
---								Arc, Dir, Rotate speed
-variation:setBeamWeaponTurret(0, 90,  35, 6)
-variation:setBeamWeaponTurret(1, 90, -35, 6)
-variation:setJumpDrive(true)
-template:setEnergyStorage(800)
-variation:setCombatManeuver(250,150)
-variation:setTubes(3, 10.0)
-variation:setTubeDirection(0, 180)
-variation:setTubeDirection(1, 180)
-variation:setTubeDirection(2, 180)
-variation:setWeaponStorage("Mine", 12)
-variation:setWeaponStorage("Homing", 0)
-variation:setWeaponStorage("Nuke", 0)
-variation:setWeaponStorage("EMP", 0)
-
-variation:setRepairCrewCount(4)
---	(H)oriz, (V)ert	   HC,VC,HS,VS, system    (C)oordinate (S)ize
-variation:addRoomSystem( 0, 1, 1, 2, "Impulse")
-variation:addRoomSystem( 1, 0, 2, 1, "RearShield")
-variation:addRoomSystem( 1, 1, 2, 2, "JumpDrive")
-variation:addRoomSystem( 1, 3, 2, 1, "FrontShield")
-variation:addRoomSystem( 3, 0, 2, 1, "Beamweapons")
-variation:addRoomSystem( 3, 1, 3, 1, "Warp")
-variation:addRoomSystem( 3, 2, 3, 1, "Reactor")
-variation:addRoomSystem( 3, 3, 2, 1, "MissileSystem")
-variation:addRoomSystem( 6, 1, 1, 2, "Maneuver")
-
--- (H)oriz, (V)ert H, V, true = horizontal
-variation:addDoor( 1, 1, false)
-variation:addDoor( 2, 1, true)
-variation:addDoor( 1, 3, true)
-variation:addDoor( 3, 2, false)
-variation:addDoor( 4, 3, true)
-variation:addDoor( 6, 1, false)
-variation:addDoor( 4, 2, true)
-variation:addDoor( 4, 1, true)
-
+local variation = template
+    :copy("Nautilus")
+    :setLocaleName(_("playerShip", "Nautilus"))
+    :setClass(_("class", "Frigate"), _("subclass", "Mine Layer"))
+    :setType("playership")
+    :setDescription(_("Small mine laying vessel with minimal armament, shields and hull"))
+    :setHull(100)
+    :setShields(60, 60)
+    :setEnergyStorage(800)
+    :setCombatManeuver(250, 150)
+    :setJumpDrive(true)
+--             Index, Arc, Dir,  Range, Cooldown, Damage
+    :setBeamWeapon(0,  10,  35, 1000.0,      6.0, 6)
+    :setBeamWeapon(1,  10, -35, 1000.0,      6.0, 6)
+--                   Index, Arc, Dir, Rotate speed
+    :setBeamWeaponTurret(0,  90,  35, 6)
+    :setBeamWeaponTurret(1,  90, -35, 6)
+    :setTubes(3, 10.0)
+    :setWeaponStorage("Mine", 12)
+    :setWeaponStorage("Homing", 0)
+    :setWeaponStorage("Nuke", 0)
+    :setWeaponStorage("EMP", 0)
+--                Index, Angle
+    :setTubeDirection(0, 180)
+    :setTubeDirection(1, 180)
+    :setTubeDirection(2, 180)
+--                  X, Y, W, H, System
+    :addRoomSystem( 0, 1, 1, 2, "Impulse")
+    :addRoomSystem( 1, 0, 2, 1, "RearShield")
+    :addRoomSystem( 1, 1, 2, 2, "JumpDrive")
+    :addRoomSystem( 1, 3, 2, 1, "FrontShield")
+    :addRoomSystem( 3, 0, 2, 1, "Beamweapons")
+    :addRoomSystem( 3, 1, 3, 1, "Warp")
+    :addRoomSystem( 3, 2, 3, 1, "Reactor")
+    :addRoomSystem( 3, 3, 2, 1, "MissileSystem")
+    :addRoomSystem( 6, 1, 1, 2, "Maneuver")
+--            X, Y, horizontal?
+    :addDoor( 1, 1, false)
+    :addDoor( 2, 1, true)
+    :addDoor( 1, 3, true)
+    :addDoor( 3, 2, false)
+    :addDoor( 4, 3, true)
+    :addDoor( 6, 1, false)
+    :addDoor( 4, 2, true)
+    :addDoor( 4, 1, true)
+    :setRepairCrewCount(4)
 
 --[[ Enemy ship types --]]
 -- Fighters are quick agile ships that do not do a lot of damage, but usually come in larger groups. They are easy to take out, but should not be underestimated.
-template = ShipTemplate():setName("Fighter"):setLocaleName(_("ship", "Fighter")):setModel("small_fighter_1")
-template:hidden() -- Replaced by the Hornet class
-template:setRadarTrace("fighter.png")
-template:setDescription(_("Fighters are quick agile ships that do not do a lot of damage, but usually come in larger groups. They are easy to take out, but should not be underestimated."))
---                  Arc, Dir, Range, CycleTime, Dmg
-template:setBeam(0, 60, 0, 1000.0, 4.0, 4)
-template:setHull(30)
-template:setShields(30)
-template:setSpeed(120, 30, 25)
-template:setDefaultAI('fighter')	-- set fighter AI, which dives at the enemy, and then flies off, doing attack runs instead of "hanging in your face".
+template = ShipTemplate()
+    :setName("Fighter")
+    :setLocaleName(_("ship", "Fighter"))
+    :setModel("small_fighter_1")
+    :setRadarTrace("fighter.png")
+    :setDescription(_("Fighters are quick agile ships that do not do a lot of damage, but usually come in larger groups. They are easy to take out, but should not be underestimated."))
+    :setDefaultAI('fighter') -- set fighter AI, which dives at the enemy, and then flies off, doing attack runs instead of "hanging in your face".
+    :setHull(30)
+    :setShields(30)
+    :setSpeed(120, 30, 25)
+--             Index, Arc, Dir,  Range, Cooldown, Damage
+    :setBeamWeapon(0,  60,   0, 1000.0,      4.0, 4)
+    :hidden() -- Replaced by the Hornet class
 
 -- The cruiser is an average ship you can encounter, it has average shields, and average beams. It's pretty much average with nothing special.
 -- Karnack cruiser mark I
 -- Fabricated by: Repulse shipyards
 -- Due to it's versatility, this ship has found wide adaptation in most factions. Most factions have extensively retrofitted these ships
 -- to suit their combat doctrines. Because it's an older model, most factions have been selling stripped versions. This practice has led to this ship becoming an all time favorite with smugglers and other civilian parties. However, they have used it's adaptable nature to re-fit them with (illegal) weaponry.
-template = ShipTemplate():setName("Karnack"):setLocaleName(_("ship", "Karnack")):setModel("small_frigate_4"):setClass(_("class", "Frigate"), _("subclass", "Cruiser"))
-template:setRadarTrace("cruiser.png")
-template:setDescription(_("Fabricated by: Repulse shipyards. Due to it's versatility, this ship has found wide adaptation in most factions. Most factions have extensively retrofitted these ships to suit their combat doctrines. Because it's an older model, most factions have been selling stripped versions. This practice has led to this ship becoming an all time favorite with smugglers and other civilian parties. However, they have used it's adaptable nature to re-fit them with (illegal) weaponry."))
---                  Arc, Dir, Range, CycleTime, Dmg
-template:setBeam(0, 60, -15, 1000.0, 6.0, 6)
-template:setBeam(1, 60,  15, 1000.0, 6.0, 6)
-template:setHull(60)
-template:setShields(40, 40)
-template:setSpeed(60, 6, 10)
+template = ShipTemplate()
+    :setName("Karnack")
+    :setLocaleName(_("ship", "Karnack"))
+    :setModel("small_frigate_4")
+    :setRadarTrace("cruiser.png")
+    :setClass(_("class", "Frigate"), _("subclass", "Cruiser"))
+    :setDescription(_("Fabricated by: Repulse shipyards. Due to it's versatility, this ship has found wide adaptation in most factions. Most factions have extensively retrofitted these ships to suit their combat doctrines. Because it's an older model, most factions have been selling stripped versions. This practice has led to this ship becoming an all time favorite with smugglers and other civilian parties. However, they have used it's adaptable nature to re-fit them with (illegal) weaponry."))
+    :setHull(60)
+    :setShields(40, 40)
+    :setSpeed(60, 6, 10)
+--             Index, Arc, Dir,  Range, Cooldown, Damage
+    :setBeamWeapon(0,  60, -15, 1000.0,      6.0, 6)
+    :setBeamWeapon(1,  60,  15, 1000.0,      6.0, 6)
 
 -- Karnack Cruiser mark II
 -- Fabricated by: Repulse shipyards
 -- The successor to the widely successful mark I Karnack cruiser. This ship has several notable improvements over the original ship, including better armor, slightly improved weaponry and customization by the shipyards. The latter improvement was the most requested feature by several factions once they realized that their old surplus mark I ships were used for less savory purposes.
-variation = template:copy("Cruiser"):setLocaleName(_("ship", "Cruiser"))
-variation:setDescription(_("Fabricated by: Repulse shipyards. The successor to the widely successful mark I Karnack cruiser. This ship has several notable improvements over the original ship, including better armor, slightly improved weaponry and customization by the shipyards. The latter improvement was the most requested feature by several factions once they realized that their old surplus mark I ships were used for less savory purposes."))
---                  Arc, Dir, Range, CycleTime, Dmg
-variation:setBeam(0, 90, -15, 1000.0, 6.0, 6)
-variation:setBeam(1, 90,  15, 1000.0, 6.0, 6)
-variation:setHull(70)
-variation:copy("Karnack MK2"):setLocaleName(_("ship", "Karnack MK2"))
-variation:hidden() -- Hide the old "Cruiser" name after making the copy.
+variation = template
+    :copy("Cruiser")
+    :copy("Karnack MK2")
+    :setLocaleName(_("ship", "Cruiser"))
+    :setLocaleName(_("ship", "Karnack MK2"))
+    :setDescription(_("Fabricated by: Repulse shipyards. The successor to the widely successful mark I Karnack cruiser. This ship has several notable improvements over the original ship, including better armor, slightly improved weaponry and customization by the shipyards. The latter improvement was the most requested feature by several factions once they realized that their old surplus mark I ships were used for less savory purposes."))
+    :setHull(70)
+--             Index, Arc, Dir,  Range, Cooldown, Damage
+    :setBeamWeapon(0,  90, -15, 1000.0,      6.0, 6)
+    :setBeamWeapon(1,  90,  15, 1000.0,      6.0, 6)
+    :hidden() -- Hide the old "Cruiser" name after making the copy.
 
 -- Polaris missile cruiser mark I
 -- Fabricated by: Repulse shipyards
 -- TODO
 -- The missile cruiser is a long range missile firing platform. It cannot handle a lot of damage, but can do a lot of damage if not dealt with properly.
-template = ShipTemplate():setName("Missile Cruiser"):setLocaleName(_("ship", "Missile Cruiser")):setModel("space_cruiser_4"):setClass(_("class", "Frigate"), _("subclass", "Cruiser: Missile"))
-template:setRadarTrace("missile_cruiser.png")
-template:setDescription(_("Polaris missile cruiser mark I. Fabricated by: Repulse shipyards. This missile cruiser is a long range missile firing platform. It cannot handle a lot of damage, but can do a lot of damage if not dealt with properly."))
---                  Arc, Dir, Range, CycleTime, Dmg
-template:setTubes(1, 25.0)
-template:setHull(40)
-template:setShields(50, 50)
-template:setSpeed(45, 3, 10)
-template:setWeaponStorage("Homing", 10)
+template = ShipTemplate()
+    :setName("Missile Cruiser")
+    :setLocaleName(_("ship", "Missile Cruiser"))
+    :setModel("space_cruiser_4")
+    :setRadarTrace("missile_cruiser.png")
+    :setClass(_("class", "Frigate"), _("subclass", "Cruiser: Missile"))
+    :setDescription(_("Polaris missile cruiser mark I. Fabricated by: Repulse shipyards. This missile cruiser is a long range missile firing platform. It cannot handle a lot of damage, but can do a lot of damage if not dealt with properly."))
+    :setHull(40)
+    :setShields(50, 50)
+    :setSpeed(45, 3, 10)
+    :setTubes(1, 25.0)
+    :setWeaponStorage("Homing", 10)
 
 -- The gunship is a ship equipped with a homing missile tube to do initial damage and then take out the enemy with 2 front firing beams. It's designed to quickly take out the enemies weaker then itself.
-template = ShipTemplate():setName("Gunship"):setLocaleName(_("ship", "Gunship")):setModel("battleship_destroyer_4_upgraded"):setClass(_("class", "Frigate"), _("subclass", "Gunship"))
-template:setRadarTrace("adv_gunship.png")
-template:setDescription(_("The gunship is a ship equipped with a homing missile tube to do initial damage and then take out the enemy with 2 front firing beams. It's designed to quickly take out the enemies weaker then itself."))
---                  Arc, Dir, Range, CycleTime, Dmg
-template:setBeam(0, 50,-15, 1000.0, 6.0, 8)
-template:setBeam(1, 50, 15, 1000.0, 6.0, 8)
-template:setTubes(1, 8.0) -- Amount of torpedo tubes
-template:setHull(100)
-template:setShields(100, 80, 80)
-template:setSpeed(60, 5, 10)
-template:setWeaponStorage("Homing", 4)
+template = ShipTemplate()
+    :setName("Gunship")
+    :setLocaleName(_("ship", "Gunship"))
+    :setModel("battleship_destroyer_4_upgraded")
+    :setRadarTrace("adv_gunship.png")
+    :setClass(_("class", "Frigate"), _("subclass", "Gunship"))
+    :setDescription(_("The gunship is a ship equipped with a homing missile tube to do initial damage and then take out the enemy with 2 front firing beams. It's designed to quickly take out the enemies weaker then itself."))
+    :setHull(100)
+    :setShields(100, 80, 80)
+    :setSpeed(60, 5, 10)
+--             Index, Arc, Dir,  Range, Cooldown, Damage
+    :setBeamWeapon(0,  50, -15, 1000.0,      6.0, 8)
+    :setBeamWeapon(1,  50,  15, 1000.0,      6.0, 8)
+    :setTubes(1, 8.0) -- Amount of torpedo tubes
+    :setWeaponStorage("Homing", 4)
 
 -- The advanced gunship is a ship equipped with 2 homing missiles to do initial damage and then take out the enemy with 2 front firing beams. It's designed to quickly take out the enemies weaker then itself.
-variation = template:copy("Adv. Gunship"):setLocaleName(_("ship", "Adv. Gunship"))
-variation:setDescription(_("The advanced gunship is a ship equipped with 2 homing missiles to do initial damage and then take out the enemy with 2 front firing beams. It's designed to quickly take out the enemies weaker then itself."))
-variation:setTubes(2, 8.0) -- Amount of torpedo tubes
+variation = template
+    :copy("Adv. Gunship")
+    :setLocaleName(_("ship", "Adv. Gunship"))
+    :setDescription(_("The advanced gunship is a ship equipped with 2 homing missiles to do initial damage and then take out the enemy with 2 front firing beams. It's designed to quickly take out the enemies weaker then itself."))
+    :setTubes(2, 8.0) -- Amount of torpedo tubes
 
 -- The Strikeship is a warp-drive equipped fighter build for quick strikes, it's fast, it's agile, but does not do an extreme amount of damage, and lacks in rear shields.
-template = ShipTemplate():setName("Strikeship"):setLocaleName(_("ship", "Strikeship")):setModel("small_frigate_3"):setClass(_("class", "Starfighter"), _("subclass", "Strike"))
-template:setRadarTrace("striker.png")
-template:setDescription(_("The Strikeship is a warp-drive equipped fighter build for quick strikes, it's fast, it's agile, but does not do an extreme amount of damage, and lacks in rear shields."))
---                  Arc, Dir, Range, CycleTime, Dmg
-template:setBeam(0, 40,-5, 1000.0, 6.0, 6)
-template:setBeam(1, 40, 5, 1000.0, 6.0, 6)
-template:setHull(100)
-template:setShields(80, 30, 30, 30)
-template:setSpeed(70, 12, 12)
-template:setWarpSpeed(1000)
+template = ShipTemplate()
+    :setName("Strikeship")
+    :setLocaleName(_("ship", "Strikeship"))
+    :setModel("small_frigate_3")
+    :setRadarTrace("striker.png")
+    :setClass(_("class", "Starfighter"), _("subclass", "Strike"))
+    :setDescription(_("The Strikeship is a warp-drive equipped fighter build for quick strikes, it's fast, it's agile, but does not do an extreme amount of damage, and lacks in rear shields."))
+    :setHull(100)
+    :setShields(80, 30, 30, 30)
+    :setSpeed(70, 12, 12)
+    :setWarpSpeed(1000)
+--             Index, Arc, Dir,  Range, Cooldown, Damage
+    :setBeamWeapon(0,  40,  -5, 1000.0,      6.0, 6)
+    :setBeamWeapon(1,  40,   5, 1000.0,      6.0, 6)
 
 -- The Advanced Striker is a jump-drive equipped fighter build for quick strikes, it's slow but very agile, but does not do an extreme amount of damage, and lacks in shields. However, due to the jump drive, it's quick to get into the action.
-template = ShipTemplate():setName("Adv. Striker"):setLocaleName(_("ship", "Adv. Striker")):setClass(_("class", "Starfighter"), _("subclass", "Patrol")):setModel("dark_fighter_6")
-template:setRadarTrace("adv_striker.png")
-template:setDescription(_("The Advanced Striker is a jump-drive equipped fighter build for quick strikes, it's slow but very agile, but does not do an extreme amount of damage, and lacks in shields. However, due to the jump drive, it's quick to get into the action."))
---                  Arc, Dir, Range, CycleTime, Dmg
-template:setBeam(0, 50,-15, 1000.0, 6.0, 6)
-template:setBeam(1, 50, 15, 1000.0, 6.0, 6)
-template:setHull(70)
-template:setShields(50, 30)
-template:setSpeed(45, 12, 15)
-template:setJumpDrive(true)
+template = ShipTemplate()
+    :setName("Adv. Striker")
+    :setLocaleName(_("ship", "Adv. Striker"))
+    :setModel("dark_fighter_6")
+    :setRadarTrace("adv_striker.png")
+    :setClass(_("class", "Starfighter"), _("subclass", "Patrol"))
+    :setDescription(_("The Advanced Striker is a jump-drive equipped fighter build for quick strikes, it's slow but very agile, but does not do an extreme amount of damage, and lacks in shields. However, due to the jump drive, it's quick to get into the action."))
+    :setHull(70)
+    :setShields(50, 30)
+    :setSpeed(45, 12, 15)
+    :setJumpDrive(true)
+--             Index, Arc, Dir,  Range, Cooldown, Damage
+    :setBeamWeapon(0,  50, -15, 1000.0,      6.0, 6)
+    :setBeamWeapon(1,  50,  15, 1000.0,      6.0, 6)
 
-variation = template:copy("Striker"):setLocaleName(_("playerShip", "Striker")):setType("playership")
-variation:setDescription(_("The Striker is the predecessor to the advanced striker, slow but agile, but does not do an extreme amount of damage, and lacks in shields"))
-variation:setBeam(0, 10,-15, 1000.0, 6.0, 6)
-variation:setBeam(1, 10, 15, 1000.0, 6.0, 6)
---								  Arc, Dir, Rotate speed
-variation:setBeamWeaponTurret( 0, 100, -15, 6)
-variation:setBeamWeaponTurret( 1, 100,  15, 6)
-variation:setHull(120)
-variation:setSpeed(45, 15, 30)
-variation:setJumpDrive(false)
-variation:setCombatManeuver(250, 150)
-variation:setEnergyStorage(500)
-
-variation:setRepairCrewCount(2)
-
-variation:addRoomSystem(4,0,3,1,"RearShield")
-variation:addRoomSystem(3,1,3,1,"MissileSystem")
-variation:addRoomSystem(0,1,1,1,"Beamweapons")
-variation:addRoomSystem(1,1,1,3,"Reactor")
-variation:addRoomSystem(2,2,3,1,"Warp")
-variation:addRoomSystem(5,2,4,1,"JumpDrive")
-variation:addRoomSystem(0,3,1,1,"Impulse")
-variation:addRoomSystem(3,3,3,1,"Maneuver")
-variation:addRoomSystem(4,4,3,1,"FrontShield")
-
-variation:addDoor(1,1,false)
-variation:addDoor(1,3,false)
-variation:addDoor(2,2,false)
-variation:addDoor(5,2,false)
-variation:addDoor(4,3,true)
-variation:addDoor(5,2,true)
-variation:addDoor(4,1,true)
-variation:addDoor(5,4,true)
-
+variation = template
+    :copy("Striker")
+    :setLocaleName(_("playerShip", "Striker"))
+    :setType("playership")
+    :setDescription(_("The Striker is the predecessor to the advanced striker, slow but agile, but does not do an extreme amount of damage, and lacks in shields"))
+    :setHull(120)
+    :setEnergyStorage(500)
+    :setSpeed(45, 15, 30)
+    :setCombatManeuver(250, 150)
+    :setJumpDrive(false)
+--             Index, Arc, Dir,  Range, Cooldown, Damage
+    :setBeamWeapon(0,  10, -15, 1000.0,      6.0, 6)
+    :setBeamWeapon(1,  10,  15, 1000.0,      6.0, 6)
+--                   Index, Arc, Dir, Rotate speed
+    :setBeamWeaponTurret(0, 100, -15, 6)
+    :setBeamWeaponTurret(1, 100,  15, 6)
+--                  X, Y, W, H, System
+    :addRoomSystem( 4, 0, 3, 1, "RearShield")
+    :addRoomSystem( 3, 1, 3, 1, "MissileSystem")
+    :addRoomSystem( 0, 1, 1, 1, "Beamweapons")
+    :addRoomSystem( 1, 1, 1, 3, "Reactor")
+    :addRoomSystem( 2, 2, 3, 1, "Warp")
+    :addRoomSystem( 5, 2, 4, 1, "JumpDrive")
+    :addRoomSystem( 0, 3, 1, 1, "Impulse")
+    :addRoomSystem( 3, 3, 3, 1, "Maneuver")
+    :addRoomSystem( 4, 4, 3, 1, "FrontShield")
+--            X, Y, horizontal?
+    :addDoor( 1, 1, false)
+    :addDoor( 1, 3, false)
+    :addDoor( 2, 2, false)
+    :addDoor( 5, 2, false)
+    :addDoor( 4, 3, true)
+    :addDoor( 5, 2, true)
+    :addDoor( 4, 1, true)
+    :addDoor( 5, 4, true)
+    :setRepairCrewCount(2)
 
 -- The Dreadnought is a flying fortress, it's slow, slow to turn, but packs a huge amount of beam weapons in the front. Taking it head-on is suicide.
-template = ShipTemplate():setName("Dreadnought"):setLocaleName(_("ship", "Dreadnought")):setModel("battleship_destroyer_1_upgraded"):setClass(_("class", "Dreadnought"), _("subclass", "Assault"))
-template:setRadarTrace("dread.png")
-template:setDescription(_("The Dreadnought is a flying fortress, it's slow, slow to turn, but packs a huge amount of beam weapons in the front. Taking it head-on is suicide."))
---                  Arc, Dir, Range, CycleTime, Dmg
-template:setBeam(0, 90, -25, 1500.0, 6.0, 8)
-template:setBeam(1, 90,  25, 1500.0, 6.0, 8)
-template:setBeam(2,100, -60, 1000.0, 6.0, 8)
-template:setBeam(3,100,  60, 1000.0, 6.0, 8)
-template:setBeam(4, 30,   0, 2000.0, 6.0, 8)
-template:setBeam(5,100, 180, 1200.0, 6.0, 8)
-template:setHull(70)
-template:setShields(300, 300, 300, 300, 300)
-template:setSpeed(30, 1.5, 5)
+template = ShipTemplate()
+    :setName("Dreadnought")
+    :setLocaleName(_("ship", "Dreadnought"))
+    :setModel("battleship_destroyer_1_upgraded")
+    :setRadarTrace("dread.png")
+    :setClass(_("class", "Dreadnought"), _("subclass", "Assault"))
+    :setDescription(_("The Dreadnought is a flying fortress, it's slow, slow to turn, but packs a huge amount of beam weapons in the front. Taking it head-on is suicide."))
+    :setHull(70)
+    :setShields(300, 300, 300, 300, 300)
+    :setSpeed(30, 1.5, 5)
+--             Index, Arc, Dir,  Range, Cooldown, Damage
+    :setBeamWeapon(0,  90, -25, 1500.0,      6.0, 8)
+    :setBeamWeapon(1,  90,  25, 1500.0,      6.0, 8)
+    :setBeamWeapon(2, 100, -60, 1000.0,      6.0, 8)
+    :setBeamWeapon(3, 100,  60, 1000.0,      6.0, 8)
+    :setBeamWeapon(4,  30,   0, 2000.0,      6.0, 8)
+    :setBeamWeapon(5, 100, 180, 1200.0,      6.0, 8)
 
 -- The battle station is a huge ship with many defensive features. It can be docked by smaller ships.
-template = ShipTemplate():setName("Battlestation"):setLocaleName(_("ship", "Battlestation")):setModel("Ender Battlecruiser"):setClass(_("class", "Dreadnought"), _("subclass", "Battlecruiser"))
-template:setRadarTrace("battleship.png")
-template:setDescription(_("The battle station is a huge ship with many defensive features. It can be docked by smaller ships."))
---                  Arc, Dir, Range, CycleTime, Dmg
-template:setBeam(0, 120, -90, 2500.0, 6.1, 4)
-template:setBeam(1, 120, -90, 2500.0, 6.0, 4)
-template:setBeam(2, 120,  90, 2500.0, 6.1, 4)
-template:setBeam(3, 120,  90, 2500.0, 6.0, 4)
-template:setBeam(4, 120, -90, 2500.0, 5.9, 4)
-template:setBeam(5, 120, -90, 2500.0, 6.2, 4)
-template:setBeam(6, 120,  90, 2500.0, 5.9, 4)
-template:setBeam(7, 120,  90, 2500.0, 6.2, 4)
-template:setBeam(8, 120, -90, 2500.0, 6.1, 4)
-template:setBeam(9, 120, -90, 2500.0, 6.0, 4)
-template:setBeam(10, 120,  90, 2500.0, 6.1, 4)
-template:setBeam(11, 120,  90, 2500.0, 6.0, 4)
-template:setHull(100)
-template:setShields(2500)
-template:setSpeed(20, 1.5, 3)
-template:setJumpDrive(true)
-template:setDockClasses(_("class", "Starfighter"), _("class", "Frigate"), _("class", "Corvette"))
-template:setSharesEnergyWithDocked(true)
-
-variation = template:copy("Ender"):setType("playership"):setLocaleName(_("playerShip", "Ender"))
-variation:setDescription(_("Player version of the battle station. Only half as much shield strength, but more speed and maneuverability, so it is surprisingly agile - for a capital ship, of course. Piloting this colossus still feels very different compared to other ships. It also has two additional missile tubes."))
---                  Arc, Dir, Range, CycleTime, Dmg
-variation:setBeam(0, 10, -90, 2500.0, 6.1, 4)
-variation:setBeam(1, 10, -90, 2500.0, 6.0, 4)
-variation:setBeam(2, 10,  90, 2500.0, 5.8, 4)
-variation:setBeam(3, 10,  90, 2500.0, 6.3, 4)
-variation:setBeam(4, 10, -90, 2500.0, 5.9, 4)
-variation:setBeam(5, 10, -90, 2500.0, 6.4, 4)
-variation:setBeam(6, 10,  90, 2500.0, 5.7, 4)
-variation:setBeam(7, 10,  90, 2500.0, 5.6, 4)
-variation:setBeam(8, 10, -90, 2500.0, 6.6, 4)
-variation:setBeam(9, 10, -90, 2500.0, 5.5, 4)
-variation:setBeam(10, 10,  90, 2500.0, 6.5, 4)
-variation:setBeam(11, 10,  90, 2500.0, 6.2, 4)
---								  Arc, Dir, Rotate speed
-variation:setBeamWeaponTurret( 0, 120, -90, 6)
-variation:setBeamWeaponTurret( 1, 120, -90, 6)
-variation:setBeamWeaponTurret( 2, 120,  90, 6)
-variation:setBeamWeaponTurret( 3, 120,  90, 6)
-variation:setBeamWeaponTurret( 4, 120, -90, 6)
-variation:setBeamWeaponTurret( 5, 120, -90, 6)
-variation:setBeamWeaponTurret( 6, 120,  90, 6)
-variation:setBeamWeaponTurret( 7, 120,  90, 6)
-variation:setBeamWeaponTurret( 8, 120, -90, 6)
-variation:setBeamWeaponTurret( 9, 120, -90, 6)
-variation:setBeamWeaponTurret(10, 120,  90, 6)
-variation:setBeamWeaponTurret(11, 120,  90, 6)
-variation:setEnergyStorage(1200)
-variation:setTubes(2, 8.0) -- Amount of torpedo tubes, loading time
-variation:setWeaponStorage("Homing", 6)
-variation:setWeaponStorage("Mine", 6)
-variation:setTubeDirection(0, 0):setWeaponTubeExclusiveFor(0, "Homing")
-variation:setTubeDirection(1, 180):setWeaponTubeExclusiveFor(1, "Mine")
-variation:setShields(1200, 1200)
-variation:setSpeed(30, 2, 6)
-variation:setCombatManeuver(800, 500)
-
-variation:setRepairCrewCount(8)
-
-variation:addRoomSystem(0,1,2,4,"RearShield")
-variation:addRoom(3,0,2,1)
-variation:addRoomSystem(7,0,2,1,"Maneuver")
-variation:addRoomSystem(11,0,2,1,"MissileSystem")
-variation:addRoomSystem(2,1,4,2,"Reactor")
-variation:addRoomSystem(6,1,4,2,"Warp")
-variation:addRoom(10,1,4,2)
-variation:addRoomSystem(14,2,2,2,"FrontShield")
-variation:addRoomSystem(2,3,4,2,"Impulse")
-variation:addRoomSystem(6,3,4,2,"JumpDrive")
-variation:addRoom(10,3,4,2)
-variation:addRoom(3,5,2,1)
-variation:addRoom(7,5,2,1)
-variation:addRoomSystem(11,5,2,1,"Beamweapons")
-
-variation:addDoor(3,1,true)
-variation:addDoor(7,1,true)
-variation:addDoor(11,1,true)
-variation:addDoor(2,2,false)
-variation:addDoor(6,1,false)
-variation:addDoor(10,2,false)
-variation:addDoor(14,3,false)
-variation:addDoor(10,4,false)
-variation:addDoor(6,3,false)
-variation:addDoor(8,3,true)
-variation:addDoor(4,5,true)
-variation:addDoor(8,5,true)
-variation:addDoor(12,5,true)
+template = ShipTemplate()
+    :setName("Battlestation")
+    :setLocaleName(_("ship", "Battlestation"))
+    :setModel("Ender Battlecruiser")
+    :setRadarTrace("battleship.png")
+    :setClass(_("class", "Dreadnought"), _("subclass", "Battlecruiser"))
+    :setDescription(_("The battle station is a huge ship with many defensive features. It can be docked by smaller ships."))
+    :setHull(100)
+    :setShields(2500)
+    :setSpeed(20, 1.5, 3)
+    :setJumpDrive(true)
+--              Index, Arc, Dir,  Range, Cooldown, Damage
+    :setBeamWeapon( 0, 120, -90, 2500.0,      6.1, 4)
+    :setBeamWeapon( 1, 120, -90, 2500.0,      6.0, 4)
+    :setBeamWeapon( 2, 120,  90, 2500.0,      6.1, 4)
+    :setBeamWeapon( 3, 120,  90, 2500.0,      6.0, 4)
+    :setBeamWeapon( 4, 120, -90, 2500.0,      5.9, 4)
+    :setBeamWeapon( 5, 120, -90, 2500.0,      6.2, 4)
+    :setBeamWeapon( 6, 120,  90, 2500.0,      5.9, 4)
+    :setBeamWeapon( 7, 120,  90, 2500.0,      6.2, 4)
+    :setBeamWeapon( 8, 120, -90, 2500.0,      6.1, 4)
+    :setBeamWeapon( 9, 120, -90, 2500.0,      6.0, 4)
+    :setBeamWeapon(10, 120,  90, 2500.0,      6.1, 4)
+    :setBeamWeapon(11, 120,  90, 2500.0,      6.0, 4)
+    :setExternalDockClasses(_("class", "Starfighter"), _("class", "Frigate"), _("class", "Corvette"))
+    :setSharesEnergyWithDocked(true)
+variation = template
+    :copy("Ender")
+    :setLocaleName(_("playerShip", "Ender"))
+    :setType("playership")
+    :setDescription(_("Player version of the battle station. Only half as much shield strength, but more speed and maneuverability, so it is surprisingly agile - for a capital ship, of course. Piloting this colossus still feels very different compared to other ships. It also has two additional missile tubes."))
+    :setShields(1200, 1200)
+    :setEnergyStorage(1200)
+    :setSpeed(30, 2, 6)
+    :setCombatManeuver(800, 500)
+--              Index, Arc, Dir,  Range, Cooldown, Damage
+    :setBeamWeapon( 0,  10, -90, 2500.0,      6.1, 4)
+    :setBeamWeapon( 1,  10, -90, 2500.0,      6.0, 4)
+    :setBeamWeapon( 2,  10,  90, 2500.0,      5.8, 4)
+    :setBeamWeapon( 3,  10,  90, 2500.0,      6.3, 4)
+    :setBeamWeapon( 4,  10, -90, 2500.0,      5.9, 4)
+    :setBeamWeapon( 5,  10, -90, 2500.0,      6.4, 4)
+    :setBeamWeapon( 6,  10,  90, 2500.0,      5.7, 4)
+    :setBeamWeapon( 7,  10,  90, 2500.0,      5.6, 4)
+    :setBeamWeapon( 8,  10, -90, 2500.0,      6.6, 4)
+    :setBeamWeapon( 9,  10, -90, 2500.0,      5.5, 4)
+    :setBeamWeapon(10,  10,  90, 2500.0,      6.5, 4)
+    :setBeamWeapon(11,  10,  90, 2500.0,      6.2, 4)
+--                    Index, Arc, Dir, Rotate speed
+    :setBeamWeaponTurret( 0, 120, -90, 6)
+    :setBeamWeaponTurret( 1, 120, -90, 6)
+    :setBeamWeaponTurret( 2, 120,  90, 6)
+    :setBeamWeaponTurret( 3, 120,  90, 6)
+    :setBeamWeaponTurret( 4, 120, -90, 6)
+    :setBeamWeaponTurret( 5, 120, -90, 6)
+    :setBeamWeaponTurret( 6, 120,  90, 6)
+    :setBeamWeaponTurret( 7, 120,  90, 6)
+    :setBeamWeaponTurret( 8, 120, -90, 6)
+    :setBeamWeaponTurret( 9, 120, -90, 6)
+    :setBeamWeaponTurret(10, 120,  90, 6)
+    :setBeamWeaponTurret(11, 120,  90, 6)
+    :setTubes(2, 8.0) -- Amount of torpedo tubes, loading time
+    :setWeaponStorage("Homing", 6)
+    :setWeaponStorage("Mine", 6)
+--                Index, Angle
+    :setTubeDirection(0,   0)
+    :setWeaponTubeExclusiveFor(0, "Homing")
+    :setTubeDirection(1, 180)
+    :setWeaponTubeExclusiveFor(1, "Mine")
+--                  X, Y, W, H, System
+    :addRoomSystem( 0, 1, 2, 4, "RearShield")
+    :addRoomSystem( 7, 0, 2, 1, "Maneuver")
+    :addRoomSystem(11, 0, 2, 1, "MissileSystem")
+    :addRoomSystem( 2, 1, 4, 2, "Reactor")
+    :addRoomSystem( 6, 1, 4, 2, "Warp")
+    :addRoomSystem(14, 2, 2, 2, "FrontShield")
+    :addRoomSystem( 2, 3, 4, 2, "Impulse")
+    :addRoomSystem( 6, 3, 4, 2, "JumpDrive")
+    :addRoomSystem(11, 5, 2, 1, "Beamweapons")
+--            X, Y, W, H
+    :addRoom( 3, 0, 2, 1)
+    :addRoom(10, 1, 4, 2)
+    :addRoom(10, 3, 4, 2)
+    :addRoom( 3, 5, 2, 1)
+    :addRoom( 7, 5, 2, 1)
+--            X, Y, horizontal?
+    :addDoor( 3, 1, true)
+    :addDoor( 7, 1, true)
+    :addDoor(11, 1, true)
+    :addDoor( 2, 2, false)
+    :addDoor( 6, 1, false)
+    :addDoor(10, 2, false)
+    :addDoor(14, 3, false)
+    :addDoor(10, 4, false)
+    :addDoor( 6, 3, false)
+    :addDoor( 8, 3, true)
+    :addDoor( 4, 5, true)
+    :addDoor( 8, 5, true)
+    :addDoor(12, 5, true)
+    :setRepairCrewCount(8)
 
 -- The weapons-platform is a stationary platform with beam-weapons. It's extremely slow to turn, but it's beam weapons do a huge amount of damage.
-template = ShipTemplate():setName("Weapons platform"):setLocaleName(_("ship", "Weapons platform")):setModel("space_cruiser_4")
-template:setRadarTrace("missile_cruiser.png")
-template:setDescription(_("The weapons-platform is a stationary platform with beam-weapons. It's extremely slow to turn, but it's beam weapons do a huge amount of damage."))
---                  Arc, Dir, Range, CycleTime, Dmg
-template:setBeam(0, 30,   0, 4000.0, 1.5, 20)
-template:setBeam(1, 30,  60, 4000.0, 1.5, 20)
-template:setBeam(2, 30, 120, 4000.0, 1.5, 20)
-template:setBeam(3, 30, 180, 4000.0, 1.5, 20)
-template:setBeam(4, 30, 240, 4000.0, 1.5, 20)
-template:setBeam(5, 30, 300, 4000.0, 1.5, 20)
-template:setHull(70)
-template:setShields(120, 120, 120, 120, 120, 120)
-template:setSpeed(0, 0.5, 0)
+template = ShipTemplate()
+    :setName("Weapons platform")
+    :setLocaleName(_("ship", "Weapons platform"))
+    :setModel("space_cruiser_4")
+    :setRadarTrace("missile_cruiser.png")
+    :setDescription(_("The weapons-platform is a stationary platform with beam-weapons. It's extremely slow to turn, but it's beam weapons do a huge amount of damage."))
+    :setHull(70)
+    :setShields(120, 120, 120, 120, 120, 120)
+    :setSpeed(0, 0.5, 0)
+--             Index, Arc, Dir,  Range, Cooldown, Damage
+    :setBeamWeapon(0,  30,   0, 4000.0,      1.5, 20)
+    :setBeamWeapon(1,  30,  60, 4000.0,      1.5, 20)
+    :setBeamWeapon(2,  30, 120, 4000.0,      1.5, 20)
+    :setBeamWeapon(3,  30, 180, 4000.0,      1.5, 20)
+    :setBeamWeapon(4,  30, 240, 4000.0,      1.5, 20)
+    :setBeamWeapon(5,  30, 300, 4000.0,      1.5, 20)
 
 -- Blockade runner is a reasonably fast, high shield, slow on weapons ship designed to break through defense lines and deliver goods.
-template = ShipTemplate():setName("Blockade Runner"):setLocaleName(_("ship", "Blockade Runner")):setModel("battleship_destroyer_3_upgraded"):setClass(_("class", "Frigate"),_("subclass", "High Punch"))
-template:setRadarTrace("blockade.png")
-template:setDescription(_("Blockade runner is a reasonably fast, high shield, slow on weapons ship designed to break through defense lines and deliver goods."))
---                  Arc, Dir, Range, CycleTime, Dmg
-template:setBeam(0, 60, -15, 1000.0, 6.0, 8)
-template:setBeam(1, 60,  15, 1000.0, 6.0, 8)
-template:setBeam(2, 25,  170, 1000.0, 6.0, 8)
-template:setBeam(3, 25,  190, 1000.0, 6.0, 8)
-template:setHull(70)
-template:setShields(100, 150)
-template:setSpeed(60, 15, 25)
+template = ShipTemplate()
+    :setName("Blockade Runner")
+    :setLocaleName(_("ship", "Blockade Runner"))
+    :setModel("battleship_destroyer_3_upgraded")
+    :setRadarTrace("blockade.png")
+    :setClass(_("class", "Frigate"), _("subclass", "High Punch"))
+    :setDescription(_("Blockade runner is a reasonably fast, high shield, slow on weapons ship designed to break through defense lines and deliver goods."))
+    :setHull(70)
+    :setShields(100, 150)
+    :setSpeed(60, 15, 25)
+--             Index, Arc, Dir,  Range, Cooldown, Damage
+    :setBeamWeapon(0,  60, -15, 1000.0,      6.0, 8)
+    :setBeamWeapon(1,  60,  15, 1000.0,      6.0, 8)
+    :setBeamWeapon(2,  25, 170, 1000.0,      6.0, 8)
+    :setBeamWeapon(3,  25, 190, 1000.0,      6.0, 8)
