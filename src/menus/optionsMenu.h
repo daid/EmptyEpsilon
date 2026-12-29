@@ -37,7 +37,6 @@ private:
     GuiSlider* graphics_fov_slider;
 
     std::vector<string> hotkey_categories;
-    GuiLabel* impulse_volume_overlay_label;
     OptionsMenu::ReturnTo return_to;
 
     void setupInterfaceOptions(OptionsMenu::ReturnTo return_to);
