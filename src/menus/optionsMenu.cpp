@@ -461,10 +461,9 @@ void OptionsMenu::setupAudioOptions()
         ->setSize(GuiElement::GuiSizeMax, 50.0f);
 
     // Impulse engine volume slider.
-    impulse_volume_slider = new GuiSlider(left, "IMPULSE_VOLUME_SLIDER", 0.0f, 100.0f, static_cast<float>(PreferencesManager::get("impulse_sound_volume", "50").toInt()), [this](float volume)
-    {
-        PreferencesManager::set("impulse_sound_volume", volume);
-    });
+    impulse_volume_slider = new GuiSlider(left, "IMPULSE_VOLUME_SLIDER", 0.0f, 100.0f, static_cast<float>(PreferencesManager::get("impulse_sound_volume", "50").toInt()),
+        [](float volume) { PreferencesManager::set("impulse_sound_volume", volume); }
+    );
     impulse_volume_slider
         ->addOverlay()
         ->setOverlayPrefix(tr("options", "Impulse volume: "))
