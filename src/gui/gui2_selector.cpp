@@ -1,4 +1,5 @@
 #include "gui2_arrowbutton.h"
+#include "gui2_textfit.h"
 #include "soundManager.h"
 #include "theme.h"
 
@@ -53,7 +54,12 @@ void GuiSelector::onDraw(sp::RenderTarget& renderer)
 
     renderer.drawStretched(rect, back.texture, back.color);
     if (selection_index >= 0 && selection_index < (int)entries.size())
-        renderer.drawText(rect, entries[selection_index].name, sp::Alignment::Center, text_size, front.font, front.color);
+    {
+        sp::Font* font = front.font ? front.font : sp::RenderTarget::getDefaultFont();
+        const auto layout = gui_text_fit::layoutButtonText(font, entries[selection_index].name, text_size, rect.size.x);
+        if (!layout.text.empty())
+            renderer.drawText(rect, layout.text, sp::Alignment::Center, layout.text_size, font, front.color);
+    }
 
     if (!focus)
         popup->hide();

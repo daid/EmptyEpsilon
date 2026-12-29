@@ -3,6 +3,7 @@
 #include "theme.h"
 
 #include "gui2_scrollbar.h"
+#include "gui2_textfit.h"
 
 GuiListbox::GuiListbox(GuiContainer* owner, string id, func_t func)
 : GuiEntryList(owner, id, func), text_size(30), button_height(50), text_alignment(sp::Alignment::Center)
@@ -104,12 +105,24 @@ void GuiListbox::onDraw(sp::RenderTarget& renderer)
             }
 
             // Prepare the foreground text style.
-            auto prepared = f->font->prepare(e.name, 32, text_size, f->color, button_rect.size, sp::Alignment::Center, sp::Font::FlagClip);
-            for(auto& c : prepared.data)
-                c.position.y -= rect.position.y - button_rect.position.y;
+            sp::Rect text_rect = button_rect;
+            if (e.icon_name != "")
+            {
+                const float icon_space = button_rect.size.y * 1.1f;
+                text_rect.position.x += icon_space;
+                text_rect.size.x = std::max(0.0f, text_rect.size.x - icon_space);
+            }
+            sp::Font* font = f->font ? f->font : sp::RenderTarget::getDefaultFont();
+            const auto layout = gui_text_fit::layoutButtonText(font, e.name, text_size, text_rect.size.x);
+            if (!layout.text.empty())
+            {
+                auto prepared = font->prepare(layout.text, 32, layout.text_size, f->color, text_rect.size, sp::Alignment::Center, sp::Font::FlagClip);
+                for(auto& c : prepared.data)
+                    c.position += text_rect.position - rect.position;
 
-            // Draw the text.
-            renderer.drawText(rect, prepared, sp::Font::FlagClip);
+                // Draw the text.
+                renderer.drawText(rect, prepared, sp::Font::FlagClip);
+            }
         }
 
         // Prepare to draw the next button below this one.
