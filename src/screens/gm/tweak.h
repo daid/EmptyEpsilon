@@ -4,6 +4,7 @@
 #include "ecs/entity.h"
 
 class GuiButton;
+class GuiLabel;
 
 class GuiTweakPage : public GuiElement
 {
@@ -32,6 +33,8 @@ public:
     virtual void onDraw(sp::RenderTarget& renderer) override;
 
 private:
+    GuiElement* title_bar;
+    GuiLabel* title;
     sp::ecs::Entity entity;
     GuiElement* content;
     std::vector<GuiTweakPage*> pages;

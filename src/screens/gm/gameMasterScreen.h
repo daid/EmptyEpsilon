@@ -125,6 +125,8 @@ public:
     void onMouseWheel(float value, glm::vec2 position);
 
     std::vector<sp::ecs::Entity> getSelection();
+    void moveMapTo(glm::vec2 position, glm::vec2 screen_mod = glm::vec2{0.0f, 0.0f});
+    void modifyZoomBy(float zoom);
 
     string getScriptExport(bool selected_only);
 };
