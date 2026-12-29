@@ -19,6 +19,16 @@
 #include "gui/gui2_listbox.h"
 #include "gui/gui2_keyvaluedisplay.h"
 
+static string getFullscreenText(bool is_fullscreen)
+{
+    return tr("optionsGraphics", "Window mode: {mode}").format({
+        {"mode", is_fullscreen
+            ? tr("optionsGraphics", "Fullscreen")
+            : tr("optionsGraphics", "Windowed")
+        }
+    });
+}
+
 void exitOptionsMenu(OptionsMenu::ReturnTo return_to, RenderLayer* render_layer)
 {
     if (return_to == OptionsMenu::ReturnTo::Main)
@@ -108,6 +118,17 @@ OptionsMenu::OptionsMenu(OptionsMenu::ReturnTo return_to)
 
 void OptionsMenu::update(float delta)
 {
+    bool is_fullscreen = false;
+    foreach (Window, window, windows)
+        if (window->getMode() != Window::Mode::Window) is_fullscreen = true;
+
+    if (is_fullscreen != fullscreen_toggle->getValue())
+    {
+        fullscreen_toggle
+            ->setValue(is_fullscreen)
+            ->setText(getFullscreenText(is_fullscreen));
+    }
+
     if (keys.escape.getDown())
     {
         exitOptionsMenu(return_to, getRenderLayer());
@@ -332,11 +353,22 @@ void OptionsMenu::setupInterfaceOptions(OptionsMenu::ReturnTo return_to)
 void OptionsMenu::setupGraphicsOptions()
 {
     // Fullscreen toggle.
-    (new GuiButton(graphics_page, "FULLSCREEN_TOGGLE", tr("Fullscreen toggle"), []() {
-        foreach(Window, window, windows) {
-            window->setMode(window->getMode() == Window::Mode::Window ? Window::Mode::Fullscreen : Window::Mode::Window);
+    fullscreen_toggle = new GuiToggleButton(graphics_page, "FULLSCREEN_TOGGLE", tr("Fullscreen toggle"),
+        [this](bool value)
+        {
+            auto mode = value ? Window::Mode::Fullscreen : Window::Mode::Window;
+            foreach (Window, window, windows)
+                window->setMode(mode);
+
+            PreferencesManager::set("fullscreen", value ? "1" : "0");
+            fullscreen_toggle->setText(getFullscreenText(value));
         }
-    }))->setSize(GuiElement::GuiSizeMax, 50);
+    );
+    bool is_fullscreen = windows[0]->getMode() != Window::Mode::Window;
+    fullscreen_toggle
+        ->setValue(is_fullscreen)
+        ->setText(getFullscreenText(is_fullscreen))
+        ->setSize(GuiElement::GuiSizeMax, 50.0f);
 
     // FSAA configuration.
     int fsaa = std::max(1, windows[0]->getFSAA());
