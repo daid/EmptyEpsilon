@@ -340,18 +340,32 @@ GameMasterScreen::GameMasterScreen(RenderLayer* render_layer)
     object_creation_view->hide();
 
     message_frame = new GuiPanel(this, "");
-    message_frame->setPosition(0, 0, sp::Alignment::TopCenter)->setSize(900, 230)->hide();
+    message_frame
+        ->setPosition(0.0f, 0.0f, sp::Alignment::TopCenter)
+        ->setSize(900.0f, 240.0f)
+        ->hide()
+        ->setAttribute("padding", "20");
+    message_frame
+        ->setAttribute("layout", "vertical");
 
     message_text = new GuiScrollFormattedText(message_frame, "", "");
-    message_text->setTextSize(20)->setPosition(20, 20, sp::Alignment::TopLeft)->setSize(900 - 40, 200 - 40);
-    message_close_button = new GuiButton(message_frame, "", tr("button", "Close"), []() {
-        if (!gameGlobalInfo->gm_messages.empty())
-        {
-            gameGlobalInfo->gm_messages.pop_front();
-        }
+    message_text
+        ->setTextSize(20.0f)
+        ->setSize(GuiElement::GuiSizeMax, GuiElement::GuiSizeMax)
+        ->setAttribute("margin", "0, 20, 0, 0");
 
-    });
-    message_close_button->setTextSize(30)->setPosition(-20, -20, sp::Alignment::BottomRight)->setSize(300, 30);
+    message_close_button = new GuiButton(message_frame, "", tr("button", "Close"),
+        [this]()
+        {
+            if (!gameGlobalInfo->gm_messages.empty())
+                gameGlobalInfo->gm_messages.pop_front();
+            message_text->setScrollPosition(0.0f);
+        }
+    );
+    message_close_button
+        ->setTextSize(30.0f)
+        ->setPosition(0.0f, 0.0f, sp::Alignment::BottomRight)
+        ->setSize(150.0f, 50.0f);
 
     keyboard_help = new GuiHelpOverlay(this, tr("hotkey_F1", "Keyboard Shortcuts"));
     string keyboard_help_text = "";

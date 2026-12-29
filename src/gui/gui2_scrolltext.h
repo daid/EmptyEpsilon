@@ -1,5 +1,4 @@
-#ifndef GUI_SCROLLTEXT_H
-#define GUI_SCROLLTEXT_H
+#pragma once
 
 #include "gui2_element.h"
 
@@ -15,6 +14,10 @@ protected:
     bool auto_scroll_down = false;
     const GuiThemeStyle* text_theme;
 
+    bool has_pending_scroll_position = false;
+    float pending_scroll_position = 0.0f;
+    void applyPendingScrollPosition();
+
 public:
     GuiScrollText(GuiContainer* owner, string id, string text);
 
@@ -26,6 +29,8 @@ public:
     GuiScrollText* setTextSize(float text_size) { this->text_size = text_size; return this; }
 
     GuiScrollText* setScrollbarWidth(float width);
+    // Sets the vertical scroll position as a fraction, 0.0 top, 1.0 bottom.
+    GuiScrollText* setScrollPosition(float position);
 
     virtual void onDraw(sp::RenderTarget& renderer) override;
     virtual bool onMouseWheelScroll(glm::vec2 position, float value) override;
@@ -39,5 +44,3 @@ public:
     virtual void onDraw(sp::RenderTarget& renderer) override;
     virtual bool onMouseWheelScroll(glm::vec2 position, float value) override;
 };
-
-#endif//GUI_SCROLLTEXT_H
