@@ -53,8 +53,8 @@ GuiObjectCreationView::GuiObjectCreationView(GuiContainer* owner)
         }
     );
 
-    for (auto [entity, info] : sp::ecs::Query<FactionInfo>())
-        faction_selector->addEntry(info.locale_name, info.name);
+    for (auto info : FactionInfo::getOrderedList())
+        faction_selector->addEntry(info->locale_name, info->name);
 
     faction_selector
         ->setSelectionIndex(0)
