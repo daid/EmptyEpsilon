@@ -249,6 +249,8 @@ bool GuiTheme::loadTheme(const string& name, const string& resource_name)
         for (int n = 0; n < int(GuiElement::State::COUNT); n++)
         {
             style.states[n].color = {255, 255, 255, 255};
+            style.states[n].icon_color = {255, 255, 255, 255};
+            style.states[n].icon_color_set = false;
             style.states[n].size = 30.0f;
             style.states[n].font = nullptr;
             style.states[n].font_offset = 0.0f;
@@ -259,6 +261,8 @@ bool GuiTheme::loadTheme(const string& name, const string& resource_name)
         // Create global_style with defaults for properties that apply to all states
         GuiThemeStyle::StateStyle global_style;
         global_style.color = {255, 255, 255, 255};
+        global_style.icon_color = {255, 255, 255, 255};
+        global_style.icon_color_set = false;
         global_style.size = 30.0f;
         global_style.font = nullptr;
         global_style.font_offset = 0.0f;
@@ -272,6 +276,11 @@ bool GuiTheme::loadTheme(const string& name, const string& resource_name)
             global_style.color = toColor(input["color"]);
         else
             global_style.color = {255, 255, 255, 255};
+        if (input.find("icon_color") != input.end())
+        {
+            global_style.icon_color = toColor(input["icon_color"]);
+            global_style.icon_color_set = true;
+        }
         if (input.find("font") != input.end())
         {
             string font_path = input["font"];
@@ -317,6 +326,11 @@ bool GuiTheme::loadTheme(const string& name, const string& resource_name)
                 style.states[n].texture = global_style.texture;
             if (input.find("color") != input.end())
                 style.states[n].color = global_style.color;
+            if (input.find("icon_color") != input.end())
+            {
+                style.states[n].icon_color = global_style.icon_color;
+                style.states[n].icon_color_set = global_style.icon_color_set;
+            }
             if (input.find("font") != input.end() && global_style.font)
                 style.states[n].font = global_style.font;
             if (input.find("font_offset") != input.end())
@@ -331,6 +345,11 @@ bool GuiTheme::loadTheme(const string& name, const string& resource_name)
                 style.states[n].texture = input["image." + postfix];
             if (input.find("color." + postfix) != input.end())
                 style.states[n].color = toColor(input["color." + postfix]);
+            if (input.find("icon_color." + postfix) != input.end())
+            {
+                style.states[n].icon_color = toColor(input["icon_color." + postfix]);
+                style.states[n].icon_color_set = true;
+            }
             if (input.find("font." + postfix) != input.end())
             {
                 string state_font_path = input["font." + postfix];
@@ -360,6 +379,8 @@ GuiTheme::GuiTheme(const string& name)
 
     GuiThemeStyle::StateStyle fallback_state;
     fallback_state.color = {255, 255, 255, 255};
+    fallback_state.icon_color = {255, 255, 255, 255};
+    fallback_state.icon_color_set = false;
     fallback_state.size = 12;
     fallback_state.font = nullptr;
     std::vector<string> fonts = findResources("gui/fonts/*.ttf");
@@ -382,6 +403,14 @@ glm::u8vec4 GuiTheme::getColor(const string& element, GuiElement::State state)
     GuiTheme* theme = getCurrentTheme();
     const GuiThemeStyle* style = theme->getStyle(element);
     return style->get(state).color;
+}
+
+glm::u8vec4 GuiTheme::getIconColor(const string& element, GuiElement::State state)
+{
+    GuiTheme* theme = getCurrentTheme();
+    const GuiThemeStyle* style = theme->getStyle(element);
+    const auto& state_style = style->get(state);
+    return state_style.icon_color_set ? state_style.icon_color : state_style.color;
 }
 
 string GuiTheme::getSound(const string& element, GuiElement::State state)

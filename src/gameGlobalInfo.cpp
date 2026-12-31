@@ -1,18 +1,19 @@
-#include <i18n.h>
-#include "menus/luaConsole.h"
 #include "gameGlobalInfo.h"
+#include <i18n.h>
+#include "script/vector.h"
 #include "preferenceManager.h"
 #include "scenarioInfo.h"
 #include "multiplayer_client.h"
 #include "soundManager.h"
 #include "random.h"
 #include "config.h"
-#include "components/collision.h"
-#include "systems/collision.h"
 #include "ecs/query.h"
-#include "menus/luaConsole.h"
 #include "playerInfo.h"
 #include <SDL_assert.h>
+
+#include "menus/luaConsole.h"
+#include "components/collision.h"
+#include "systems/collision.h"
 
 P<GameGlobalInfo> gameGlobalInfo;
 
@@ -25,7 +26,7 @@ GameGlobalInfo::GameGlobalInfo()
     callsign_counter = 0;
     gameGlobalInfo = this;
 
-    global_message_timeout = 0.0;
+    global_message_timeout = 0.0f;
     scanning_complexity = SC_Normal;
     hacking_difficulty = 2;
     hacking_games = HG_All;
@@ -235,8 +236,13 @@ namespace sp::script {
                     lua_geti(L, -1, 3); auto category = lua_tostring(L, -1); lua_pop(L, 1);
                     lua_geti(L, -1, 4); auto description = lua_tostring(L, -1); lua_pop(L, 1);
                     lua_geti(L, -1, 5); auto icon = lua_tostring(L, -1); lua_pop(L, 1);
+                    lua_geti(L, -1, 6);
+                    auto icon_color = glm::u8vec4{};
+                    if (lua_istable(L, -1))
+                        icon_color = Convert<glm::u8vec4>::fromLua(L, -1);
                     lua_pop(L, 1);
-                    result.push_back({callback, label ? label : "", category ? category : "", description ? description : "", icon ? icon : ""});
+                    lua_pop(L, 1);
+                    result.push_back({callback, label ? label : "", category ? category : "", description ? description : "", icon ? icon : "", icon_color});
                 }
                 lua_pop(L, 1);
             }

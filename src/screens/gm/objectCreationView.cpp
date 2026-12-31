@@ -49,20 +49,21 @@ GuiObjectCreationView::GuiObjectCreationView(GuiContainer* owner)
                 if (info.name == faction_selector->getSelectionValue())
                     gameGlobalInfo->on_gm_preview_faction_color = info.gm_color;
             }
+            updateObjectIconColors();
         }
     );
 
     for (auto [entity, info] : sp::ecs::Query<FactionInfo>())
         faction_selector->addEntry(info.locale_name, info.name);
 
+    faction_selector
+        ->setSelectionIndex(0)
+        ->setSize(GuiElement::GuiSizeMax, 50.0f);
+
     // Seed the initial faction color.
     for (auto [entity, info] : sp::ecs::Query<FactionInfo>())
         if (info.name == faction_selector->getSelectionValue())
             gameGlobalInfo->on_gm_preview_faction_color = info.gm_color;
-
-    faction_selector
-        ->setSelectionIndex(0)
-        ->setSize(GuiElement::GuiSizeMax, 50.0f);
 
     category_selector = new GuiListbox(col1, "CATEGORY_SELECTOR", [this](int index, string)
     {
@@ -71,8 +72,7 @@ GuiObjectCreationView::GuiObjectCreationView(GuiContainer* owner)
         object_filter->setText("");
         for(const auto& info : spawn_list) {
             if (info.category == category_selector->getSelectionValue()) {
-                object_list->addEntry(info.label, info.label);
-                object_list->setEntryIcon(object_list->indexByValue(info.label), info.icon);
+                addObjectEntry(info);
             }
         }
     });
@@ -94,8 +94,7 @@ GuiObjectCreationView::GuiObjectCreationView(GuiContainer* owner)
         object_list->clear();
         for(const auto& info : spawn_list) {
             if (info.category == category_selector->getSelectionValue() && info.label.lower().find(value) >= 0) {
-                object_list->addEntry(info.label, info.label);
-                object_list->setEntryIcon(object_list->indexByValue(info.label), info.icon);
+                addObjectEntry(info);
             }
         }
     });
@@ -139,12 +138,8 @@ GuiObjectCreationView::GuiObjectCreationView(GuiContainer* owner)
                                 if (rotation)
                                     transform->setRotation(*rotation);
                             }
-                            if (auto faction = e.getComponent<Faction>()) {
-                                for(auto [entity, info] : sp::ecs::Query<FactionInfo>()) {
-                                    if (info.name == faction_selector->getSelectionValue())
-                                        faction->entity = entity;
-                                }
-                            }
+                            auto& faction = e.getOrAddComponent<Faction>();
+                            faction.entity = Faction::find(faction_selector->getSelectionValue());
                         }
                     };
                 } else {
@@ -176,8 +171,7 @@ GuiObjectCreationView::GuiObjectCreationView(GuiContainer* owner)
     object_list->setTextSize(20)->setButtonHeight(30)->setAttribute("stretch", "true");
     for(const auto& info : spawn_list) {
         if (info.category == category_selector->getSelectionValue()) {
-            object_list->addEntry(info.label, info.label);
-            object_list->setEntryIcon(object_list->indexByValue(info.label), info.icon);
+            addObjectEntry(info);
         }
     }
 
@@ -195,6 +189,24 @@ GuiObjectCreationView::GuiObjectCreationView(GuiContainer* owner)
         preview_entity = {};
         this->hide();
     }))->setSize(300, 50);
+}
+
+void GuiObjectCreationView::addObjectEntry(const GameGlobalInfo::ObjectSpawnInfo& info)
+{
+    int index = object_list->addEntry(info.label, info.label);
+    object_list->setEntryIcon(index, info.icon);
+    object_list->setEntryIconColor(index, info.icon_color != glm::u8vec4{} ? info.icon_color : gameGlobalInfo->on_gm_preview_faction_color);
+}
+
+void GuiObjectCreationView::updateObjectIconColors()
+{
+    if (!object_list) return;
+    for (const auto& info : spawn_list)
+    {
+        int index = object_list->indexByValue(info.label);
+        if (index < 0) continue;
+        object_list->setEntryIconColor(index, info.icon_color != glm::u8vec4{} ? info.icon_color : gameGlobalInfo->on_gm_preview_faction_color);
+    }
 }
 
 bool GuiObjectCreationView::onMouseDown(sp::io::Pointer::Button button, glm::vec2 position, sp::io::Pointer::ID id)

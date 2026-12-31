@@ -109,6 +109,7 @@ public:
         string category;
         string description;
         string icon;
+        glm::u8vec4 icon_color{};
     };
     std::vector<ObjectSpawnInfo> getGMSpawnableObjects();
     string getEntityExportString(sp::ecs::Entity entity);
