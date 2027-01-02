@@ -3,6 +3,7 @@
 #include "miniGame.h"
 #include "hackingDialog.h"
 #include "gui/gui2_panel.h"
+#include "gui/theme.h"
 
 
 LightsOut::LightsOut(GuiPanel* owner, GuiHackingDialog* parent, int difficulty)
@@ -108,7 +109,8 @@ LightsOut::LightsOutToggleButton* LightsOut::getField(int x, int y)
 
 LightsOut::LightsOutToggleButton::LightsOutToggleButton(GuiContainer* owner, string id, string text, func_t func) : GuiToggleButton(owner, id, text, func)
 {
-
+    back_style = theme->getStyle("lightsout.off.back");
+    back_on_style = theme->getStyle("lightsout.on.back");
 }
 
 bool LightsOut::LightsOutToggleButton::toggle()
